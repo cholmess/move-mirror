@@ -14,7 +14,7 @@ import http from "node:http";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { Chess } from "chess.js";
-import { StockfishEngine } from "./stockfish.mjs";
+import { EnginePool, defaultPoolSize } from "./engine-pool.mjs";
 import { EvalCache, sanitizeCacheDir } from "./cache.js";
 import { EvalMetrics } from "./metrics.js";
 import { EvaluationQueue } from "./queue.js";
@@ -105,6 +105,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
   const MAX_QUEUE = Number(env.ENGINE_MAX_QUEUE ?? 32);
   const MAX_PER_USER = Number(env.ENGINE_MAX_PENDING_PER_USER ?? 8);
   const JOB_TIMEOUT_MS = Number(env.ENGINE_JOB_TIMEOUT_MS ?? 120_000);
+  const POOL_SIZE = defaultPoolSize(env);
   const SESSION_SECRET = env.SESSION_SECRET ?? "";
   const ADMIN_USER_ID = env.ADMIN_USER_ID ?? null;
   const SECURE_COOKIE = env.COOKIE_SECURE !== "0";
@@ -117,11 +118,15 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     throw new Error("SESSION_SECRET (>= 32 chars) is required when MOVE_MIRROR_MODE=pilot");
   }
 
-  let engine = null;
+  // One Stockfish process per worker (1 thread each); the queue hands each job its own engine.
+  const engine = startEngine ? new EnginePool(ENGINE_PATH, POOL_SIZE) : null;
   let engineAvailable = false;
   const cache = new EvalCache(CACHE_DIR);
   const metrics = new EvalMetrics(METRICS_FILE);
-  const queue = new EvaluationQueue({ maxQueue: MAX_QUEUE, jobTimeoutMs: JOB_TIMEOUT_MS, maxPerOwner: MAX_PER_USER });
+  const queue = new EvaluationQueue({
+    maxQueue: MAX_QUEUE, jobTimeoutMs: JOB_TIMEOUT_MS, maxPerOwner: MAX_PER_USER,
+    workers: engine ? engine.engines : Array(POOL_SIZE).fill(null),
+  });
   sanitizeCacheDir(CACHE_DIR);
 
   const registry = createUserRegistry(path.join(DATA_ROOT, "users.json"));
@@ -154,7 +159,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     };
   }
 
-  async function handleEvaluate(body, signal, owner = LOCAL_USER_ID) {
+  async function handleEvaluate(body, signal, owner = LOCAL_USER_ID, { priority = "normal" } = {}) {
     const { fen, moveSan, moveUci, referenceBestUci } = body;
     if (!fen || typeof fen !== "string") return unverifiedPayload("invalid_fen");
     try {
@@ -169,15 +174,9 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
 
     try {
       const result = await queue.enqueue(
-        async ({ signal: jobSignal }) => {
-          try {
-            return await runEvaluation({ fen, playedUci: uci, referenceBestUci: referenceBestUci ?? null, engine, cache, metrics, signal: jobSignal });
-          } catch (err) {
-            if (String(err.message).includes("engine_died")) await engine.restart();
-            throw err;
-          }
-        },
-        { signal, owner },
+        ({ signal: jobSignal, worker }) => engine.run(worker, (one) =>
+          runEvaluation({ fen, playedUci: uci, referenceBestUci: referenceBestUci ?? null, engine: one, cache, metrics, signal: jobSignal })),
+        { signal, owner, priority },
       );
       return { ...result, opponentReplySan: opponentReplySan(fen, uci, result.opponentReplyUci) };
     } catch (err) {
@@ -224,14 +223,20 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
   function buildContext(userId) {
     const paths = userPaths(userId);
     const isLocal = userId === LOCAL_USER_ID;
-    const evaluate = (body, signal) => handleEvaluate(body, signal, userId);
+    const evaluate = (body, signal, opts) => handleEvaluate(body, signal, userId, opts);
     const events = createEventLog(paths.events);
     const record = (type, data) => { try { events.append(type, data); } catch (error) { log.warn?.(`event ${type} not recorded: ${error.message}`); } };
     const trackImport = (source, run) => Promise.resolve(run).then((job) => {
       record("import_finished", { source, status: job?.status ?? "unknown", newGames: job?.summary?.newCanonicalGames ?? 0 });
       return job;
     });
-    const ownedQueue = { enqueue: (run, opts = {}) => queue.enqueue(run, { ...opts, owner: userId }), size: () => queue.size() };
+    const ownedQueue = {
+      enqueue: (run, opts = {}) => queue.enqueue(
+        (ctx) => (engine && ctx.worker ? engine.run(ctx.worker, () => run(ctx)) : run(ctx)),
+        { ...opts, owner: userId },
+      ),
+      size: () => queue.size(),
+    };
 
     const validationStore = createValidationStore(paths.validation);
     validationStore.ensure();
@@ -542,7 +547,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     }
 
     if (pathname === "/health" && req.method === "GET") {
-      const base = { ok: true, mode, engineAvailable, queueSize: queue.size() };
+      const base = { ok: true, mode, engineAvailable, engines: queue.concurrency, queueSize: queue.size() };
       json(res, 200, mode === "local" ? { ...base, enginePath: ENGINE_PATH, metrics: metrics.snapshot(), cacheDir: CACHE_DIR } : base);
       return;
     }
@@ -606,11 +611,10 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
 
   async function boot() {
     if (startEngine) {
-      engine = new StockfishEngine(ENGINE_PATH);
       try {
-        await engine.start();
+        const { started } = await engine.start();
         engineAvailable = true;
-        log.log?.(`Stockfish ready: ${engine.engineVersion} (${ENGINE_PATH})`);
+        log.log?.(`Stockfish ready: ${engine.engineVersion} (${ENGINE_PATH}), ${started}/${engine.size} engines`);
       } catch (err) {
         engineAvailable = false;
         log.warn?.(`Stockfish not available (${ENGINE_PATH}): ${err.message}. Evaluations → unverified.`);

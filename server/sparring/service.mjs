@@ -182,7 +182,7 @@ export function createSparringService({
       if (!engineAvailable || !engine) throw new Error("engine_unavailable");
       const multi = await queue.enqueue(
         (ctx) =>
-          engine.analyseMultiPv(fen, {
+          (ctx.worker ?? engine).analyseMultiPv(fen, {
             multiPv: SPARRING_ENGINE_CONFIG.multiPv,
             nodes: SPARRING_ENGINE_CONFIG.candidateNodes,
             threads: SPARRING_ENGINE_CONFIG.threads,
@@ -515,7 +515,7 @@ export function createSparringService({
       session.hintUsedPlies.push(session.movesUci.length);
       store.saveSession(session);
       if (!engineAvailable || !engine) return { hintUsed: true, moveSan: null };
-      const multi = await queue.enqueue(ctx => engine.analyseMultiPv(fen, {
+      const multi = await queue.enqueue(ctx => (ctx.worker ?? engine).analyseMultiPv(fen, {
         multiPv: 1, nodes: SPARRING_ENGINE_CONFIG.candidateNodes,
         threads: SPARRING_ENGINE_CONFIG.threads, hashMb: SPARRING_ENGINE_CONFIG.hashMb, signal: ctx.signal,
       }), {});
