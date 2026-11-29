@@ -90,7 +90,18 @@
       "refused": "Keine KI-Erklärung für diese Stellung.",
       "rate_limited": "KI-Erklärungen sind ausgelastet; versuche es in einer Minute erneut.",
       "api_error": "KI-Erklärung gerade nicht verfügbar.",
-      "unavailable": "KI-Erklärung gerade nicht verfügbar."
+      "unavailable": "KI-Erklärung gerade nicht verfügbar.",
+      "daily_limit": "Die KI-Erklärungen für heute sind aufgebraucht; hier ist die geprüfte Zusammenfassung."
+    },
+    "feedback": {
+      "question": "Hat dir das geholfen?",
+      "helpful": "Hat geholfen",
+      "notHelpful": "Hat nicht geholfen",
+      "commentLabel": "Kommentar (optional)",
+      "commentPlaceholder": "Eine Zeile, optional",
+      "send": "Senden",
+      "thanks": "Danke für dein Feedback.",
+      "error": "Das Feedback konnte nicht gesendet werden."
     }
   },
   "pieces": {

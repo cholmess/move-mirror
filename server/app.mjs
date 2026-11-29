@@ -47,6 +47,9 @@ import { createDailyRouter } from "./daily/routes.mjs";
 import { createExplainService, DEFAULT_RATING_RANGE, ratingRangeAround } from "./explain/service.mjs";
 import { createImportService } from "./games/import-service.mjs";
 import { createUserRegistry, LOCAL_USER_ID, isValidUserId } from "./auth/users.mjs";
+import { randomUUID } from "node:crypto";
+import { createEventLog, summarizeEvents } from "./events.mjs";
+import { renderPilotAdmin } from "./admin/pilot.mjs";
 import {
   SESSION_COOKIE, createSessionValue, parseCookies, sessionCookieHeader, verifySessionValue,
 } from "./auth/session.mjs";
@@ -91,7 +94,7 @@ function opponentReplySan(fen, playedUci, replyUci) {
   }
 }
 
-export function createApp({ root, env = process.env, startEngine = true, log = console } = {}) {
+export function createApp({ root, env = process.env, startEngine = true, log = console, explainService: injectedExplain = null } = {}) {
   const ROOT = root;
   const mode = resolveMode(env);
   const resolveRoot = (value, fallback) => (value ? path.resolve(ROOT, value) : path.join(ROOT, fallback));
@@ -106,6 +109,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
   const ADMIN_USER_ID = env.ADMIN_USER_ID ?? null;
   const SECURE_COOKIE = env.COOKIE_SECURE !== "0";
   const DEFENSE_FILE = path.join(DATA_ROOT, "defense/defense-lab-v1.json");
+  const LLM_DAILY_LIMIT = Number(env.MOVE_MIRROR_LLM_DAILY_LIMIT ?? 60);
 
   if (mode === "pilot" && SESSION_SECRET.length < 32) {
     throw new Error("SESSION_SECRET (>= 32 chars) is required when MOVE_MIRROR_MODE=pilot");
@@ -119,7 +123,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
   sanitizeCacheDir(CACHE_DIR);
 
   const registry = createUserRegistry(path.join(DATA_ROOT, "users.json"));
-  const explainService = createExplainService({
+  const explainService = injectedExplain ?? createExplainService({
     cacheFile: path.resolve(ROOT, env.EXPLAIN_CACHE_FILE ?? path.join(DATA_ROOT, "explain/cache.json")),
   });
   const puzzleBankFile = path.resolve(ROOT, env.PUZZLE_BANK_FILE ?? path.join(DATA_ROOT, "puzzles/bank.json"));
@@ -193,6 +197,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
         validation: resolveRoot(env.VALIDATION_DATA_DIR, "data/validation"),
         coachRoot: resolveRoot(env.COACH_DATA_DIR, "data"),
         daily: resolveRoot(env.DAILY_DATA_DIR, "data/daily"),
+        events: path.join(DATA_ROOT, "events.jsonl"),
         base: DATA_ROOT,
       };
     }
@@ -206,6 +211,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       validation: path.join(base, "validation"),
       coachRoot: base,
       daily: path.join(base, "daily"),
+      events: path.join(base, "events.jsonl"),
       base,
     };
   }
@@ -217,6 +223,12 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     const paths = userPaths(userId);
     const isLocal = userId === LOCAL_USER_ID;
     const evaluate = (body, signal) => handleEvaluate(body, signal, userId);
+    const events = createEventLog(paths.events);
+    const record = (type, data) => { try { events.append(type, data); } catch (error) { log.warn?.(`event ${type} not recorded: ${error.message}`); } };
+    const trackImport = (source, run) => Promise.resolve(run).then((job) => {
+      record("import_finished", { source, status: job?.status ?? "unknown", newGames: job?.summary?.newCanonicalGames ?? 0 });
+      return job;
+    });
     const ownedQueue = { enqueue: (run, opts = {}) => queue.enqueue(run, { ...opts, owner: userId }), size: () => queue.size() };
 
     const validationStore = createValidationStore(paths.validation);
@@ -287,11 +299,11 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       const month = new Date().toISOString().slice(0, 7);
       const jobs = [];
       for (const username of identity.chessComUsernames ?? []) {
-        try { jobs.push({ source: "chess_com", username, status: (await importService.importChessCom({ username, from: month, to: month })).status }); }
+        try { jobs.push({ source: "chess_com", username, status: (await trackImport("chess_com", importService.importChessCom({ username, from: month, to: month }))).status }); }
         catch (error) { jobs.push({ source: "chess_com", username, status: "failed", error: String(error.message ?? error).slice(0, 80) }); }
       }
       for (const username of identity.lichessUsernames ?? []) {
-        try { jobs.push({ source: "lichess", username, status: (await importService.importLichess({ username, from: `${month}-01` })).status }); }
+        try { jobs.push({ source: "lichess", username, status: (await trackImport("lichess", importService.importLichess({ username, from: `${month}-01` }))).status }); }
         catch (error) { jobs.push({ source: "lichess", username, status: "failed", error: String(error.message ?? error).slice(0, 80) }); }
       }
       return jobs;
@@ -305,11 +317,11 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       const started = [];
       for (const username of identity.chessComUsernames ?? []) {
         const job = gamesStore.createJob("chess_com", { username, from, to: null });
-        started.push({ job, run: importService.importChessCom({ username, from }, job) });
+        started.push({ job, run: trackImport("chess_com", importService.importChessCom({ username, from }, job)) });
       }
       for (const username of identity.lichessUsernames ?? []) {
         const job = gamesStore.createJob("lichess", { username, from, to: null });
-        started.push({ job, run: importService.importLichess({ username, from }, job) });
+        started.push({ job, run: trackImport("lichess", importService.importLichess({ username, from }, job)) });
       }
       gamesStore.markOnboarded();
       Promise.allSettled(started.map((s) => s.run)).then(() => patternService.schedule());
@@ -320,8 +332,27 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       const identity = gamesStore.readIdentity();
       return identity.approxRating ? ratingRangeAround(identity.approxRating) : DEFAULT_RATING_RANGE;
     }
+    /** Cache hits are free; anything else counts against the daily per-user cap before reaching Claude. */
+    const API_STATUSES = new Set(["ok", "rejected", "refused", "api_error", "rate_limited"]);
     const explain = {
-      explain: (args) => explainService.explain({ ...args, ratingRange: ratingRange() }),
+      async explain(args) {
+        const full = { ...args, ratingRange: ratingRange() };
+        let result = explainService.cached(full);
+        if (!result) {
+          result = events.llmCallsToday() >= LLM_DAILY_LIMIT
+            ? { status: "daily_limit", text: null }
+            : await explainService.explain(full);
+        }
+        const apiCall = !result.cached && API_STATUSES.has(result.status);
+        const explanationId = randomUUID();
+        record("explanation_shown", {
+          explanationId, kind: args.kind ?? null, status: result.cached ? "cached" : result.status,
+          model: result.model ?? (apiCall ? explainService.model : null), apiCall,
+          inputTokens: result.usage?.inputTokens ?? 0, outputTokens: result.usage?.outputTokens ?? 0,
+        });
+        const { usage, ...rest } = result;
+        return { ...rest, explanationId };
+      },
       status: () => explainService.status(),
     };
 
@@ -333,12 +364,34 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       explain,
       syncRecent: syncRecentGames,
     });
-    const handleDaily = createDailyRouter(dailyService);
+    const trackedDaily = {
+      ...dailyService,
+      startSession(options) {
+        const before = dailyService.overview().session?.id ?? null;
+        const view = dailyService.startSession(options);
+        if (view.id !== before) record("session_started", { sessionId: view.id, items: view.total });
+        return view;
+      },
+      finish(id) {
+        const before = dailyService.sessionView(id);
+        const view = dailyService.finish(id);
+        if (!before.finishedAt) {
+          record("session_finished", { sessionId: id, durationMs: Math.min(view.elapsedMs, 3 * 3_600_000), exercises: view.answered, correct: view.correct });
+        }
+        return view;
+      },
+      reviewGame(gameId) {
+        const view = dailyService.reviewGame(gameId);
+        record("review_opened", { gameId, analysed: view.analysed });
+        return view;
+      },
+    };
+    const handleDaily = createDailyRouter(trackedDaily);
 
     if (engineAvailable) patternService.schedule();
 
     return {
-      userId, paths, gamesStore, patternService, dailyService, importService, validationService, startOnboardingImport, ratingRange,
+      userId, paths, gamesStore, patternService, dailyService, importService, validationService, startOnboardingImport, ratingRange, events, record, explain,
       handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
     };
   }
@@ -386,6 +439,15 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       json(res, 202, ctx.startOnboardingImport());
       return true;
     }
+    if (url === "/api/feedback/explanation" && req.method === "POST") {
+      const input = await readJsonBody(req, 2048);
+      const id = String(input?.explanationId ?? "");
+      if (!/^[0-9a-f-]{36}$/.test(id) || typeof input.helpful !== "boolean") { json(res, 400, { ok: false, error: "invalid_request" }); return true; }
+      const comment = typeof input.comment === "string" ? input.comment.replace(/\s+/g, " ").trim().slice(0, 200) : "";
+      ctx.record("explanation_feedback", { explanationId: id, helpful: input.helpful, ...(comment ? { comment } : {}) });
+      json(res, 201, { ok: true });
+      return true;
+    }
     if (url.startsWith("/api/daily") && (await h.handleDaily(req, res))) return true;
     if (url.startsWith("/api/patterns") && (await h.handlePatterns(req, res))) return true;
     if (url.startsWith("/api/defense") && (await h.handleDefense(req, res))) return true;
@@ -405,6 +467,37 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       return true;
     }
     return false;
+  }
+
+  async function readJsonBody(req, limit) {
+    const chunks = []; let size = 0;
+    for await (const chunk of req) { size += chunk.length; if (size > limit) return null; chunks.push(chunk); }
+    try { return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"); } catch { return null; }
+  }
+
+  function isAdmin(user) {
+    return Boolean(user && (ADMIN_USER_ID ? user.id === ADMIN_USER_ID : mode === "local"));
+  }
+
+  function pilotReport(nowMs = Date.now()) {
+    const ids = mode === "local" ? [LOCAL_USER_ID, ...registry.list().map((u) => u.id)] : registry.list().map((u) => u.id);
+    return {
+      generatedAt: new Date(nowMs).toISOString(),
+      llmDailyLimit: LLM_DAILY_LIMIT,
+      users: ids.map((id) => {
+        const meta = registry.get(id) ?? { id, displayName: "Local", disabled: false };
+        const ctx = getUserContext(id);
+        const weeks = (() => { try { return ctx.dailyService.weekly().weeks; } catch { return []; } })();
+        const lastWeek = [...weeks].reverse().find((w) => w.decisions > 0) ?? null;
+        return {
+          id, displayName: meta.displayName, disabled: Boolean(meta.disabled),
+          ...summarizeEvents(ctx.events.read(), { nowMs }),
+          pieceLossPer100: lastWeek?.pieceLossPer100 ?? null,
+          pieceLossWeek: lastWeek?.week ?? null,
+          llmCallsToday: ctx.events.llmCallsToday(),
+        };
+      }),
+    };
   }
 
   async function handler(req, res) {
@@ -437,15 +530,28 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       return;
     }
 
+    if (pathname === "/admin/pilot" && req.method === "GET") {
+      const user = requestUser(req);
+      if (!isAdmin(user)) { res.writeHead(user ? 403 : 401, { "Content-Type": "text/plain; charset=utf-8" }); res.end("Forbidden"); return; }
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      res.end(renderPilotAdmin(pilotReport()));
+      return;
+    }
+
     if (pathname.startsWith("/api/")) {
       const user = requestUser(req);
       if (!user) { json(res, 401, { ok: false, error: "unauthorized" }); return; }
       if (pathname === "/api/session" && req.method === "GET") {
-        json(res, 200, { userId: user.id, displayName: user.displayName, mode, isAdmin: Boolean(ADMIN_USER_ID && user.id === ADMIN_USER_ID) });
+        json(res, 200, { userId: user.id, displayName: user.displayName, mode, isAdmin: isAdmin(user) });
         return;
       }
       if (pathname === "/api/logout" && req.method === "POST") {
         json(res, 200, { ok: true }, { "Set-Cookie": `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${SECURE_COOKIE ? "; Secure" : ""}` });
+        return;
+      }
+      if (pathname === "/api/admin/pilot" && req.method === "GET") {
+        if (!isAdmin(user)) { json(res, 403, { ok: false, error: "forbidden" }); return; }
+        json(res, 200, pilotReport());
         return;
       }
       const ctx = getUserContext(user.id);
