@@ -63,7 +63,36 @@ crontab -e
 15 3 * * * /opt/move-mirror/scripts/backup-data.sh >> /var/log/move-mirror-backup.log 2>&1
 ```
 
-The archives stay on the same disk. For real safety, also copy `backups/` somewhere else, for example with Hetzner snapshots or by `rsync` to another machine.
+The archives stay on the same disk until you add an off-server copy.
+
+### Off-server copy to a Hetzner Storage Box
+
+If `BACKUP_RSYNC_TARGET` is set, the script also mirrors `backups/` there with `rsync -az --delete` over SSH on port 23. Because of `--delete`, the remote copy keeps the same 14 days as the server.
+
+1. In Hetzner Console, open **Storage Boxes**, create the smallest one (BX11) in the same location as the server, and open its settings. Turn on **SSH support** (and **External reachability** if the box is in a different network zone). Write down its user and host, for example `u12345` and `u12345.your-storagebox.de`.
+2. On the server, as root, create a key used only for backups:
+
+   ```bash
+   ssh-keygen -t ed25519 -N "" -f /root/.ssh/movemirror_backup
+   ```
+
+3. Install the public key on the Storage Box. The box asks once for its password:
+
+   ```bash
+   cat /root/.ssh/movemirror_backup.pub | ssh -p 23 u12345@u12345.your-storagebox.de install-ssh-key
+   ```
+
+   Check it with `ssh -p 23 -i /root/.ssh/movemirror_backup u12345@u12345.your-storagebox.de ls`. It should list files without asking for a password.
+4. Add the target and key to `/opt/move-mirror/.env`. The script reads them from there, because cron doesn't load `.env`:
+
+   ```bash
+   BACKUP_RSYNC_TARGET=u12345@u12345.your-storagebox.de:movemirror
+   BACKUP_SSH_KEY=/root/.ssh/movemirror_backup
+   ```
+
+5. Run `/opt/move-mirror/scripts/backup-data.sh` once by hand. It should end with `backups mirrored to ...`. The cron line above then does it every night.
+
+To restore from the box, first copy an archive back: `rsync -e "ssh -p 23 -i /root/.ssh/movemirror_backup" u12345@u12345.your-storagebox.de:movemirror/move-mirror-data-<stamp>.tar.gz backups/`. Then follow the steps below.
 
 ### Restore
 
