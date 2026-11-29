@@ -5,7 +5,8 @@ test('candidate and expected reply precede feedback; observation survives reload
   await page.addInitScript(() => localStorage.setItem('move-mirror-locale-v1', 'es'));
   const root = new Chess(); const initialFen = root.fen(); root.move('e4'); const candidateFen = root.fen(); root.move('e5');
   const resultingFen = root.fen(); let submitted: any = null; let feedback: any = null; let reflection: any = null;
-  await page.route('**/api/**', route => route.fulfill({ json: {} }));
+  // Only API calls: a '**/api/**' glob would also catch Vite's /src/api/*.ts modules and blank the page.
+  await page.route(url => url.pathname.startsWith('/api/'), route => route.fulfill({ json: {} }));
   await page.route('**/api/patterns/practice/demo', route => route.fulfill({ json: {
     id:'demo', positionId:'p1', patternId:'piece-loss', fen: feedback ? resultingFen : initialFen,
     originalFen: initialFen, color:'white', gameId:'g1', moveNumber:1, assisted:false,
@@ -65,7 +66,8 @@ test('candidate and expected reply precede feedback; observation survives reload
   await page.reload();
   await expect(page.getByTestId('decision-coaching')).toContainText('Viste una respuesta fuerte');
   await page.setViewportSize({width:390,height:844});
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  // The layout settles a frame after the resize; poll instead of measuring once.
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.route('**/api/patterns/practice/blind', route=>route.fulfill({json:{id:'blind',patternId:'piece-loss',fen:initialFen,originalFen:initialFen,color:'white',role:'holdout',status:'active',decisionCount:0,targetDecisions:1}}));
   await page.goto('/practice/blind');
   await expect(page.getByTestId('pattern-teaching')).toHaveCount(0);

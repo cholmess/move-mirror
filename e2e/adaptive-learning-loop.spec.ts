@@ -29,7 +29,9 @@ async function ensureRecurrentPieceLoss(request: import("@playwright/test").APIR
   expect(healthBody.engineAvailable, "Stockfish required for pattern E2E").toBe(true);
 
   const user = `adaptive-${randomUUID().slice(0, 8)}`;
-  await request.patch(`${ENGINE}/api/player-identity`, { data: { pgnNameAliases: [user] } });
+  // Add, don't replace: specs run in parallel against one server and each needs its own alias kept.
+  const current = (await (await request.get(`${ENGINE}/api/player-identity`)).json()).pgnNameAliases ?? [];
+  await request.patch(`${ENGINE}/api/player-identity`, { data: { pgnNameAliases: [...current, user] } });
   const variations = ["Nc6", "d6", "Nf6"];
   const pgns = variations.map((reply, i) => {
     const chess = new Chess();
