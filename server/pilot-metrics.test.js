@@ -99,3 +99,57 @@ describe("pilot measurement", () => {
     expect(summarizeEvents([]).rejectedRate).toBeNull();
   });
 });
+
+describe("authorized users list in the admin panel", () => {
+  async function post(pathname, { cookie, form = {}, origin } = {}) {
+    return fetch(base + pathname, {
+      method: "POST", redirect: "manual",
+      headers: { ...(cookie ? { cookie } : {}), ...(origin ? { origin } : {}), "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams(form).toString(),
+    });
+  }
+
+  it("only the admin can change the list, and only from the same site", async () => {
+    expect((await post("/admin/pilot/users", { form: { name: "X" } })).status).toBe(401);
+    expect((await post("/admin/pilot/users", { cookie: tester.cookie, form: { name: "X" } })).status).toBe(403);
+    expect((await post("/admin/pilot/users", { cookie: admin.cookie, form: { name: "X" }, origin: "https://evil.example" })).status).toBe(403);
+    expect(app.registry.list().some((u) => u.displayName === "X")).toBe(false);
+  });
+
+  it("adds a user with a one-time link, blocks, allows and replaces the link", async () => {
+    const res = await post("/admin/pilot/users", { cookie: admin.cookie, form: { name: "Nora", note: "nora@example.com" }, origin: base });
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    const token = html.match(/\/join\/([A-Za-z0-9_-]{16,128})/)[1];
+    const nora = app.registry.list().find((u) => u.displayName === "Nora");
+    expect(nora).toMatchObject({ note: "nora@example.com", disabled: false });
+    expect(JSON.stringify(app.registry.list())).not.toContain(token);
+
+    const page = await call("/admin/pilot", { cookie: admin.cookie });
+    expect(page.body).toContain("Authorized users");
+    expect(page.body).toContain("nora@example.com");
+
+    const cookie = await join(token);
+    expect((await call("/api/session", { cookie })).status).toBe(200);
+
+    expect((await post(`/admin/pilot/users/${nora.id}/disable`, { cookie: admin.cookie })).status).toBe(303);
+    expect((await call("/api/session", { cookie })).status).toBe(401);
+    expect((await call(`/join/${token}`)).status).toBe(403);
+
+    await post(`/admin/pilot/users/${nora.id}/enable`, { cookie: admin.cookie });
+    expect((await call("/api/session", { cookie })).status).toBe(200);
+
+    const rotated = await (await post(`/admin/pilot/users/${nora.id}/link`, { cookie: admin.cookie })).text();
+    const newToken = rotated.match(/\/join\/([A-Za-z0-9_-]{16,128})/)[1];
+    expect(newToken).not.toBe(token);
+    expect((await call(`/join/${token}`)).status).toBe(403);
+    expect((await call(`/join/${newToken}`)).status).toBe(302);
+  });
+
+  it("escapes names and notes", async () => {
+    await post("/admin/pilot/users", { cookie: admin.cookie, form: { name: "<script>x</script>", note: "<b>n</b>" } });
+    const page = await call("/admin/pilot", { cookie: admin.cookie });
+    expect(page.body).not.toContain("<script>x</script>");
+    expect(page.body).toContain("&lt;script&gt;");
+  });
+});
