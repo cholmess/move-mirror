@@ -1,13 +1,13 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
-export function collectProtectedReferences(projectRoot) {
+export function collectProtectedReferences(projectRoot, { userDataRoot = path.join(projectRoot, "data") } = {}) {
   const reasonsByCanonical = new Map();
   const historicalIds = new Set();
   const defenseGameIds = new Set();
   const exerciseUrls = new Set();
 
-  const mapFile = path.join(projectRoot, "data/games/historical-id-map.json");
+  const mapFile = path.join(userDataRoot, "games/historical-id-map.json");
   if (existsSync(mapFile)) {
     const map = JSON.parse(readFileSync(mapFile, "utf8"));
     for (const [historicalId, canonicalId] of Object.entries(map)) {
@@ -16,7 +16,7 @@ export function collectProtectedReferences(projectRoot) {
     }
   }
 
-  const cohortsDir = path.join(projectRoot, "data/transfer/cohorts");
+  const cohortsDir = path.join(userDataRoot, "transfer/cohorts");
   if (existsSync(cohortsDir)) {
     for (const cohort of readdirSync(cohortsDir)) {
       const file = path.join(cohortsDir, cohort, "games.json");

@@ -30,8 +30,8 @@ import {
 } from "../../shared/patterns/session.js";
 import { evaluateEligibility, STANDARD_FEN, normalizedStartingFen } from "../games/model.mjs";
 
-export function selectPersonalGames(games) {
-  return games.filter(g => !g.archived && evaluateEligibility(g).coachingEligible && ["white", "black"].includes(g.players.playerResolution.playerColor) && g.chess.movesUci.length > 8
+export function selectPersonalGames(games, { policy } = {}) {
+  return games.filter(g => !g.archived && evaluateEligibility(g, { policy }).coachingEligible && ["white", "black"].includes(g.players.playerResolution.playerColor) && g.chess.movesUci.length > 8
     && normalizedStartingFen(g.chess.startingFen) === normalizedStartingFen(STANDARD_FEN)
     && !g.sources?.some(s => s.conflicts?.some(c => c.requiresReview)))
     .sort((a, b) => String(b.timing.startedAt ?? b.provenance.firstImportedAt).localeCompare(String(a.timing.startedAt ?? a.provenance.firstImportedAt)))
@@ -119,7 +119,7 @@ export function createPatternService({ store, gamesStore, evaluate, analyzerSign
   function key(game, sig = signature()) { return hash([PATTERN_VERSION, sig, game.fingerprint, game.players.playerResolution.playerColor]); }
   function rows() {
     const state = store.read(); const sig = signature();
-    return selectPersonalGames(gamesStore.listGames()).flatMap(game => {
+    return selectPersonalGames(gamesStore.listGames(), { policy: gamesStore.coachingPolicy }).flatMap(game => {
       const analysis = state.analyses[key(game, sig)];
       return analysis?.complete ? analysis.rows : [];
     });
@@ -129,12 +129,12 @@ export function createPatternService({ store, gamesStore, evaluate, analyzerSign
     const state = store.read();
     const validExercise = e => {
       const game = current.get(e.gameId);
-      return game && evaluateEligibility(game).coachingEligible && game.players.playerResolution.playerColor === e.playerColor;
+      return game && evaluateEligibility(game, { policy: gamesStore.coachingPolicy }).coachingEligible && game.players.playerResolution.playerColor === e.playerColor;
     };
     const invalid = new Set(state.exercises.filter(e => !validExercise(e)).map(e => e.id));
     const invalidAnalyses = Object.entries(state.analyses).filter(([,a]) => {
       const game = current.get(a.gameId);
-      return !game || !evaluateEligibility(game).coachingEligible;
+      return !game || !evaluateEligibility(game, { policy: gamesStore.coachingPolicy }).coachingEligible;
     }).map(([k]) => k);
     if (invalid.size || invalidAnalyses.length) mutate(s => {
       s.exercises = s.exercises.filter(e => !invalid.has(e.id));
@@ -148,7 +148,7 @@ export function createPatternService({ store, gamesStore, evaluate, analyzerSign
   }
   function summary() {
     reconcileGames();
-    const state = store.read(), games = selectPersonalGames(gamesStore.listGames()), records = rows();
+    const state = store.read(), games = selectPersonalGames(gamesStore.listGames(), { policy: gamesStore.coachingPolicy }), records = rows();
     const latestHypotheses = new Map((state.hypotheses ?? []).map((row) => [row.patternId, row]));
     const patterns = buildPatternProfile(records, state.attempts, state.exposures, Date.parse(now()), state.patternDomains ?? {})
       .map((pattern) => {
@@ -171,7 +171,7 @@ export function createPatternService({ store, gamesStore, evaluate, analyzerSign
     const sig = analyzerSignature();
     if (!sig) { mutate(s => { s.job.status = "failed"; s.job.error = "engine_unavailable"; }); return summary(); }
     controller = new AbortController();
-    const games = selectPersonalGames(gamesStore.listGames());
+    const games = selectPersonalGames(gamesStore.listGames(), { policy: gamesStore.coachingPolicy });
     const all = games.map(game => ({ game, key: key(game, sig), decisions: gameDecisions(game) }));
     mutate(s => { s.lastAnalyzerSignature = sig; s.job = { status: "running", error: null, totalGames: games.length,
       completedGames: 0, completedDecisions: 0, totalDecisions: all.reduce((n, g) => n + g.decisions.length, 0) }; });
@@ -734,7 +734,7 @@ export function createPatternService({ store, gamesStore, evaluate, analyzerSign
   }
   /** Read-only view for the daily trainer: verified decisions of currently eligible games. */
   function decisionRows() { reconcileGames(); return rows(); }
-  return { summary, update, schedule, decisionRows, personalGames: () => selectPersonalGames(gamesStore.listGames()), startPractice, exerciseView, reveal, submit, reflect, advance, advanceSlot, retryDecision, startHoldout, activePractice, sessionView,
+  return { summary, update, schedule, decisionRows, personalGames: () => selectPersonalGames(gamesStore.listGames(), { policy: gamesStore.coachingPolicy }), startPractice, exerciseView, reveal, submit, reflect, advance, advanceSlot, retryDecision, startHoldout, activePractice, sessionView,
     cancel() { dirty = false; if (timer) { clearTimeout(timer); timer = null; } controller?.abort(); },
     async wait() { if (timer) return update(); return task ?? summary(); } };
 }
