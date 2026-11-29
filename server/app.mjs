@@ -11,7 +11,7 @@
  * - `pilot`: invitation links (`/join/<token>`) set a signed session cookie; `/api/*` requires it.
  */
 import http from "node:http";
-import { existsSync } from "node:fs";
+import { createReadStream, existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { Chess } from "chess.js";
 import { StockfishEngine } from "./stockfish.mjs";
@@ -110,6 +110,8 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
   const SECURE_COOKIE = env.COOKIE_SECURE !== "0";
   const DEFENSE_FILE = path.join(DATA_ROOT, "defense/defense-lab-v1.json");
   const LLM_DAILY_LIMIT = Number(env.MOVE_MIRROR_LLM_DAILY_LIMIT ?? 60);
+  const STATIC_DIR = path.resolve(ROOT, env.STATIC_DIR ?? "dist");
+  const SERVE_STATIC = env.SERVE_STATIC ? env.SERVE_STATIC === "1" : env.NODE_ENV === "production";
 
   if (mode === "pilot" && SESSION_SECRET.length < 32) {
     throw new Error("SESSION_SECRET (>= 32 chars) is required when MOVE_MIRROR_MODE=pilot");
@@ -500,6 +502,36 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     };
   }
 
+  const MIME = {
+    ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+    ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon",
+    ".woff2": "font/woff2", ".wasm": "application/wasm", ".mjs": "text/javascript; charset=utf-8", ".txt": "text/plain; charset=utf-8",
+  };
+
+  /** Vite build in the same process: real files first, then index.html for client routes. */
+  function serveStatic(req, res, pathname) {
+    if (!SERVE_STATIC || !["GET", "HEAD"].includes(req.method)) return false;
+    let decoded;
+    try { decoded = decodeURIComponent(pathname); } catch { return false; }
+    const candidate = path.resolve(STATIC_DIR, "." + decoded);
+    const inside = candidate === STATIC_DIR || candidate.startsWith(STATIC_DIR + path.sep);
+    let file = inside && existsSync(candidate) && statSync(candidate).isFile() ? candidate : null;
+    if (!file) {
+      if (path.extname(decoded)) return false; // missing asset: 404, not the app shell
+      file = path.join(STATIC_DIR, "index.html");
+      if (!existsSync(file)) return false;
+    }
+    const immutable = file.includes(`${path.sep}assets${path.sep}`);
+    res.writeHead(200, {
+      "Content-Type": MIME[path.extname(file)] ?? "application/octet-stream",
+      "Cache-Control": immutable ? "public, max-age=31536000, immutable" : "no-cache",
+      "X-Content-Type-Options": "nosniff",
+    });
+    if (req.method === "HEAD") { res.end(); return true; }
+    createReadStream(file).pipe(res);
+    return true;
+  }
+
   async function handler(req, res) {
     const pathname = (req.url ?? "/").split("?")[0];
     if (mode === "local") {
@@ -556,8 +588,11 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       }
       const ctx = getUserContext(user.id);
       if (await routeApi(req, res, ctx)) return;
+      json(res, 404, { ok: false, error: "not found" });
+      return;
     }
 
+    if (serveStatic(req, res, pathname)) return;
     json(res, 404, { ok: false, error: "not found" });
   }
 

@@ -29,6 +29,16 @@ Variable opcional: `POOL_LIMIT=100 npm run sync:fase2`
 - Node.js 18+
 - npm
 
+## Piloto privado (multiusuario)
+
+- `MOVE_MIRROR_MODE=local` (por defecto en `npm run dev`): sin login, un único usuario `local` con los datos de siempre.
+- `MOVE_MIRROR_MODE=pilot` (por defecto con `NODE_ENV=production`): acceso por invitación (`/join/<token>`), cookie de sesión firmada (`SESSION_SECRET`) y `/api/*` responde 401 sin sesión.
+- Datos por usuario en `data/users/<id>/`. Banco de puzzles, `data/fase-2/`, `data/defense/` y las cachés del motor y de explicaciones son compartidos.
+- `npm run users:add -- --name "Ana"`, `users:list`, `users:disable -- --id ana`, `users:migrate-local` (mueve los datos actuales a `data/users/local/`; idempotente).
+- Política de coaching para usuarios nuevos: `pilot-coaching-v1` (base ≥ 5 min, cualquier incremento). `local` conserva `rapid-10m-coaching-v1` y `rapid-15p10-coaching-v1`.
+- Eventos en `data/users/<id>/events.jsonl`, panel `/admin/pilot` para `ADMIN_USER_ID` y tope diario de llamadas a Claude (`MOVE_MIRROR_LLM_DAILY_LIMIT`, 60 por defecto).
+- Deploy (Docker + Caddy, backups): [docs/deploy-pilot.md](docs/deploy-pilot.md).
+
 ## MoveMirror v0.7 — Entrenamiento diario
 
 Prioriza el volumen de práctica: **`/daily`** (≈20 min con repetición espaciada de tus errores y puzzles de Lichess, sobre todo drills de refutación), **`/review`** (3 momentos clave tras cada partida, con «¿qué viste?» antes del motor) y el progreso semanal (piezas perdidas por cada 100 decisiones frente a una meta de 1,5). Las explicaciones se basan en el motor y, si hay `ANTHROPIC_API_KEY`, se redactan con Claude y se verifican contra las líneas. Las partidas 15+10 cuentan para el análisis. Detalles: [docs/daily-training.md](docs/daily-training.md).

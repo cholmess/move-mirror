@@ -1,4 +1,5 @@
-const USER_AGENT = "MoveMirror/0.5.0 (local import; no cloud)";
+// Lichess asks API clients to identify themselves. Generic product id only: no operator or player data.
+const USER_AGENT = process.env.LICHESS_USER_AGENT ?? "MoveMirror/0.7 (chess training app; imports a player's own games on request)";
 
 export function lichessHeaders() {
   return {
