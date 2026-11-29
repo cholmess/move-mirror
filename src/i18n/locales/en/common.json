@@ -83,7 +83,7 @@
     "start": "Bring in my games",
     "importTitle": "Bringing in your games",
     "importNone": "There is nothing to bring in.",
-    "importWait": "This can take a minute. Analysis keeps running in the background afterwards.",
+    "importWait": "We bring in your last 30 days first (up to 50 games). The rest of the 90 days follows in the background.",
     "importedCount_one": "{{count}} new game",
     "importedCount_other": "{{count}} new games",
     "jobStatus": {
@@ -96,6 +96,12 @@
       "cancelled": "cancelled"
     },
     "continue": "Start training",
-    "continueAnyway": "Continue without waiting"
+    "continueAnyway": "Continue without waiting",
+    "analysisFirst": "Analysing your first games…",
+    "analysisReady_one": "{{count}} game is analysed: you can start training.",
+    "analysisReady_other": "{{count}} games are analysed: you can start training.",
+    "analysisRemaining_one": "{{count}} game is still waiting for analysis; it continues in the background.",
+    "analysisRemaining_other": "{{count}} games are still waiting for analysis; it continues in the background.",
+    "continueHome": "Go to the home page"
   }
 }

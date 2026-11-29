@@ -22,7 +22,9 @@
     "syncDone": "Partien geholt. Die Analyse läuft im Hintergrund.",
     "syncFailed": "Partien konnten gerade nicht geholt werden.",
     "analysis": "Partien werden analysiert: {{done}} / {{total}}",
-    "weeklyTitle": "Wöchentlicher Fortschritt"
+    "weeklyTitle": "Wöchentlicher Fortschritt",
+    "analysisRemaining_one": "{{count}} Partie wartet noch auf die Analyse. Mit den fertigen kannst du schon trainieren.",
+    "analysisRemaining_other": "{{count}} Partien warten noch auf die Analyse. Mit den fertigen kannst du schon trainieren."
   },
   "session": {
     "progress": "{{current}} von {{total}}",

@@ -83,7 +83,7 @@
     "start": "Traer mis partidas",
     "importTitle": "Trayendo tus partidas",
     "importNone": "No hay nada que traer.",
-    "importWait": "Puede tardar un minuto. Después, el análisis sigue en segundo plano.",
+    "importWait": "Primero traemos tus últimos 30 días (hasta 50 partidas). El resto de los 90 días llega después, en segundo plano.",
     "importedCount_one": "{{count}} partida nueva",
     "importedCount_other": "{{count}} partidas nuevas",
     "jobStatus": {
@@ -96,6 +96,12 @@
       "cancelled": "cancelado"
     },
     "continue": "Empezar a entrenar",
-    "continueAnyway": "Seguir sin esperar"
+    "continueAnyway": "Seguir sin esperar",
+    "analysisFirst": "Analizando tus primeras partidas…",
+    "analysisReady_one": "Ya tienes {{count}} partida analizada: puedes empezar a entrenar.",
+    "analysisReady_other": "Ya tienes {{count}} partidas analizadas: puedes empezar a entrenar.",
+    "analysisRemaining_one": "Falta {{count}} partida por analizar; seguirá en segundo plano.",
+    "analysisRemaining_other": "Faltan {{count}} partidas por analizar; seguirá en segundo plano.",
+    "continueHome": "Ir al inicio"
   }
 }

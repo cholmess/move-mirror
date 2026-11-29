@@ -44,7 +44,7 @@ Optional: load the Lichess puzzle bank on the server (see [daily-training.md](da
 docker compose exec app npm run users:add -- --name "Ana"
 ```
 
-The command prints `https://<DOMAIN>/join/<token>` once. Only a hash of the token is stored, so the link cannot be shown again. If a link is lost, disable the user and create a new one. Send each tester their own link through a private channel. Opening it sets a session cookie for 60 days. On first access the tester enters their Chess.com and/or Lichess usernames, and the app imports the last 90 days of games.
+The command prints `https://<DOMAIN>/join/<token>` once. Only a hash of the token is stored, so the link cannot be shown again. If a link is lost, disable the user and create a new one. Send each tester their own link through a private channel. Opening it sets a session cookie for 60 days. On first access the tester enters their Chess.com and/or Lichess usernames. The app first imports the last 30 days (at most 50 games per account) and analyses them, so the tester can start `/daily` as soon as the first games are ready. The rest of the last 90 days is imported afterwards in the background, and those older games are analysed at low priority, behind other testers' jobs. The home and `/daily` pages show how many games are still waiting.
 
 ```bash
 docker compose exec app npm run users:list

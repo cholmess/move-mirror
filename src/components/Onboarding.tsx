@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchJobs, updateIdentity } from "../api/gamesClient";
 import { startOnboardingImport } from "../api/sessionClient";
+import { fetchPatterns } from "../api/patternsClient";
 import type { ImportJob } from "../types/games";
 
 const TERMINAL = new Set(["completed", "completed_with_errors", "failed", "cancelled", "awaiting_review"]);
@@ -18,6 +19,7 @@ export function Onboarding({ displayName: initialName, onDone }: { displayName: 
   const [busy, setBusy] = useState(false);
   const [jobIds, setJobIds] = useState<string[] | null>(null);
   const [jobs, setJobs] = useState<ImportJob[]>([]);
+  const [analysis, setAnalysis] = useState<{ analyzed: number; eligible: number } | null>(null);
 
   useEffect(() => {
     if (!jobIds?.length) return;
@@ -26,6 +28,8 @@ export function Onboarding({ displayName: initialName, onDone }: { displayName: 
       try {
         const { jobs: all } = await fetchJobs();
         if (!stop) setJobs(all.filter((job) => jobIds.includes(job.id)));
+        const patterns = await fetchPatterns();
+        if (!stop) setAnalysis({ analyzed: patterns.analyzedGames, eligible: patterns.eligibleGames });
       } catch { /* keep polling */ }
     };
     void tick();
@@ -57,6 +61,9 @@ export function Onboarding({ displayName: initialName, onDone }: { displayName: 
   };
 
   const done = jobIds !== null && jobs.length === jobIds.length && jobs.every((job) => TERMINAL.has(job.status));
+  const ready = (analysis?.analyzed ?? 0) > 0;
+  const remaining = analysis ? Math.max(0, analysis.eligible - analysis.analyzed) : null;
+  const goToDaily = () => { window.history.replaceState(null, "", "/daily"); onDone(); };
 
   return (
     <main className="container">
@@ -99,7 +106,15 @@ export function Onboarding({ displayName: initialName, onDone }: { displayName: 
               ))}
             </ul>
             {!done && jobIds.length > 0 && <p className="muted small">{t("pilot.importWait")}</p>}
-            <button className="btn primary" type="button" onClick={onDone} disabled={!done && jobIds.length > 0}>{t("pilot.continue")}</button>
+            {done && remaining !== null && (
+              <p className="small" data-testid="onboarding-analysis">
+                {ready ? t("pilot.analysisReady", { count: analysis?.analyzed ?? 0 }) : t("pilot.analysisFirst")}
+                {remaining > 0 && <> {t("pilot.analysisRemaining", { count: remaining })}</>}
+              </p>
+            )}
+            {ready
+              ? <button className="btn primary" type="button" onClick={goToDaily} data-testid="onboarding-daily">{t("pilot.continue")}</button>
+              : <button className="btn primary" type="button" onClick={onDone} disabled={!done && jobIds.length > 0}>{t("pilot.continueHome")}</button>}
             {!done && jobIds.length > 0 && <button className="btn ghost" type="button" onClick={onDone}>{t("pilot.continueAnyway")}</button>}
           </div>
         )}

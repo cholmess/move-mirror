@@ -64,7 +64,7 @@ export function DailyHome() {
       <h2>{t("review.title")}</h2>
       <p className="muted">{t("review.lede")}</p>
       {overview.pendingReviews > 0 && <p>{t("home.reviewsPending", { count: overview.pendingReviews })}</p>}
-      {job.status === "running" && <p className="muted small">{t("home.analysis", { done: job.completedGames, total: job.totalGames })}</p>}
+      {job.status === "running" && <p className="muted small" data-testid="daily-analysis">{t("home.analysis", { done: job.completedGames, total: job.totalGames })} · {t("home.analysisRemaining", { count: Math.max(0, job.totalGames - job.completedGames) })}</p>}
       <div className="btn-row">
         <Link className="btn primary" to="/review">{t("home.reviewCta")}</Link>
         <button type="button" className="btn" disabled={sync === "running"} onClick={() => void fetchGames()} data-testid="daily-sync">{sync === "running" ? t("home.syncing") : t("home.syncCta")}</button>

@@ -30,6 +30,10 @@ import {
 } from "../../shared/patterns/session.js";
 import { evaluateEligibility, STANDARD_FEN, normalizedStartingFen } from "../games/model.mjs";
 
+/** The newest games (up to this many, within this many days) are analysed first, at normal priority. */
+export const RECENT_ANALYSIS_GAMES = 50;
+export const RECENT_ANALYSIS_DAYS = 30;
+
 export function selectPersonalGames(games, { policy } = {}) {
   return games.filter(g => !g.archived && evaluateEligibility(g, { policy }).coachingEligible && ["white", "black"].includes(g.players.playerResolution.playerColor) && g.chess.movesUci.length > 8
     && normalizedStartingFen(g.chess.startingFen) === normalizedStartingFen(STANDARD_FEN)
@@ -172,7 +176,11 @@ export function createPatternService({ store, gamesStore, evaluate, analyzerSign
     if (!sig) { mutate(s => { s.job.status = "failed"; s.job.error = "engine_unavailable"; }); return summary(); }
     controller = new AbortController();
     const games = selectPersonalGames(gamesStore.listGames(), { policy: gamesStore.coachingPolicy });
-    const all = games.map(game => ({ game, key: key(game, sig), decisions: gameDecisions(game) }));
+    // Games come newest first. The recent ones are analysed at normal priority so a new user can start training
+    // soon; the older backlog goes to the queue's low-priority lane, behind other users' normal jobs.
+    const recentCutoff = Date.parse(now()) - RECENT_ANALYSIS_DAYS * 86_400_000;
+    const all = games.map((game, index) => ({ game, key: key(game, sig), decisions: gameDecisions(game),
+      priority: index < RECENT_ANALYSIS_GAMES && Date.parse(game.timing?.startedAt ?? "") >= recentCutoff ? "normal" : "low" }));
     mutate(s => { s.lastAnalyzerSignature = sig; s.job = { status: "running", error: null, totalGames: games.length,
       completedGames: 0, completedDecisions: 0, totalDecisions: all.reduce((n, g) => n + g.decisions.length, 0) }; });
     try {
@@ -182,7 +190,7 @@ export function createPatternService({ store, gamesStore, evaluate, analyzerSign
         if (!cached?.complete) {
           for (const decision of entry.decisions.slice(completed)) {
             if (controller.signal.aborted) throw new Error("cancelled");
-            const result = await evaluate({ fen: decision.fen, moveUci: decision.moveUci }, controller.signal);
+            const result = await evaluate({ fen: decision.fen, moveUci: decision.moveUci }, controller.signal, { priority: entry.priority });
             if (controller.signal.aborted) throw new Error("cancelled");
             if (analyzerSignature() !== sig) throw new Error("engine_changed");
             const classified = classifyDecision(decision, result);

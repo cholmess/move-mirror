@@ -22,7 +22,9 @@
     "syncDone": "Partidas traídas. El análisis sigue en segundo plano.",
     "syncFailed": "No se pudieron traer las partidas ahora.",
     "analysis": "Analizando partidas: {{done}} / {{total}}",
-    "weeklyTitle": "Progreso semanal"
+    "weeklyTitle": "Progreso semanal",
+    "analysisRemaining_one": "Falta {{count}} partida por analizar. Ya puedes entrenar con las que están listas.",
+    "analysisRemaining_other": "Faltan {{count}} partidas por analizar. Ya puedes entrenar con las que están listas."
   },
   "session": {
     "progress": "{{current}} de {{total}}",

@@ -94,7 +94,7 @@ function opponentReplySan(fen, playedUci, replyUci) {
   }
 }
 
-export function createApp({ root, env = process.env, startEngine = true, log = console, explainService: injectedExplain = null } = {}) {
+export function createApp({ root, env = process.env, startEngine = true, log = console, explainService: injectedExplain = null, importDeps = {} } = {}) {
   const ROOT = root;
   const mode = resolveMode(env);
   const resolveRoot = (value, fallback) => (value ? path.resolve(ROOT, value) : path.join(ROOT, fallback));
@@ -300,7 +300,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     const trainingPlan = createTrainingPlanService({ patterns: patternService, coach: coachService, store: coachStore });
     const handleCoach = createCoachRouter(() => coachService, { trainingPlan });
 
-    const importService = createImportService(gamesStore, { onGameImported });
+    const importService = createImportService(gamesStore, { ...importDeps, onGameImported });
     async function syncRecentGames() {
       const identity = gamesStore.readIdentity();
       const month = new Date().toISOString().slice(0, 7);
@@ -316,24 +316,41 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       return jobs;
     }
 
-    /** Recent games imported at onboarding: the last 90 days from every linked account. */
-    const ONBOARDING_DAYS = 90;
-    function startOnboardingImport() {
+    /**
+     * Onboarding import in two steps. First a quick one (the last 30 days, at most 50 games per account), analysed
+     * at once so the user can start /daily within minutes. Then the rest of the last 90 days in the background;
+     * duplicates are skipped, and the older games are analysed in the queue's low-priority lane.
+     */
+    const ONBOARDING_QUICK_DAYS = 30;
+    const ONBOARDING_QUICK_MAX_GAMES = 50;
+    const ONBOARDING_FULL_DAYS = 90;
+    function importAll(from, maxGames) {
       const identity = gamesStore.readIdentity();
-      const from = new Date(Date.now() - ONBOARDING_DAYS * 86_400_000).toISOString().slice(0, 10);
       const started = [];
       for (const username of identity.chessComUsernames ?? []) {
-        const job = gamesStore.createJob("chess_com", { username, from, to: null });
-        started.push({ job, run: trackImport("chess_com", importService.importChessCom({ username, from }, job)) });
+        const job = gamesStore.createJob("chess_com", { username, from, to: null, maxGames: maxGames ?? null });
+        started.push({ job, run: trackImport("chess_com", importService.importChessCom({ username, from, maxGames }, job)) });
       }
       for (const username of identity.lichessUsernames ?? []) {
-        const job = gamesStore.createJob("lichess", { username, from, to: null });
-        started.push({ job, run: trackImport("lichess", importService.importLichess({ username, from }, job)) });
+        const job = gamesStore.createJob("lichess", { username, from, to: null, maxGames: maxGames ?? null });
+        started.push({ job, run: trackImport("lichess", importService.importLichess({ username, from, maxGames }, job)) });
       }
-      gamesStore.markOnboarded();
-      Promise.allSettled(started.map((s) => s.run)).then(() => patternService.schedule());
-      return { jobIds: started.map((s) => s.job.id), from };
+      return started;
     }
+    const daysAgo = (days) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+    function startOnboardingImport() {
+      const quick = importAll(daysAgo(ONBOARDING_QUICK_DAYS), ONBOARDING_QUICK_MAX_GAMES);
+      gamesStore.markOnboarded();
+      const backgroundFrom = daysAgo(ONBOARDING_FULL_DAYS);
+      onboardingBackground = Promise.allSettled(quick.map((s) => s.run))
+        .then(() => {
+          patternService.schedule();
+          return Promise.allSettled(importAll(backgroundFrom, null).map((s) => s.run));
+        })
+        .then(() => patternService.schedule());
+      return { jobIds: quick.map((s) => s.job.id), from: daysAgo(ONBOARDING_QUICK_DAYS), backgroundFrom, maxGames: ONBOARDING_QUICK_MAX_GAMES };
+    }
+    let onboardingBackground = Promise.resolve();
 
     function ratingRange() {
       const identity = gamesStore.readIdentity();
@@ -398,7 +415,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     if (engineAvailable) patternService.schedule();
 
     return {
-      userId, paths, gamesStore, patternService, dailyService, importService, validationService, startOnboardingImport, ratingRange, events, record, explain,
+      userId, paths, gamesStore, patternService, dailyService, importService, validationService, startOnboardingImport, onboardingDone: () => onboardingBackground, ratingRange, events, record, explain,
       handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
     };
   }

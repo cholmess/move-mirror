@@ -140,7 +140,7 @@ export function createImportService(store, deps = {}) {
       });
       const urls = (archives.json.archives ?? []).filter((url) => monthInRange(url, input.from, input.to));
       const startIndex = Number(job.checkpoint?.archiveIndex ?? 0);
-      let combined = job.checkpoint?.combinedPgn ?? "";
+      const picked = [];
       const responses = job.checkpoint?.responses ?? [];
       let excluded = job.checkpoint?.excluded ?? 0;
       for (let index = startIndex; index < urls.length; index += 1) {
@@ -153,11 +153,15 @@ export function createImportService(store, deps = {}) {
             continue;
           }
           if (!inTimestampRange(game.end_time, input.from, input.to)) continue;
-          if (game.pgn) combined += `${game.pgn}\n\n`;
+          if (game.pgn) picked.push({ endTime: Number(game.end_time) || 0, pgn: game.pgn });
         }
         store.updateJob(job.id, { checkpoint: { archiveIndex: index + 1, responses, excluded, username, from: input.from ?? null, to: input.to ?? null } });
       }
       active.delete(job.id);
+      // maxGames keeps only the most recent games (the onboarding's quick first import).
+      const maxGames = Number(input.maxGames) > 0 ? Number(input.maxGames) : Infinity;
+      const kept = Number.isFinite(maxGames) ? [...picked].sort((a, b) => b.endTime - a.endTime).slice(0, maxGames) : picked;
+      const combined = kept.map((g) => `${g.pgn}\n\n`).join("");
       const imported = await importPgn({
         sourceType: "chess_com",
         text: combined,
@@ -193,7 +197,7 @@ export function createImportService(store, deps = {}) {
     active.set(job.id, controller);
     store.updateJob(job.id, { status: "running", startedAt: job.startedAt ?? new Date().toISOString() });
     try {
-      const downloaded = await fetchLichessFn(username, { from: input.from, to: input.to }, { signal: controller.signal });
+      const downloaded = await fetchLichessFn(username, { from: input.from, to: input.to, max: input.maxGames }, { signal: controller.signal });
       if (!downloaded.complete) {
         store.updateJob(job.id, {
           checkpoint: { responseComplete: false, username },
