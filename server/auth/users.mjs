@@ -35,15 +35,16 @@ export function createUserRegistry(file) {
     renameSync(file + ".tmp", file);
   }
 
-  function add({ displayName }) {
-    const name = String(displayName ?? "").trim();
+  function add({ displayName, note = "" }) {
+    const name = String(displayName ?? "").trim().slice(0, 80);
     if (!name) throw new Error("display_name_empty");
+    const cleanNote = String(note ?? "").replace(/\s+/g, " ").trim().slice(0, 160);
     const users = read();
     let id = slug(name);
     if (id === LOCAL_USER_ID) id = `${id}-1`;
     while (users.some((u) => u.id === id)) id = `${slug(name).slice(0, 18)}-${randomBytes(2).toString("hex")}`;
     const token = randomBytes(24).toString("base64url");
-    const user = { id, displayName: name, tokenHash: hashToken(token), createdAt: new Date().toISOString(), disabled: false };
+    const user = { id, displayName: name, tokenHash: hashToken(token), createdAt: new Date().toISOString(), disabled: false, ...(cleanNote ? { note: cleanNote } : {}) };
     write([...users, user]);
     return { user, token };
   }
@@ -55,6 +56,18 @@ export function createUserRegistry(file) {
     user.disabled = disabled;
     write(users);
     return user;
+  }
+
+  /** New invitation link for an existing user; the old link stops working. Open sessions are kept. */
+  function rotateToken(id) {
+    const users = read();
+    const user = users.find((u) => u.id === id);
+    if (!user) throw new Error("user_not_found");
+    const token = randomBytes(24).toString("base64url");
+    user.tokenHash = hashToken(token);
+    user.linkRotatedAt = new Date().toISOString();
+    write(users);
+    return { user, token };
   }
 
   function findByToken(token) {
@@ -76,5 +89,5 @@ export function createUserRegistry(file) {
     return Boolean(user && !user.disabled);
   }
 
-  return { list: read, add, setDisabled, findByToken, get, isActive };
+  return { list: read, add, setDisabled, rotateToken, findByToken, get, isActive };
 }

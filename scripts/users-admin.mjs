@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /**
  * Pilot invitations.
- *   npm run users:add -- --name "Ana"      prints the one-time invitation link (the token is stored hashed)
+ *   npm run users:add -- --name "Ana" [--note "ana@mail.com"]   prints the one-time invitation link (the token is stored hashed)
  *   npm run users:list
  *   npm run users:disable -- --id ana      (--enable to undo)
+ *   npm run users:link -- --id ana         new invitation link; the old one stops working
+ * The same list can be managed in the browser at /admin/pilot (ADMIN_USER_ID only).
  * PUBLIC_URL (or https://$DOMAIN) is used to print the link. MOVE_MIRROR_DATA_DIR overrides ./data.
  */
 import path from "node:path";
@@ -24,19 +26,22 @@ const publicUrl = (process.env.PUBLIC_URL ?? (process.env.DOMAIN ? `https://${pr
 
 try {
   if (command === "add") {
-    const { user, token } = registry.add({ displayName: arg("name") });
+    const { user, token } = registry.add({ displayName: arg("name"), note: arg("note") });
     console.log(`Created ${user.id} (${user.displayName}).`);
     console.log(`Invitation link (shown once): ${publicUrl}/join/${token}`);
   } else if (command === "list") {
     const users = registry.list();
     if (!users.length) console.log("No users yet.");
-    for (const u of users) console.log(`${u.id.padEnd(28)} ${u.disabled ? "disabled" : "active  "} ${u.createdAt}  ${u.displayName}`);
+    for (const u of users) console.log(`${u.id.padEnd(28)} ${u.disabled ? "disabled" : "active  "} ${u.createdAt}  ${u.displayName}${u.note ? `  (${u.note})` : ""}`);
   } else if (command === "disable") {
     const id = arg("id");
     const user = registry.setDisabled(id, !rest.includes("--enable"));
     console.log(`${user.id} is now ${user.disabled ? "disabled" : "active"}.`);
+  } else if (command === "link") {
+    const { user, token } = registry.rotateToken(arg("id"));
+    console.log(`New invitation link for ${user.id} (old link no longer works): ${publicUrl}/join/${token}`);
   } else {
-    console.error("Usage: users-admin.mjs add --name <name> | list | disable --id <id> [--enable]");
+    console.error("Usage: users-admin.mjs add --name <name> [--note <text>] | list | disable --id <id> [--enable] | link --id <id>");
     process.exit(2);
   }
 } catch (error) {

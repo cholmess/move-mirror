@@ -41,15 +41,18 @@ Optional: load the Lichess puzzle bank on the server (see [daily-training.md](da
 ## 4. Invite testers
 
 ```bash
-docker compose exec app npm run users:add -- --name "Ana"
+docker compose exec app npm run users:add -- --name "Ana" --note "ana@example.com"
 ```
 
-The command prints `https://<DOMAIN>/join/<token>` once. Only a hash of the token is stored, so the link cannot be shown again. If a link is lost, disable the user and create a new one. Send each tester their own link through a private channel. Opening it sets a session cookie for 60 days. On first access the tester enters their Chess.com and/or Lichess usernames. The app first imports the last 30 days (at most 50 games per account) and analyses them, so the tester can start `/daily` as soon as the first games are ready. The rest of the last 90 days is imported afterwards in the background, and those older games are analysed at low priority, behind other testers' jobs. The home and `/daily` pages show how many games are still waiting.
+The list of authorized users lives in `data/users.json` and can be managed in two ways: in the browser at `https://<DOMAIN>/admin/pilot` (section **Authorized users**: add a person with an optional note such as their email, block or allow them, or create a new link), or with the commands below. Only people on that list can enter.
+
+The command prints `https://<DOMAIN>/join/<token>` once. Only a hash of the token is stored, so the link cannot be shown again. If a link is lost or was shared by mistake, create a new one (`users:link`); the old link stops working. Send each tester their own link through a private channel. Opening it sets a session cookie for 60 days. On first access the tester enters their Chess.com and/or Lichess usernames. The app first imports the last 30 days (at most 50 games per account) and analyses them, so the tester can start `/daily` as soon as the first games are ready. The rest of the last 90 days is imported afterwards in the background, and those older games are analysed at low priority, behind other testers' jobs. The home and `/daily` pages show how many games are still waiting.
 
 ```bash
 docker compose exec app npm run users:list
 docker compose exec app npm run users:disable -- --id ana            # revokes access at once
 docker compose exec app npm run users:disable -- --id ana --enable
+docker compose exec app npm run users:link -- --id ana               # new link, the old one stops working
 ```
 
 To use the admin panel, put your own user id in `ADMIN_USER_ID` in `.env`. Then run `docker compose up -d`, open your own invitation link, and go to `https://<DOMAIN>/admin/pilot`.
@@ -67,7 +70,7 @@ The archives stay on the same disk until you add an off-server copy.
 
 ### Off-server copy to a Hetzner Storage Box
 
-If `BACKUP_RSYNC_TARGET` is set, the script also mirrors `backups/` there with `rsync -az --delete` over SSH on port 23. Because of `--delete`, the remote copy keeps the same 14 days as the server.
+If `BACKUP_RSYNC_TARGET` is set, the script also copies new archives there with `rsync` over SSH on port 23. The copy is add-only: if `backups/` is emptied on the server (disk failure, a mistake), nothing is deleted on the Storage Box. The remote keeps its own rotation, `REMOTE_KEEP_DAYS` (default 60 days, `0` keeps everything), based on the date in each file name. For extra safety, also turn on automatic snapshots in the Storage Box settings.
 
 1. In Hetzner Console, open **Storage Boxes**, create the smallest one (BX11) in the same location as the server, and open its settings. Turn on **SSH support** (and **External reachability** if the box is in a different network zone). Write down its user and host, for example `u12345` and `u12345.your-storagebox.de`.
 2. On the server, as root, create a key used only for backups:

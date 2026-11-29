@@ -49,7 +49,7 @@ import { createImportService } from "./games/import-service.mjs";
 import { createUserRegistry, LOCAL_USER_ID, isValidUserId } from "./auth/users.mjs";
 import { randomUUID } from "node:crypto";
 import { createEventLog, summarizeEvents } from "./events.mjs";
-import { renderPilotAdmin } from "./admin/pilot.mjs";
+import { renderInvitationLink, renderPilotAdmin } from "./admin/pilot.mjs";
 import {
   SESSION_COOKIE, createSessionValue, parseCookies, sessionCookieHeader, verifySessionValue,
 } from "./auth/session.mjs";
@@ -499,6 +499,26 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     try { return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"); } catch { return null; }
   }
 
+  async function readFormBody(req, limit) {
+    const chunks = []; let size = 0;
+    for await (const chunk of req) { size += chunk.length; if (size > limit) return null; chunks.push(chunk); }
+    return new URLSearchParams(Buffer.concat(chunks).toString("utf8"));
+  }
+
+  /** Admin forms: refuse POSTs whose Origin (or Referer) is another site. SameSite=Lax already withholds the cookie. */
+  function sameOrigin(req) {
+    const source = req.headers.origin ?? req.headers.referer;
+    if (!source) return true;
+    try { return new URL(source).host === req.headers.host; } catch { return false; }
+  }
+
+  /** Base URL for invitation links: PUBLIC_URL when set (compose sets it), else the request's own host. */
+  function publicBase(req) {
+    if (env.PUBLIC_URL) return env.PUBLIC_URL.replace(/\/$/, "");
+    const proto = req.headers["x-forwarded-proto"] ?? (SECURE_COOKIE ? "https" : "http");
+    return `${proto}://${req.headers.host}`;
+  }
+
   function isAdmin(user) {
     return Boolean(user && (ADMIN_USER_ID ? user.id === ADMIN_USER_ID : mode === "local"));
   }
@@ -508,6 +528,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     return {
       generatedAt: new Date(nowMs).toISOString(),
       llmDailyLimit: LLM_DAILY_LIMIT,
+      authorizedUsers: registry.list().map(({ id, displayName, note, disabled, createdAt }) => ({ id, displayName, note: note ?? null, disabled: Boolean(disabled), createdAt })),
       users: ids.map((id) => {
         const meta = registry.get(id) ?? { id, displayName: "Local", disabled: false };
         const ctx = getUserContext(id);
@@ -581,6 +602,31 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
         "Referrer-Policy": "no-referrer",
       });
       res.end();
+      return;
+    }
+
+    const userMatch = pathname.match(/^\/admin\/pilot\/users\/([a-z0-9-]{1,40})\/(enable|disable|link)$/);
+    const userAction = pathname === "/admin/pilot/users" ? { id: null, what: "add" }
+      : userMatch ? { id: userMatch[1], what: userMatch[2] } : null;
+    if (userAction && req.method === "POST") {
+      const user = requestUser(req);
+      if (!isAdmin(user)) { res.writeHead(user ? 403 : 401, { "Content-Type": "text/plain; charset=utf-8" }); res.end("Forbidden"); return; }
+      if (!sameOrigin(req)) { res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" }); res.end("Cross-site request refused"); return; }
+      const form = await readFormBody(req, 4096);
+      try {
+        if (userAction.what === "add" || userAction.what === "link") {
+          const created = userAction.what === "add"
+            ? registry.add({ displayName: form?.get("name"), note: form?.get("note") })
+            : registry.rotateToken(userAction.id);
+          res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" });
+          res.end(renderInvitationLink({ user: created.user, link: `${publicBase(req)}/join/${created.token}`, rotated: userAction.what === "link" }));
+          return;
+        }
+        registry.setDisabled(userAction.id, userAction.what === "disable");
+      } catch (error) {
+        res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); res.end(`Error: ${error.message}`); return;
+      }
+      res.writeHead(303, { Location: "/admin/pilot#users" }); res.end();
       return;
     }
 
