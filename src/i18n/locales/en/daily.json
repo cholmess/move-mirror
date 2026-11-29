@@ -22,7 +22,9 @@
     "syncDone": "Games fetched. Analysis runs in the background.",
     "syncFailed": "Could not fetch games right now.",
     "analysis": "Analysing games: {{done}} / {{total}}",
-    "weeklyTitle": "Weekly progress"
+    "weeklyTitle": "Weekly progress",
+    "analysisRemaining_one": "{{count}} game is still waiting for analysis. You can already train with the ones that are ready.",
+    "analysisRemaining_other": "{{count}} games are still waiting for analysis. You can already train with the ones that are ready."
   },
   "session": {
     "progress": "{{current}} / {{total}}",
@@ -90,7 +92,18 @@
       "refused": "No AI explanation for this position.",
       "rate_limited": "AI explanations are busy; try again in a minute.",
       "api_error": "AI explanation unavailable right now.",
-      "unavailable": "AI explanation unavailable right now."
+      "unavailable": "AI explanation unavailable right now.",
+      "daily_limit": "Today's AI explanations are used up; here is the checked summary."
+    },
+    "feedback": {
+      "question": "Did this help?",
+      "helpful": "It helped",
+      "notHelpful": "It didn't help",
+      "commentLabel": "Comment (optional)",
+      "commentPlaceholder": "One line, optional",
+      "send": "Send",
+      "thanks": "Thanks for the feedback.",
+      "error": "Could not send the feedback."
     }
   },
   "pieces": {

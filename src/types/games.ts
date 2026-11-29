@@ -13,6 +13,9 @@ export type PlayerIdentity = {
   chessComUsernames: string[];
   lichessUsernames: string[];
   pgnNameAliases: string[];
+  approxRating?: number | null;
+  usualTimeControl?: "blitz" | "rapid" | "classical" | null;
+  onboardedAt?: string | null;
   createdAt: string;
   updatedAt: string;
   version: "player-identity-v1";

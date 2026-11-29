@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { ExplainFacts, ExplainResult } from "../api/dailyClient";
+import { sendExplanationFeedback, type ExplainFacts, type ExplainResult } from "../api/dailyClient";
 
 /** Checked summary from board facts, plus AI wording when it passed verification against the same lines. */
 export function FactsSummary({ facts }: { facts: ExplainFacts }) {
@@ -36,5 +36,28 @@ export function DrillExplanation({ load, showFacts = true }: { load: () => Promi
     {result.llm.text
       ? <><h3 className="small muted">{t("explain.ai")}</h3><p data-testid="ai-explanation">{result.llm.text}</p></>
       : <p className="muted small">{t(`explain.status.${result.llm.status}`, { defaultValue: t("explain.status.unavailable") })}</p>}
+    {result.llm.explanationId && <ExplanationFeedback explanationId={result.llm.explanationId} />}
+  </div>;
+}
+
+function ExplanationFeedback({ explanationId }: { explanationId: string }) {
+  const { t } = useTranslation("daily");
+  const [helpful, setHelpful] = useState<boolean | null>(null);
+  const [comment, setComment] = useState("");
+  const [state, setState] = useState<"open" | "sending" | "sent" | "error">("open");
+  if (state === "sent") return <p className="muted small" role="status">{t("explain.feedback.thanks")}</p>;
+  const send = (value: boolean) => {
+    setState("sending");
+    sendExplanationFeedback(explanationId, value, comment).then(() => setState("sent")).catch(() => setState("error"));
+  };
+  return <div className="explain-feedback" data-testid="explanation-feedback">
+    <span className="small muted">{t("explain.feedback.question")}</span>{" "}
+    <button type="button" className={`btn ghost small${helpful === true ? " active" : ""}`} aria-pressed={helpful === true} onClick={() => setHelpful(true)}>{t("explain.feedback.helpful")}</button>{" "}
+    <button type="button" className={`btn ghost small${helpful === false ? " active" : ""}`} aria-pressed={helpful === false} onClick={() => setHelpful(false)}>{t("explain.feedback.notHelpful")}</button>
+    {helpful !== null && <form className="explain-feedback-form" onSubmit={(e) => { e.preventDefault(); send(helpful); }}>
+      <input type="text" maxLength={200} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t("explain.feedback.commentPlaceholder")} aria-label={t("explain.feedback.commentLabel")} />{" "}
+      <button type="submit" className="btn primary small" disabled={state === "sending"}>{t("explain.feedback.send")}</button>
+    </form>}
+    {state === "error" && <p className="muted small" role="alert">{t("explain.feedback.error")}</p>}
   </div>;
 }

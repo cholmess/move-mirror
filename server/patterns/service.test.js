@@ -52,6 +52,15 @@ describe("personal pattern incremental analysis", () => {
   it("removes deleted games from current evidence immediately", async () => {
     await service.update(); games=[]; expect(service.summary().analyzedGames).toBe(0); expect(service.summary().verifiedDecisions).toBe(0);
   });
+  it("analyses the newest games at normal priority and the older backlog at low priority", async () => {
+    const old = game("g2"); old.timing.startedAt = "2026-07-01T10:00:00Z";
+    games = [game("g1"), old];
+    service = createPatternService({ store, gamesStore: { listGames: () => games }, evaluate, analyzerSignature: () => signature, now: () => "2026-09-10T00:00:00Z" });
+    await service.update();
+    const priorities = evaluate.mock.calls.map((c) => c[2]?.priority);
+    expect(priorities.slice(0, 5)).toEqual(Array(5).fill("normal"));
+    expect(priorities.slice(5)).toEqual(Array(5).fill("low"));
+  });
   it("fails closed without an engine", async () => {
     signature=null; await service.update(); expect(service.summary().job.error).toBe("engine_unavailable"); expect(evaluate).not.toHaveBeenCalled();
   });

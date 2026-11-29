@@ -62,5 +62,46 @@
     "high": "Starke Stütze für diese Erklärung",
     "medium": "Etwas Stütze; wir brauchen noch mehr Partien",
     "low": "Nur eine frühe Idee"
+  },
+  "pilot": {
+    "unauthorizedTitle": "Einladung erforderlich",
+    "unauthorizedBody": "Dies ist ein privater Pilot. Öffne den persönlichen Einladungslink, den du erhalten hast, um dich anzumelden.",
+    "welcomeTitle": "Willkommen bei MoveMirror",
+    "welcomeBody": "Sag uns, wo du spielst. Wir holen deine Partien der letzten drei Monate und bauen dein Training darauf auf.",
+    "displayName": "In der App angezeigter Name",
+    "chessCom": "Benutzername bei Chess.com",
+    "lichess": "Benutzername bei Lichess",
+    "rating": "Ungefähre Wertung",
+    "pace": "Übliche Bedenkzeit",
+    "paces": {
+      "blitz": "Blitz (5 Minuten oder mehr)",
+      "rapid": "Schnellschach",
+      "classical": "Klassisch"
+    },
+    "policyHint": "Für das Training zählen beendete Partien ab 5 Minuten. Kürzere werden gespeichert, aber nicht analysiert.",
+    "needAccount": "Gib mindestens einen Benutzernamen ein: Chess.com oder Lichess.",
+    "start": "Meine Partien holen",
+    "importTitle": "Deine Partien werden geholt",
+    "importNone": "Es gibt nichts zu holen.",
+    "importWait": "Zuerst holen wir deine letzten 30 Tage (bis zu 50 Partien). Der Rest der 90 Tage folgt im Hintergrund.",
+    "importedCount_one": "{{count}} neue Partie",
+    "importedCount_other": "{{count}} neue Partien",
+    "jobStatus": {
+      "queued": "wartet",
+      "running": "läuft",
+      "completed": "fertig",
+      "completed_with_errors": "fertig, mit einigen Fehlern",
+      "awaiting_review": "fertig; einige Partien brauchen eine Prüfung",
+      "failed": "fehlgeschlagen",
+      "cancelled": "abgebrochen"
+    },
+    "continue": "Training starten",
+    "continueAnyway": "Ohne Warten weiter",
+    "analysisFirst": "Deine ersten Partien werden analysiert …",
+    "analysisReady_one": "{{count}} Partie ist analysiert: Du kannst mit dem Training beginnen.",
+    "analysisReady_other": "{{count}} Partien sind analysiert: Du kannst mit dem Training beginnen.",
+    "analysisRemaining_one": "{{count}} Partie wartet noch auf die Analyse; sie läuft im Hintergrund weiter.",
+    "analysisRemaining_other": "{{count}} Partien warten noch auf die Analyse; sie läuft im Hintergrund weiter.",
+    "continueHome": "Zur Startseite"
   }
 }

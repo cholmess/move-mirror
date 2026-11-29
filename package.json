@@ -4,9 +4,9 @@
   "version": "0.6.1",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -n web,engine -c blue,green \"vite\" \"node server/index.mjs\"",
+    "dev": "concurrently -n web,engine -c blue,green \"vite\" \"MOVE_MIRROR_MODE=local node server/index.mjs\"",
     "dev:web": "vite",
-    "dev:engine": "node server/index.mjs",
+    "dev:engine": "MOVE_MIRROR_MODE=local node server/index.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
@@ -35,7 +35,12 @@
     "scoresheets:benchmark": "node scripts/scoresheets-benchmark.mjs",
     "scoresheets:validate-real": "node scripts/scoresheets-validate-real.mjs",
     "test:ocr-integration": "node scripts/test-ocr-integration.mjs",
-    "puzzles:import": "node scripts/puzzles-import.mjs"
+    "puzzles:import": "node scripts/puzzles-import.mjs",
+    "start": "NODE_ENV=production node server/index.mjs",
+    "users:add": "node scripts/users-admin.mjs add",
+    "users:list": "node scripts/users-admin.mjs list",
+    "users:disable": "node scripts/users-admin.mjs disable",
+    "users:migrate-local": "node scripts/users-migrate-local.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.10.0",

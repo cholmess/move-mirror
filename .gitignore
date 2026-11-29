@@ -33,3 +33,9 @@ data/daily/
 data/test-daily/
 data/puzzles/
 data/explain/
+
+# Pilot: per-user data, invitation registry, secrets and backups
+data/users/
+data/users.json
+.env
+backups/

@@ -23,12 +23,16 @@ test("real engine: imported games yield a new pattern that can be practiced and 
   test.skip(!health.engineAvailable,"Requires Stockfish");
   // One isolated server per Playwright run; fresh pattern state, no frozen transfer cohort changes.
   const user = `patterns-${randomUUID().slice(0,8)}`;
-  await request.patch(`${base}/api/player-identity`,{data:{pgnNameAliases:[user]}});
+  // Add, don't replace: specs run in parallel against one server and each needs its own alias kept.
+  const current=(await (await request.get(`${base}/api/player-identity`)).json()).pgnNameAliases ?? [];
+  await request.patch(`${base}/api/player-identity`,{data:{pgnNameAliases:[...current,user]}});
   const variations = ["Nc6","d6","Nf6"];
   const pgns = variations.map((reply,i)=>{
     const chess=new Chess();
     const tail = reply === "Nc6" ? ["Nf3","Nf6","Bc4","d6"] : reply === "d6" ? ["Nf3","Nc6","Bc4","Nf6"] : ["Nf3","Nc6","Bc4","d6"];
-    for(const san of ["e4","e5","Qh5",reply,"Qxh7","Rxh7",...tail])chess.move(san);
+    // The final a3/a6 keeps these games distinct from adaptive-learning-loop's: games are deduplicated by moves,
+    // so identical games would merge into that spec's user and stop counting for this one.
+    for(const san of ["e4","e5","Qh5",reply,"Qxh7","Rxh7",...tail,"a3","a6"])chess.move(san);
     chess.header("Event",`Pattern test ${i}`,"White",user,"Black","opponent","Date",`2026.09.0${i+1}`,"UTCDate",`2026.09.0${i+1}`,"UTCTime","10:00:00","Result","0-1","TimeControl","600");
     return chess.pgn();
   });
@@ -36,6 +40,8 @@ test("real engine: imported games yield a new pattern that can be practiced and 
   expect(imported.summary.failed).toBe(0);
   // No explicit update: successful import must trigger analysis on its own.
   await expect.poll(async()=>{const s=await (await request.get(`${base}/api/patterns`)).json();if (s.job.status === "failed") throw new Error(s.job.error); return s.patterns.find((p:any)=>p.id==="piece-loss")?.status;},{timeout:120000,intervals:[1000]}).toBe("recurrent");
+  // Other specs share this server and may already have independent attempts on this pattern.
+  const independentBefore=(await (await request.get(`${base}/api/patterns`)).json()).patterns.find((p:any)=>p.id==="piece-loss").practice.independent;
   await page.goto("/patterns");
   const card=page.getByTestId("pattern-piece-loss");
   await card.getByRole("button",{name:"Practicar este patrón"}).click();
@@ -56,11 +62,13 @@ test("real engine: imported games yield a new pattern that can be practiced and 
   await page.getByRole("button",{name:"Confirmar y analizar"}).click();
   await expect(page.getByTestId("personal-feedback")).toBeVisible({timeout:30000});
   await expect(page.getByText("Este intento sirve para practicar; no cuenta como un primer intento independiente.")).toBeVisible();
-  await page.getByRole("button",{name:"Volver a intentar"}).click();
+  // A session now holds several positions: after feedback the way on is the next position, not a plain retry.
+  const nextSlot=page.getByTestId("practice-next-slot");
+  await (await nextSlot.isVisible() ? nextSlot : page.getByRole("button",{name:"Volver a intentar"})).click();
   await expect(page).not.toHaveURL(new RegExp(exId));
   await expect(page.getByTestId("personal-practice")).toBeVisible();
   const after=await (await request.get(`${base}/api/patterns`)).json();
-  expect(after.patterns.find((p:any)=>p.id==="piece-loss").practice.independent).toBe(0);
+  expect(after.patterns.find((p:any)=>p.id==="piece-loss").practice.independent).toBe(independentBefore);
   const revision=after.revision;
   await request.post(`${base}/api/patterns/update`);
   await expect.poll(async()=> (await (await request.get(`${base}/api/patterns`)).json()).job.status).toBe("completed");

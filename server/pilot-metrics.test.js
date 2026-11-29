@@ -1,0 +1,101 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { createApp } from "./app.mjs";
+import { estimateCostUsd, summarizeEvents } from "./events.mjs";
+
+const SECRET = "y".repeat(40);
+let dir; let app; let base; let admin; let tester; let apiCalls = 0;
+
+const fakeExplain = {
+  model: "claude-sonnet-5-5",
+  cached: () => null,
+  status: () => "ready",
+  async explain() {
+    apiCalls += 1;
+    return { status: apiCalls === 2 ? "rejected" : "ok", text: "x", model: "claude-sonnet-5-5", cached: false, usage: { inputTokens: 1000, outputTokens: 100 } };
+  },
+};
+
+async function call(pathname, { cookie, method = "GET", body } = {}) {
+  const res = await fetch(base + pathname, {
+    method, redirect: "manual",
+    headers: { ...(cookie ? { cookie } : {}), ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  let parsed; try { parsed = JSON.parse(text); } catch { parsed = text; }
+  return { status: res.status, body: parsed, headers: res.headers };
+}
+
+async function join(token) {
+  return (await call(`/join/${token}`)).headers.get("set-cookie").split(";")[0];
+}
+
+beforeAll(async () => {
+  dir = mkdtempSync(path.join(tmpdir(), "mm-metrics-"));
+  const env = { MOVE_MIRROR_MODE: "pilot", SESSION_SECRET: SECRET, MOVE_MIRROR_LLM_DAILY_LIMIT: "3" };
+  app = createApp({ root: dir, startEngine: false, log: {}, env, explainService: fakeExplain });
+  const a = app.registry.add({ displayName: "Admin" });
+  const t = app.registry.add({ displayName: "Tess" });
+  env.ADMIN_USER_ID = a.user.id;
+  // ADMIN_USER_ID is read at creation, so build the app again with it set.
+  app = createApp({ root: dir, startEngine: false, log: {}, env, explainService: fakeExplain });
+  await app.boot();
+  await new Promise((r) => app.server.listen(0, "127.0.0.1", r));
+  base = `http://127.0.0.1:${app.server.address().port}`;
+  admin = { id: a.user.id, cookie: await join(a.token) };
+  tester = { id: t.user.id, cookie: await join(t.token) };
+});
+
+afterAll(async () => { await app.shutdown(); rmSync(dir, { recursive: true, force: true }); });
+
+describe("pilot measurement", () => {
+  it("logs session start and finish once", async () => {
+    const started = await call("/api/daily/session", { cookie: tester.cookie, method: "POST" });
+    await call("/api/daily/session", { cookie: tester.cookie, method: "POST" });
+    await call(`/api/daily/session/${started.body.id}/finish`, { cookie: tester.cookie, method: "POST" });
+    await call(`/api/daily/session/${started.body.id}/finish`, { cookie: tester.cookie, method: "POST" });
+    const events = app.getUserContext(tester.id).events.read();
+    expect(events.filter((e) => e.type === "session_started")).toHaveLength(1);
+    expect(events.filter((e) => e.type === "session_finished")).toHaveLength(1);
+    expect(app.getUserContext(admin.id).events.read()).toHaveLength(0);
+  });
+
+  it("caps Claude calls per user per day and logs status and tokens", async () => {
+    const ctx = app.getUserContext(tester.id);
+    const results = [];
+    for (let i = 0; i < 4; i++) results.push(await ctx.explain.explain({ facts: { i }, locale: "en", kind: "refutation" }));
+    expect(results.map((r) => r.status)).toEqual(["ok", "rejected", "ok", "daily_limit"]);
+    expect(apiCalls).toBe(3);
+    expect(results[0].usage).toBeUndefined();
+    const shown = ctx.events.read().filter((e) => e.type === "explanation_shown");
+    expect(shown[0]).toMatchObject({ status: "ok", apiCall: true, inputTokens: 1000, outputTokens: 100, model: "claude-sonnet-5-5" });
+    expect(shown[3]).toMatchObject({ status: "daily_limit", apiCall: false });
+
+    const fb = await call("/api/feedback/explanation", { cookie: tester.cookie, method: "POST", body: { explanationId: results[0].explanationId, helpful: false, comment: "too\nvague" } });
+    expect(fb.status).toBe(201);
+    expect(ctx.events.read().at(-1)).toMatchObject({ type: "explanation_feedback", helpful: false, comment: "too vague" });
+    expect((await call("/api/feedback/explanation", { cookie: tester.cookie, method: "POST", body: { explanationId: "x", helpful: true } })).status).toBe(400);
+  });
+
+  it("serves the admin panel only to ADMIN_USER_ID", async () => {
+    expect((await call("/admin/pilot")).status).toBe(401);
+    expect((await call("/admin/pilot", { cookie: tester.cookie })).status).toBe(403);
+    expect((await call("/api/admin/pilot", { cookie: tester.cookie })).status).toBe(403);
+    const page = await call("/admin/pilot", { cookie: admin.cookie });
+    expect(page.status).toBe(200);
+    expect(page.body).toContain("Tess");
+    const report = (await call("/api/admin/pilot", { cookie: admin.cookie })).body;
+    const tess = report.users.find((u) => u.id === tester.id);
+    expect(tess).toMatchObject({ sessionsStarted: 1, sessionsFinished: 1, apiCalls: 3, feedbackNegative: 1, llmCallsToday: 3 });
+    expect(tess.rejectedRate).toBeCloseTo(1 / 3);
+    expect(tess.costUsd).toBeCloseTo(estimateCostUsd(3000, 300));
+  });
+
+  it("prices tokens at Sonnet 5.5 rates", () => {
+    expect(estimateCostUsd(1_000_000, 1_000_000)).toBe(12);
+    expect(summarizeEvents([]).rejectedRate).toBeNull();
+  });
+});

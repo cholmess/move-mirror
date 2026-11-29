@@ -12,6 +12,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import {
   DEFAULT_CHESSCOM_ALIAS,
+  DEFAULT_COACHING_POLICY,
   canonicalFromParsed,
   evaluateEligibility,
   gameFingerprint,
@@ -39,7 +40,12 @@ const EMPTY_SUMMARY = Object.freeze({
   failed: 0,
 });
 
-export function createGamesStore(root, { projectRoot = path.join(root, "..", "..") } = {}) {
+export function createGamesStore(root, {
+  projectRoot = path.join(root, "..", ".."),
+  userDataRoot = path.join(projectRoot, "data"),
+  coachingPolicy = DEFAULT_COACHING_POLICY,
+  seedChessComUsernames = [DEFAULT_CHESSCOM_ALIAS],
+} = {}) {
   const scoresheetStore = createScoresheetStore(root);
   const dirs = {
     root,
@@ -61,7 +67,7 @@ export function createGamesStore(root, { projectRoot = path.join(root, "..", "..
       atomicJson(dirs.identity, {
         id: randomUUID(),
         displayName: "Jugador local",
-        chessComUsernames: [DEFAULT_CHESSCOM_ALIAS],
+        chessComUsernames: [...seedChessComUsernames],
         lichessUsernames: [],
         pgnNameAliases: [],
         createdAt: now,
@@ -115,6 +121,14 @@ export function createGamesStore(root, { projectRoot = path.join(root, "..", "..
     return next;
   }
 
+  function markOnboarded(at = new Date().toISOString()) {
+    const current = readIdentity();
+    if (current.onboardedAt) return current;
+    const next = { ...current, onboardedAt: at, updatedAt: at };
+    atomicJson(dirs.identity, next);
+    return next;
+  }
+
   function readIdentityPublic() {
     const games = listGames({ archived: "true" });
     return publicIdentity(readIdentity(), games);
@@ -123,7 +137,7 @@ export function createGamesStore(root, { projectRoot = path.join(root, "..", "..
   function reconcileIdentity({ dryRun = false, confirm = false } = {}) {
     if (!dryRun && !confirm) throw new IdentityValidationError("reconcile_requires_dry_run_or_confirm");
     const identity = readIdentity();
-    const protectedRefs = collectProtectedReferences(projectRoot);
+    const protectedRefs = collectProtectedReferences(projectRoot, { userDataRoot });
     const games = listGames({ archived: "true" });
     const summary = reconcileUnresolvedGames({
       games,
@@ -136,7 +150,7 @@ export function createGamesStore(root, { projectRoot = path.join(root, "..", "..
         const game = games.find((item) => item.id === id);
         if (!game) continue;
         const { sources, ...stored } = game;
-        atomicJson(gameFile(id), stored);
+        atomicJson(gameFile(id), withPolicy(stored));
       }
     }
     return summary;
@@ -259,7 +273,7 @@ export function createGamesStore(root, { projectRoot = path.join(root, "..", "..
       conflicts,
     };
     atomicJson(sourceFile(sourceId), source);
-    atomicJson(gameFile(game.id), game);
+    atomicJson(gameFile(game.id), withPolicy(game));
     index.byFingerprint[game.fingerprint] = game.id;
     if (externalId) index.byExternalId[`${sourceType}:${externalId}`] = game.id;
     index.updatedAt = importedAt;
@@ -310,7 +324,7 @@ export function createGamesStore(root, { projectRoot = path.join(root, "..", "..
     if (patch.archived !== undefined) stored.archived = Boolean(patch.archived);
     if (patch.analysisSelected !== undefined) stored.analysisSelected = Boolean(patch.analysisSelected);
     if (patch.confirmedFields) stored.confirmedFields = unique([...(stored.confirmedFields ?? []), ...patch.confirmedFields]);
-    atomicJson(gameFile(id), stored);
+    atomicJson(gameFile(id), withPolicy(stored));
     if (patch.analysisSelected !== undefined) {
       const scope = nextScope();
       const gameIds = stored.analysisSelected
@@ -333,7 +347,7 @@ export function createGamesStore(root, { projectRoot = path.join(root, "..", "..
       confidence: "verified",
     };
     stored.eligibility = evaluateEligibility(stored);
-    atomicJson(gameFile(id), stored);
+    atomicJson(gameFile(id), withPolicy(stored));
     return getGame(id);
   }
 
@@ -374,7 +388,7 @@ export function createGamesStore(root, { projectRoot = path.join(root, "..", "..
     if (game) {
       const { sources, ...stored } = game;
       stored.provenance.sourceIds = (stored.provenance.sourceIds ?? []).filter((id) => id !== sourceId);
-      atomicJson(gameFile(game.id), stored);
+      atomicJson(gameFile(game.id), withPolicy(stored));
     }
     rebuildIndex();
     return { ok: true, sourceId, canonicalGameId: source.canonicalGameId };
@@ -401,7 +415,7 @@ export function createGamesStore(root, { projectRoot = path.join(root, "..", "..
 
   function protectionReasons(game) {
     try {
-      return protectionForGame(game, collectProtectedReferences(projectRoot));
+      return protectionForGame(game, collectProtectedReferences(projectRoot, { userDataRoot }));
     } catch {
       return [];
     }
@@ -511,17 +525,25 @@ export function createGamesStore(root, { projectRoot = path.join(root, "..", "..
   }
 
   function gameFile(id) { return path.join(dirs.canonical, `${id}.json`); }
+  /** Non-legacy stores recompute eligibility under their own policy set before every write. */
+  function withPolicy(game) {
+    if (coachingPolicy === DEFAULT_COACHING_POLICY || !game?.eligibility) return game;
+    game.eligibility = evaluateEligibility(game, { draft: game.eligibility.reasons?.includes("draft"), policy: coachingPolicy });
+    return game;
+  }
   function sourceFile(id) { return path.join(dirs.sources, `${id}.json`); }
   function jobFile(id) { return path.join(dirs.jobs, `${id}.json`); }
 
   return {
     root,
+    coachingPolicy,
     dirs,
     scoresheetStore,
     ensure,
     readIdentity,
     readIdentityPublic,
     writeIdentity,
+    markOnboarded,
     reconcileIdentity,
     createJob,
     updateJob,

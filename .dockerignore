@@ -1,0 +1,14 @@
+node_modules
+dist
+data
+!data/defense
+!data/fase-2
+test-results
+.env
+.env.*
+!.env.example
+backups
+.git
+*.zip
+Chess-ML-Coach*
+tsconfig.tsbuildinfo

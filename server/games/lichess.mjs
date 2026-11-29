@@ -1,4 +1,5 @@
-const USER_AGENT = "MoveMirror/0.5.0 (local import; no cloud)";
+// Lichess asks API clients to identify themselves. Generic product id only: no operator or player data.
+const USER_AGENT = process.env.LICHESS_USER_AGENT ?? "MoveMirror/0.7 (chess training app; imports a player's own games on request)";
 
 export function lichessHeaders() {
   return {
@@ -7,7 +8,7 @@ export function lichessHeaders() {
   };
 }
 
-export async function fetchLichessGames(username, { from, to } = {}, { fetchImpl = fetch, sleep = delay, signal, attempts = 4 } = {}) {
+export async function fetchLichessGames(username, { from, to, max } = {}, { fetchImpl = fetch, sleep = delay, signal, attempts = 4 } = {}) {
   const query = new URLSearchParams({
     moves: "true",
     tags: "true",
@@ -18,6 +19,8 @@ export async function fetchLichessGames(username, { from, to } = {}, { fetchImpl
   });
   if (from) query.set("since", String(new Date(from).getTime()));
   if (to) query.set("until", String(new Date(to).getTime()));
+  // Lichess streams newest first, so `max` keeps the most recent games.
+  if (Number(max) > 0) query.set("max", String(Math.floor(Number(max))));
   const url = `https://lichess.org/api/games/user/${encodeURIComponent(username)}?${query}`;
   let lastError = null;
   for (let attempt = 0; attempt < attempts; attempt += 1) {

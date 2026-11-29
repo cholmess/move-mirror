@@ -1,0 +1,652 @@
+/**
+ * MoveMirror engine service.
+ *
+ * Shared, read-mostly resources (Stockfish + its queue, engine cache, explanation cache, puzzle bank, defense
+ * dataset, Fase 2 data) live once per process. Everything that belongs to a player lives in a per-user context
+ * built on first use by `getUserContext(userId)` and kept in memory.
+ *
+ * Modes (MOVE_MIRROR_MODE):
+ * - `local` (default outside production): no login, every request is the implicit `local` user, whose data is
+ *   today's `data/` layout until `npm run users:migrate-local` moves it to `data/users/local/`.
+ * - `pilot`: invitation links (`/join/<token>`) set a signed session cookie; `/api/*` requires it.
+ */
+import http from "node:http";
+import { createReadStream, existsSync, statSync } from "node:fs";
+import path from "node:path";
+import { Chess } from "chess.js";
+import { EnginePool, defaultPoolSize } from "./engine-pool.mjs";
+import { EvalCache, sanitizeCacheDir } from "./cache.js";
+import { EvalMetrics } from "./metrics.js";
+import { EvaluationQueue } from "./queue.js";
+import { runEvaluation } from "./evaluator.mjs";
+import { BUDGET_SHALLOW } from "../shared/evaluation/budgets.js";
+import { createStore } from "./transfer/store.mjs";
+import { createTransferRouter } from "./transfer/routes.mjs";
+import { createDefenseRouter } from "./defense/routes.mjs";
+import { createGamesStore } from "./games/store.mjs";
+import { createGamesRouter } from "./games/routes.mjs";
+import { PILOT_COACHING_POLICY_ID, LEGACY_COACHING_POLICY } from "./games/model.mjs";
+import { createScoresheetRouter } from "./scoresheets/routes.mjs";
+import { createSparringStore } from "./sparring/store.mjs";
+import { createSparringService } from "./sparring/service.mjs";
+import { createSparringRouter } from "./sparring/routes.mjs";
+import { createValidationStore } from "./validation/store.mjs";
+import { createValidationService } from "./validation/service.mjs";
+import { createValidationRouter } from "./validation/routes.mjs";
+import { createTrainingPlanService } from "./coach/training-plan.mjs";
+import { createCoachStore } from "./coach/store.mjs";
+import { createPatternStore } from "./patterns/store.mjs";
+import { createPatternService } from "./patterns/service.mjs";
+import { createPatternRouter } from "./patterns/routes.mjs";
+import { createOpenAIPedagogicalCoach } from "./patterns/pedagogical-coach.mjs";
+import { createCoachService } from "./coach/service.mjs";
+import { createCoachRouter } from "./coach/routes.mjs";
+import { createDailyStore } from "./daily/store.mjs";
+import { createDailyService } from "./daily/service.mjs";
+import { createDailyRouter } from "./daily/routes.mjs";
+import { createExplainService, DEFAULT_RATING_RANGE, ratingRangeAround } from "./explain/service.mjs";
+import { createImportService } from "./games/import-service.mjs";
+import { createUserRegistry, LOCAL_USER_ID, isValidUserId } from "./auth/users.mjs";
+import { randomUUID } from "node:crypto";
+import { createEventLog, summarizeEvents } from "./events.mjs";
+import { renderPilotAdmin } from "./admin/pilot.mjs";
+import {
+  SESSION_COOKIE, createSessionValue, parseCookies, sessionCookieHeader, verifySessionValue,
+} from "./auth/session.mjs";
+
+export function resolveMode(env = process.env) {
+  const mode = env.MOVE_MIRROR_MODE ?? (env.NODE_ENV === "production" ? "pilot" : "local");
+  if (mode !== "local" && mode !== "pilot") throw new Error(`MOVE_MIRROR_MODE must be local or pilot, got ${mode}`);
+  return mode;
+}
+
+function json(res, status, body, headers = {}) {
+  res.writeHead(status, { "Content-Type": "application/json", ...headers });
+  res.end(JSON.stringify(body));
+}
+
+function uciFromSan(fen, san) {
+  const chess = new Chess(fen);
+  const move = chess.move(san);
+  if (!move) return null;
+  return move.from + move.to + (move.promotion ?? "");
+}
+
+function isLegalUci(fen, uci) {
+  try {
+    const chess = new Chess(fen);
+    return chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci.length > 4 ? uci[4] : undefined }) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function opponentReplySan(fen, playedUci, replyUci) {
+  if (!replyUci) return null;
+  try {
+    const chess = new Chess(fen);
+    chess.move({ from: playedUci.slice(0, 2), to: playedUci.slice(2, 4), promotion: playedUci.length > 4 ? playedUci[4] : undefined });
+    const c2 = new Chess(chess.fen());
+    const m = c2.move({ from: replyUci.slice(0, 2), to: replyUci.slice(2, 4), promotion: replyUci.length > 4 ? replyUci[4] : undefined });
+    return m?.san ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function createApp({ root, env = process.env, startEngine = true, log = console, explainService: injectedExplain = null, importDeps = {} } = {}) {
+  const ROOT = root;
+  const mode = resolveMode(env);
+  const resolveRoot = (value, fallback) => (value ? path.resolve(ROOT, value) : path.join(ROOT, fallback));
+  const DATA_ROOT = resolveRoot(env.MOVE_MIRROR_DATA_DIR, "data");
+  const CACHE_DIR = env.ENGINE_CACHE_DIR ?? path.join(DATA_ROOT, "engine-cache");
+  const METRICS_FILE = path.join(CACHE_DIR, "metrics.json");
+  const ENGINE_PATH = env.STOCKFISH_PATH ?? "stockfish";
+  const MAX_QUEUE = Number(env.ENGINE_MAX_QUEUE ?? 32);
+  const MAX_PER_USER = Number(env.ENGINE_MAX_PENDING_PER_USER ?? 8);
+  const JOB_TIMEOUT_MS = Number(env.ENGINE_JOB_TIMEOUT_MS ?? 120_000);
+  const POOL_SIZE = defaultPoolSize(env);
+  const SESSION_SECRET = env.SESSION_SECRET ?? "";
+  const ADMIN_USER_ID = env.ADMIN_USER_ID ?? null;
+  const SECURE_COOKIE = env.COOKIE_SECURE !== "0";
+  const DEFENSE_FILE = path.join(DATA_ROOT, "defense/defense-lab-v1.json");
+  const LLM_DAILY_LIMIT = Number(env.MOVE_MIRROR_LLM_DAILY_LIMIT ?? 60);
+  const STATIC_DIR = path.resolve(ROOT, env.STATIC_DIR ?? "dist");
+  const SERVE_STATIC = env.SERVE_STATIC ? env.SERVE_STATIC === "1" : env.NODE_ENV === "production";
+
+  if (mode === "pilot" && SESSION_SECRET.length < 32) {
+    throw new Error("SESSION_SECRET (>= 32 chars) is required when MOVE_MIRROR_MODE=pilot");
+  }
+
+  // One Stockfish process per worker (1 thread each); the queue hands each job its own engine.
+  const engine = startEngine ? new EnginePool(ENGINE_PATH, POOL_SIZE) : null;
+  let engineAvailable = false;
+  const cache = new EvalCache(CACHE_DIR);
+  const metrics = new EvalMetrics(METRICS_FILE);
+  const queue = new EvaluationQueue({
+    maxQueue: MAX_QUEUE, jobTimeoutMs: JOB_TIMEOUT_MS, maxPerOwner: MAX_PER_USER,
+    workers: engine ? engine.engines : Array(POOL_SIZE).fill(null),
+  });
+  sanitizeCacheDir(CACHE_DIR);
+
+  const registry = createUserRegistry(path.join(DATA_ROOT, "users.json"));
+  const explainService = injectedExplain ?? createExplainService({
+    cacheFile: path.resolve(ROOT, env.EXPLAIN_CACHE_FILE ?? path.join(DATA_ROOT, "explain/cache.json")),
+  });
+  const puzzleBankFile = path.resolve(ROOT, env.PUZZLE_BANK_FILE ?? path.join(DATA_ROOT, "puzzles/bank.json"));
+
+  function unverifiedPayload(error, extra = {}) {
+    metrics.recordError();
+    return {
+      ok: true, status: "unverified", verified: false, cpLoss: null, best: null, played: null,
+      opponentReplyUci: null, opponentReplySan: null,
+      engineVersion: engine?.engineVersion ?? null, engineSha256: engine?.engineSha256 ?? null,
+      evalBudgetId: BUDGET_SHALLOW.id, evalInitialBudgetId: BUDGET_SHALLOW.id, evalFinalBudgetId: BUDGET_SHALLOW.id,
+      evalEscalated: false, evalEscalationReason: null, evalInitialStatus: null, evalFinalStatus: "unverified",
+      evalCriterionVersion: "engine-validated-v2", evalPipelineVersion: "eval-pipeline-v0.2.2",
+      nodesUsed: 0, cacheHit: false, error, ...extra,
+    };
+  }
+
+  function illegalPayload() {
+    return {
+      ok: true, status: "illegal", verified: true, cpLoss: null, best: null, played: null,
+      opponentReplyUci: null, opponentReplySan: null, engineVersion: null, engineSha256: null,
+      evalBudgetId: BUDGET_SHALLOW.id, evalInitialBudgetId: BUDGET_SHALLOW.id, evalFinalBudgetId: BUDGET_SHALLOW.id,
+      evalEscalated: false, evalEscalationReason: null, evalInitialStatus: "illegal", evalFinalStatus: "illegal",
+      evalCriterionVersion: "engine-validated-v2", evalPipelineVersion: "eval-pipeline-v0.2.2",
+      nodesUsed: 0, cacheHit: false, error: null,
+    };
+  }
+
+  async function handleEvaluate(body, signal, owner = LOCAL_USER_ID, { priority = "normal" } = {}) {
+    const { fen, moveSan, moveUci, referenceBestUci } = body;
+    if (!fen || typeof fen !== "string") return unverifiedPayload("invalid_fen");
+    try {
+      // eslint-disable-next-line no-new
+      new Chess(fen);
+    } catch {
+      return unverifiedPayload("invalid_fen");
+    }
+    const uci = moveUci ?? (moveSan && typeof moveSan === "string" ? uciFromSan(fen, moveSan) : null);
+    if (!uci || !isLegalUci(fen, uci)) return illegalPayload();
+    if (!engineAvailable || !engine) return unverifiedPayload("engine_unavailable");
+
+    try {
+      const result = await queue.enqueue(
+        ({ signal: jobSignal, worker }) => engine.run(worker, (one) =>
+          runEvaluation({ fen, playedUci: uci, referenceBestUci: referenceBestUci ?? null, engine: one, cache, metrics, signal: jobSignal })),
+        { signal, owner, priority },
+      );
+      return { ...result, opponentReplySan: opponentReplySan(fen, uci, result.opponentReplyUci) };
+    } catch (err) {
+      return unverifiedPayload(String(err.message ?? err));
+    }
+  }
+
+  /** Where a user's data lives. The local user keeps today's layout (and env overrides) until migrated. */
+  function userPaths(userId) {
+    const base = path.join(DATA_ROOT, "users", userId);
+    if (userId === LOCAL_USER_ID && !existsSync(base)) {
+      return {
+        legacy: true,
+        userDataRoot: DATA_ROOT,
+        games: resolveRoot(env.GAMES_DATA_DIR, "data/games"),
+        transfer: path.join(DATA_ROOT, "transfer"),
+        patterns: resolveRoot(env.PATTERNS_DATA_DIR, "data/patterns"),
+        sparring: resolveRoot(env.SPARRING_DATA_DIR, "data/sparring"),
+        validation: resolveRoot(env.VALIDATION_DATA_DIR, "data/validation"),
+        coachRoot: resolveRoot(env.COACH_DATA_DIR, "data"),
+        daily: resolveRoot(env.DAILY_DATA_DIR, "data/daily"),
+        events: path.join(DATA_ROOT, "events.jsonl"),
+        base: DATA_ROOT,
+      };
+    }
+    return {
+      legacy: false,
+      userDataRoot: base,
+      games: path.join(base, "games"),
+      transfer: path.join(base, "transfer"),
+      patterns: path.join(base, "patterns"),
+      sparring: path.join(base, "sparring"),
+      validation: path.join(base, "validation"),
+      coachRoot: base,
+      daily: path.join(base, "daily"),
+      events: path.join(base, "events.jsonl"),
+      base,
+    };
+  }
+
+  /** @type {Map<string, ReturnType<typeof buildContext>>} */
+  const contexts = new Map();
+
+  function buildContext(userId) {
+    const paths = userPaths(userId);
+    const isLocal = userId === LOCAL_USER_ID;
+    const evaluate = (body, signal, opts) => handleEvaluate(body, signal, userId, opts);
+    const events = createEventLog(paths.events);
+    const record = (type, data) => { try { events.append(type, data); } catch (error) { log.warn?.(`event ${type} not recorded: ${error.message}`); } };
+    const trackImport = (source, run) => Promise.resolve(run).then((job) => {
+      record("import_finished", { source, status: job?.status ?? "unknown", newGames: job?.summary?.newCanonicalGames ?? 0 });
+      return job;
+    });
+    const ownedQueue = {
+      enqueue: (run, opts = {}) => queue.enqueue(
+        (ctx) => (engine && ctx.worker ? engine.run(ctx.worker, () => run(ctx)) : run(ctx)),
+        { ...opts, owner: userId },
+      ),
+      size: () => queue.size(),
+    };
+
+    const validationStore = createValidationStore(paths.validation);
+    validationStore.ensure();
+    const validationService = createValidationService(validationStore);
+    const validationHooks = {
+      recordCohortCreated: (cohort) => validationService.recordCohortCreated(cohort),
+      recordCohortFrozen: (cohortId, frozenAt) => validationService.recordCohortFrozen(cohortId, frozenAt),
+    };
+
+    const gamesStore = createGamesStore(paths.games, {
+      projectRoot: ROOT,
+      userDataRoot: paths.userDataRoot,
+      coachingPolicy: isLocal ? LEGACY_COACHING_POLICY : PILOT_COACHING_POLICY_ID,
+      seedChessComUsernames: isLocal ? undefined : [],
+    });
+    gamesStore.ensure();
+
+    let handleTransfer = null;
+    if (isLocal) {
+      const transferStore = createStore(paths.transfer);
+      transferStore.ensure();
+      handleTransfer = createTransferRouter({
+        store: transferStore,
+        fixturesDir: path.join(ROOT, "fixtures/chesscom"),
+        enginePath: ENGINE_PATH,
+        username: gamesStore.readIdentity().chessComUsernames[0] ?? "",
+        validation: validationHooks,
+      });
+    }
+
+    const patternService = createPatternService({
+      store: createPatternStore(paths.patterns),
+      gamesStore,
+      evaluate,
+      analyzerSignature: () => (engineAvailable && engine ? `${engine.engineVersion}:${engine.engineSha256}:eval-pipeline-v0.2.2` : null),
+      pedagogicalCoach: createOpenAIPedagogicalCoach(),
+    });
+    const onGameImported = (game) => validationService.recordGameImported(game);
+    const handlePatterns = createPatternRouter(patternService);
+    const handleGames = createGamesRouter({ store: gamesStore, onGameImported });
+    const handleScoresheet = createScoresheetRouter({ gamesStore });
+    const handleDefense = createDefenseRouter({ datasetFile: DEFENSE_FILE, evaluate });
+
+    const sparringStore = createSparringStore(paths.sparring);
+    sparringStore.ensure();
+    let sparringService = null;
+    const handleSparring = createSparringRouter(() => {
+      sparringService ??= createSparringService({
+        store: sparringStore, engine, engineAvailable, queue: ownedQueue, evaluate,
+        defenseDatasetFile: DEFENSE_FILE, cacheRoot: sparringStore.dirs.cache, validation: validationService,
+      });
+      return sparringService;
+    });
+
+    const coachStore = createCoachStore(paths.coachRoot);
+    coachStore.ensure();
+    const coachService = createCoachService(coachStore, {
+      validation: validationService,
+      evaluateMove: (body) => evaluate(body, AbortSignal.timeout(JOB_TIMEOUT_MS)),
+    });
+    const trainingPlan = createTrainingPlanService({ patterns: patternService, coach: coachService, store: coachStore });
+    const handleCoach = createCoachRouter(() => coachService, { trainingPlan });
+
+    const importService = createImportService(gamesStore, { ...importDeps, onGameImported });
+    async function syncRecentGames() {
+      const identity = gamesStore.readIdentity();
+      const month = new Date().toISOString().slice(0, 7);
+      const jobs = [];
+      for (const username of identity.chessComUsernames ?? []) {
+        try { jobs.push({ source: "chess_com", username, status: (await trackImport("chess_com", importService.importChessCom({ username, from: month, to: month }))).status }); }
+        catch (error) { jobs.push({ source: "chess_com", username, status: "failed", error: String(error.message ?? error).slice(0, 80) }); }
+      }
+      for (const username of identity.lichessUsernames ?? []) {
+        try { jobs.push({ source: "lichess", username, status: (await trackImport("lichess", importService.importLichess({ username, from: `${month}-01` }))).status }); }
+        catch (error) { jobs.push({ source: "lichess", username, status: "failed", error: String(error.message ?? error).slice(0, 80) }); }
+      }
+      return jobs;
+    }
+
+    /**
+     * Onboarding import in two steps. First a quick one (the last 30 days, at most 50 games per account), analysed
+     * at once so the user can start /daily within minutes. Then the rest of the last 90 days in the background;
+     * duplicates are skipped, and the older games are analysed in the queue's low-priority lane.
+     */
+    const ONBOARDING_QUICK_DAYS = 30;
+    const ONBOARDING_QUICK_MAX_GAMES = 50;
+    const ONBOARDING_FULL_DAYS = 90;
+    function importAll(from, maxGames) {
+      const identity = gamesStore.readIdentity();
+      const started = [];
+      for (const username of identity.chessComUsernames ?? []) {
+        const job = gamesStore.createJob("chess_com", { username, from, to: null, maxGames: maxGames ?? null });
+        started.push({ job, run: trackImport("chess_com", importService.importChessCom({ username, from, maxGames }, job)) });
+      }
+      for (const username of identity.lichessUsernames ?? []) {
+        const job = gamesStore.createJob("lichess", { username, from, to: null, maxGames: maxGames ?? null });
+        started.push({ job, run: trackImport("lichess", importService.importLichess({ username, from, maxGames }, job)) });
+      }
+      return started;
+    }
+    const daysAgo = (days) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+    function startOnboardingImport() {
+      const quick = importAll(daysAgo(ONBOARDING_QUICK_DAYS), ONBOARDING_QUICK_MAX_GAMES);
+      gamesStore.markOnboarded();
+      const backgroundFrom = daysAgo(ONBOARDING_FULL_DAYS);
+      onboardingBackground = Promise.allSettled(quick.map((s) => s.run))
+        .then(() => {
+          patternService.schedule();
+          return Promise.allSettled(importAll(backgroundFrom, null).map((s) => s.run));
+        })
+        .then(() => patternService.schedule());
+      return { jobIds: quick.map((s) => s.job.id), from: daysAgo(ONBOARDING_QUICK_DAYS), backgroundFrom, maxGames: ONBOARDING_QUICK_MAX_GAMES };
+    }
+    let onboardingBackground = Promise.resolve();
+
+    function ratingRange() {
+      const identity = gamesStore.readIdentity();
+      return identity.approxRating ? ratingRangeAround(identity.approxRating) : DEFAULT_RATING_RANGE;
+    }
+    /** Cache hits are free; anything else counts against the daily per-user cap before reaching Claude. */
+    const API_STATUSES = new Set(["ok", "rejected", "refused", "api_error", "rate_limited"]);
+    const explain = {
+      async explain(args) {
+        const full = { ...args, ratingRange: ratingRange() };
+        let result = explainService.cached(full);
+        if (!result) {
+          result = events.llmCallsToday() >= LLM_DAILY_LIMIT
+            ? { status: "daily_limit", text: null }
+            : await explainService.explain(full);
+        }
+        const apiCall = !result.cached && API_STATUSES.has(result.status);
+        const explanationId = randomUUID();
+        record("explanation_shown", {
+          explanationId, kind: args.kind ?? null, status: result.cached ? "cached" : result.status,
+          model: result.model ?? (apiCall ? explainService.model : null), apiCall,
+          inputTokens: result.usage?.inputTokens ?? 0, outputTokens: result.usage?.outputTokens ?? 0,
+        });
+        const { usage, ...rest } = result;
+        return { ...rest, explanationId };
+      },
+      status: () => explainService.status(),
+    };
+
+    const dailyService = createDailyService({
+      store: createDailyStore(paths.daily),
+      patterns: patternService,
+      puzzleBankFile,
+      evaluate: (body) => evaluate(body, AbortSignal.timeout(JOB_TIMEOUT_MS)),
+      explain,
+      syncRecent: syncRecentGames,
+    });
+    const trackedDaily = {
+      ...dailyService,
+      startSession(options) {
+        const before = dailyService.overview().session?.id ?? null;
+        const view = dailyService.startSession(options);
+        if (view.id !== before) record("session_started", { sessionId: view.id, items: view.total });
+        return view;
+      },
+      finish(id) {
+        const before = dailyService.sessionView(id);
+        const view = dailyService.finish(id);
+        if (!before.finishedAt) {
+          record("session_finished", { sessionId: id, durationMs: Math.min(view.elapsedMs, 3 * 3_600_000), exercises: view.answered, correct: view.correct });
+        }
+        return view;
+      },
+      reviewGame(gameId) {
+        const view = dailyService.reviewGame(gameId);
+        record("review_opened", { gameId, analysed: view.analysed });
+        return view;
+      },
+    };
+    const handleDaily = createDailyRouter(trackedDaily);
+
+    if (engineAvailable) patternService.schedule();
+
+    return {
+      userId, paths, gamesStore, patternService, dailyService, importService, validationService, startOnboardingImport, onboardingDone: () => onboardingBackground, ratingRange, events, record, explain,
+      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
+    };
+  }
+
+  function getUserContext(userId) {
+    if (!isValidUserId(userId)) throw new Error("invalid_user");
+    let ctx = contexts.get(userId);
+    if (!ctx) {
+      ctx = buildContext(userId);
+      contexts.set(userId, ctx);
+    }
+    return ctx;
+  }
+
+  /** The user behind a request, or null. Local mode always answers `local`. */
+  function requestUser(req) {
+    if (mode === "local") return { id: LOCAL_USER_ID, displayName: "Local" };
+    const value = parseCookies(req.headers.cookie)[SESSION_COOKIE];
+    const userId = verifySessionValue(SESSION_SECRET, value);
+    if (!userId) return null;
+    const user = registry.get(userId);
+    return user && !user.disabled ? user : null;
+  }
+
+  async function routeApi(req, res, ctx) {
+    const url = req.url;
+    const h = ctx.handlers;
+    if (url.startsWith("/api/transfer")) {
+      if (!h.handleTransfer) { json(res, 404, { ok: false, error: "transfer_local_only" }); return true; }
+      if (await h.handleTransfer(req, res)) return true;
+    }
+    if (url.startsWith("/api/import/scoresheet")) {
+      if (await h.handleScoresheet(req, res)) {
+        if (req.method === "POST" && res.statusCode < 400) ctx.patternService.schedule();
+        return true;
+      }
+    }
+    if (url.startsWith("/api/import") || url.startsWith("/api/games") || url.startsWith("/api/player-identity")) {
+      if (await h.handleGames(req, res)) {
+        if (["POST", "PATCH", "DELETE"].includes(req.method) && res.statusCode < 400) ctx.patternService.schedule();
+        return true;
+      }
+    }
+    if (url === "/api/onboarding/import" && req.method === "POST") {
+      json(res, 202, ctx.startOnboardingImport());
+      return true;
+    }
+    if (url === "/api/feedback/explanation" && req.method === "POST") {
+      const input = await readJsonBody(req, 2048);
+      const id = String(input?.explanationId ?? "");
+      if (!/^[0-9a-f-]{36}$/.test(id) || typeof input.helpful !== "boolean") { json(res, 400, { ok: false, error: "invalid_request" }); return true; }
+      const comment = typeof input.comment === "string" ? input.comment.replace(/\s+/g, " ").trim().slice(0, 200) : "";
+      ctx.record("explanation_feedback", { explanationId: id, helpful: input.helpful, ...(comment ? { comment } : {}) });
+      json(res, 201, { ok: true });
+      return true;
+    }
+    if (url.startsWith("/api/daily") && (await h.handleDaily(req, res))) return true;
+    if (url.startsWith("/api/patterns") && (await h.handlePatterns(req, res))) return true;
+    if (url.startsWith("/api/defense") && (await h.handleDefense(req, res))) return true;
+    if (url.startsWith("/api/sparring") && (await h.handleSparring(req, res))) return true;
+    if (url.startsWith("/api/validation") && (await h.handleValidation(req, res))) return true;
+    if (url.startsWith("/api/coach") && (await h.handleCoach(req, res))) return true;
+
+    if (url === "/api/evaluate" && req.method === "POST") {
+      const abort = new AbortController();
+      req.on("aborted", () => abort.abort());
+      res.on("close", () => { if (!res.writableEnded) abort.abort(); });
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      let body = {};
+      try { body = JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { json(res, 400, { ok: false, error: "invalid json" }); return true; }
+      json(res, 200, await handleEvaluate(body, abort.signal, ctx.userId));
+      return true;
+    }
+    return false;
+  }
+
+  async function readJsonBody(req, limit) {
+    const chunks = []; let size = 0;
+    for await (const chunk of req) { size += chunk.length; if (size > limit) return null; chunks.push(chunk); }
+    try { return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"); } catch { return null; }
+  }
+
+  function isAdmin(user) {
+    return Boolean(user && (ADMIN_USER_ID ? user.id === ADMIN_USER_ID : mode === "local"));
+  }
+
+  function pilotReport(nowMs = Date.now()) {
+    const ids = mode === "local" ? [LOCAL_USER_ID, ...registry.list().map((u) => u.id)] : registry.list().map((u) => u.id);
+    return {
+      generatedAt: new Date(nowMs).toISOString(),
+      llmDailyLimit: LLM_DAILY_LIMIT,
+      users: ids.map((id) => {
+        const meta = registry.get(id) ?? { id, displayName: "Local", disabled: false };
+        const ctx = getUserContext(id);
+        const weeks = (() => { try { return ctx.dailyService.weekly().weeks; } catch { return []; } })();
+        const lastWeek = [...weeks].reverse().find((w) => w.decisions > 0) ?? null;
+        return {
+          id, displayName: meta.displayName, disabled: Boolean(meta.disabled),
+          ...summarizeEvents(ctx.events.read(), { nowMs }),
+          pieceLossPer100: lastWeek?.pieceLossPer100 ?? null,
+          pieceLossWeek: lastWeek?.week ?? null,
+          llmCallsToday: ctx.events.llmCallsToday(),
+        };
+      }),
+    };
+  }
+
+  const MIME = {
+    ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+    ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon",
+    ".woff2": "font/woff2", ".wasm": "application/wasm", ".mjs": "text/javascript; charset=utf-8", ".txt": "text/plain; charset=utf-8",
+  };
+
+  /** Vite build in the same process: real files first, then index.html for client routes. */
+  function serveStatic(req, res, pathname) {
+    if (!SERVE_STATIC || !["GET", "HEAD"].includes(req.method)) return false;
+    let decoded;
+    try { decoded = decodeURIComponent(pathname); } catch { return false; }
+    const candidate = path.resolve(STATIC_DIR, "." + decoded);
+    const inside = candidate === STATIC_DIR || candidate.startsWith(STATIC_DIR + path.sep);
+    let file = inside && existsSync(candidate) && statSync(candidate).isFile() ? candidate : null;
+    if (!file) {
+      if (path.extname(decoded)) return false; // missing asset: 404, not the app shell
+      file = path.join(STATIC_DIR, "index.html");
+      if (!existsSync(file)) return false;
+    }
+    const immutable = file.includes(`${path.sep}assets${path.sep}`);
+    res.writeHead(200, {
+      "Content-Type": MIME[path.extname(file)] ?? "application/octet-stream",
+      "Cache-Control": immutable ? "public, max-age=31536000, immutable" : "no-cache",
+      "X-Content-Type-Options": "nosniff",
+    });
+    if (req.method === "HEAD") { res.end(); return true; }
+    createReadStream(file).pipe(res);
+    return true;
+  }
+
+  async function handler(req, res) {
+    const pathname = (req.url ?? "/").split("?")[0];
+    if (mode === "local") {
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+      if (req.method === "OPTIONS") { res.writeHead(204); res.end(); return; }
+    }
+
+    if (pathname === "/health" && req.method === "GET") {
+      const base = { ok: true, mode, engineAvailable, engines: queue.concurrency, queueSize: queue.size() };
+      json(res, 200, mode === "local" ? { ...base, enginePath: ENGINE_PATH, metrics: metrics.snapshot(), cacheDir: CACHE_DIR } : base);
+      return;
+    }
+
+    const join = pathname.match(/^\/join\/([A-Za-z0-9_-]{16,128})$/);
+    if (join && req.method === "GET") {
+      if (mode === "local") { res.writeHead(302, { Location: "/" }); res.end(); return; }
+      const user = registry.findByToken(join[1]);
+      if (!user) { res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" }); res.end("Invitation link is invalid or disabled."); return; }
+      res.writeHead(302, {
+        Location: "/",
+        "Set-Cookie": sessionCookieHeader(createSessionValue(SESSION_SECRET, user.id), { secure: SECURE_COOKIE }),
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer",
+      });
+      res.end();
+      return;
+    }
+
+    if (pathname === "/admin/pilot" && req.method === "GET") {
+      const user = requestUser(req);
+      if (!isAdmin(user)) { res.writeHead(user ? 403 : 401, { "Content-Type": "text/plain; charset=utf-8" }); res.end("Forbidden"); return; }
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      res.end(renderPilotAdmin(pilotReport()));
+      return;
+    }
+
+    if (pathname.startsWith("/api/")) {
+      const user = requestUser(req);
+      if (!user) { json(res, 401, { ok: false, error: "unauthorized" }); return; }
+      if (pathname === "/api/session" && req.method === "GET") {
+        json(res, 200, { userId: user.id, displayName: user.displayName, mode, isAdmin: isAdmin(user) });
+        return;
+      }
+      if (pathname === "/api/logout" && req.method === "POST") {
+        json(res, 200, { ok: true }, { "Set-Cookie": `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${SECURE_COOKIE ? "; Secure" : ""}` });
+        return;
+      }
+      if (pathname === "/api/admin/pilot" && req.method === "GET") {
+        if (!isAdmin(user)) { json(res, 403, { ok: false, error: "forbidden" }); return; }
+        json(res, 200, pilotReport());
+        return;
+      }
+      const ctx = getUserContext(user.id);
+      if (await routeApi(req, res, ctx)) return;
+      json(res, 404, { ok: false, error: "not found" });
+      return;
+    }
+
+    if (serveStatic(req, res, pathname)) return;
+    json(res, 404, { ok: false, error: "not found" });
+  }
+
+  const server = http.createServer((req, res) => {
+    handler(req, res).catch((error) => {
+      log.error?.(error);
+      if (!res.headersSent) json(res, 500, { ok: false, error: "internal_error" });
+      else res.end();
+    });
+  });
+
+  async function boot() {
+    if (startEngine) {
+      try {
+        const { started } = await engine.start();
+        engineAvailable = true;
+        log.log?.(`Stockfish ready: ${engine.engineVersion} (${ENGINE_PATH}), ${started}/${engine.size} engines`);
+      } catch (err) {
+        engineAvailable = false;
+        log.warn?.(`Stockfish not available (${ENGINE_PATH}): ${err.message}. Evaluations → unverified.`);
+      }
+    }
+    // Local mode keeps the old behaviour of analysing at boot; pilot contexts open (and analyse) on first request.
+    if (mode === "local") getUserContext(LOCAL_USER_ID);
+    for (const ctx of contexts.values()) if (engineAvailable) ctx.patternService.schedule();
+  }
+
+  async function shutdown() {
+    for (const ctx of contexts.values()) ctx.patternService.cancel();
+    await engine?.stop();
+    await new Promise((resolve) => server.close(() => resolve()));
+  }
+
+  return { mode, server, handler, boot, shutdown, getUserContext, registry, queue, dataRoot: DATA_ROOT };
+}

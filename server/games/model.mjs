@@ -13,6 +13,16 @@ export const COACHING_CONTROLS = [
   { initialSeconds: 600, incrementSeconds: 0, policyId: COACHING_POLICY_ID },
   { initialSeconds: 900, incrementSeconds: 10, policyId: COACHING_POLICY_15_10_ID },
 ];
+/**
+ * Pilot policy for invited testers: rapid and long blitz (base time >= 5 min, any increment), finished games with
+ * a verified identity. The local user keeps the legacy set above so its baseline and frozen cohorts do not move.
+ */
+export const PILOT_COACHING_POLICY_ID = "pilot-coaching-v1";
+export const PILOT_MIN_INITIAL_SECONDS = 300;
+/** Policy sets a games store can run under. */
+export const LEGACY_COACHING_POLICY = "legacy";
+export const DEFAULT_COACHING_POLICY = LEGACY_COACHING_POLICY;
+export const COACHING_POLICY_SETS = [LEGACY_COACHING_POLICY, PILOT_COACHING_POLICY_ID];
 export const TRANSFER_POLICY_ID = "allowed-forcing-reply-transfer-v1";
 export const STANDARD_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 export const DEFAULT_CHESSCOM_ALIAS = "cholmess21";
@@ -231,7 +241,7 @@ export function resolvePlayer({ identity, sourceType, sourceUsername, whiteName,
   return { playerColor: null, method: "unresolved", matchedAlias: null, confidence: "unknown" };
 }
 
-export function evaluateEligibility(game, { draft = false } = {}) {
+export function evaluateEligibility(game, { draft = false, policy: policySet = DEFAULT_COACHING_POLICY } = {}) {
   const reasons = [];
   if (draft) reasons.push("draft");
   if (game.chess.variant !== "standard") reasons.push("unsupported_variant");
@@ -239,8 +249,15 @@ export function evaluateEligibility(game, { draft = false } = {}) {
   if (game.chess.result === "*") reasons.push("unfinished_game");
   if (game.players.playerResolution.confidence !== "verified") reasons.push("player_identity_unverified");
   const control = game.timing.timeControl;
-  const policy = COACHING_CONTROLS.find(c => c.initialSeconds === control.initialSeconds && c.incrementSeconds === control.incrementSeconds);
-  if (!policy) reasons.push("outside_rapid_10m_policy");
+  let policy;
+  if (policySet === PILOT_COACHING_POLICY_ID) {
+    policy = Number.isFinite(control.initialSeconds) && control.initialSeconds >= PILOT_MIN_INITIAL_SECONDS
+      ? { policyId: PILOT_COACHING_POLICY_ID } : null;
+    if (!policy) reasons.push("outside_pilot_policy");
+  } else {
+    policy = COACHING_CONTROLS.find(c => c.initialSeconds === control.initialSeconds && c.incrementSeconds === control.incrementSeconds);
+    if (!policy) reasons.push("outside_rapid_10m_policy");
+  }
   return {
     stored: true,
     coachingEligible: reasons.length === 0,

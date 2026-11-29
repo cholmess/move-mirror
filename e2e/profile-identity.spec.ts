@@ -50,7 +50,8 @@ test("administra identidad, rechaza duplicados y reconcilia unresolved", async (
   const sourcesPayload = await sourcesBefore.json();
   expect(Array.isArray(sourcesPayload.games)).toBe(true);
 
-  await page.getByTestId("identity-pgn").getByRole("button", { name: "Quitar" }).click();
+  // Other specs share this server and may leave their own PGN alias: remove only this test's alias.
+  await page.getByTestId("identity-pgn").getByTestId("identity-alias-row").filter({ hasText: PGN }).getByRole("button", { name: "Quitar" }).click();
   await expect(page.getByText(PGN)).toHaveCount(0);
 
   const sourcesAfter = await request.get(`${ENGINE}/api/games`);

@@ -4,7 +4,16 @@ export interface ExplainFacts {
     firstCaptureSquare: string | null; materialSwing: number; endsInMate: boolean; attackedAfter: Array<{ piece: string; square: string }> };
   best: null | { san: string[]; firstSan: string | null; materialSwing: number; endsInMate: boolean };
 }
-export interface ExplainResult { facts: ExplainFacts; llm: { status: string; text: string | null; model?: string } }
+export interface ExplainResult { facts: ExplainFacts; llm: { status: string; text: string | null; model?: string; explanationId?: string } }
+
+/** Pilot feedback on one shown explanation ("helped" / "didn't help" + an optional one-line comment). */
+export async function sendExplanationFeedback(explanationId: string, helpful: boolean, comment: string) {
+  const response = await fetch("/api/feedback/explanation", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ explanationId, helpful, comment: comment.trim() || undefined }),
+  });
+  if (!response.ok) throw new Error("feedback_failed");
+}
 export interface DrillFeedback {
   correct: boolean; revealed: boolean; alternative?: boolean; unverified?: boolean; grade: "again" | "hard" | "good" | "easy" | null;
   elapsedMs?: number; limitMs?: number; nextDue?: string; intervalDays?: number; solutionSan: string[]; startFen: string; playedSan: string | null;

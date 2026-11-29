@@ -43,5 +43,7 @@
   "SCORESHEET_OCR_QUEUE_FULL": "Zu viele Lesevorgänge in der Warteschlange. Versuche es gleich erneut.",
   "SCORESHEET_OCR_TIMEOUT": "Das Einlesen hat zu lange gedauert.",
   "SCORESHEET_OCR_CANCELLED": "Das Einlesen wurde abgebrochen.",
-  "scoresheet_invalid_region": "Dieser Zuschnitt oder Bereich ist ungültig."
+  "scoresheet_invalid_region": "Dieser Zuschnitt oder Bereich ist ungültig.",
+  "rating_out_of_range": "Gib eine Wertung zwischen 100 und 3500 ein.",
+  "time_control_unknown": "Wähle eine Bedenkzeit aus der Liste."
 }

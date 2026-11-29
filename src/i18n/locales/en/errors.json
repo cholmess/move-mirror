@@ -43,5 +43,7 @@
   "SCORESHEET_OCR_QUEUE_FULL": "Too many read jobs are queued. Try again shortly.",
   "SCORESHEET_OCR_TIMEOUT": "Reading the sheet took too long.",
   "SCORESHEET_OCR_CANCELLED": "Reading was cancelled.",
-  "scoresheet_invalid_region": "That crop or region is not valid."
+  "scoresheet_invalid_region": "That crop or region is not valid.",
+  "rating_out_of_range": "Enter a rating between 100 and 3500.",
+  "time_control_unknown": "Choose a time control from the list."
 }

@@ -81,7 +81,8 @@
     "unfinished_game": "partida sin terminar",
     "player_identity_unverified": "identidad pendiente",
     "outside_rapid_10m_policy": "no es 10+0 ni 15+10",
-    "no_valid_moves": "sin jugadas válidas"
+    "no_valid_moves": "sin jugadas válidas",
+    "outside_pilot_policy": "dura menos de 5 minutos"
   },
   "duplicateDisposition": {
     "new_canonical_game": "Partida nueva guardada",

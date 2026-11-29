@@ -22,7 +22,9 @@
     "syncDone": "Partien geholt. Die Analyse läuft im Hintergrund.",
     "syncFailed": "Partien konnten gerade nicht geholt werden.",
     "analysis": "Partien werden analysiert: {{done}} / {{total}}",
-    "weeklyTitle": "Wöchentlicher Fortschritt"
+    "weeklyTitle": "Wöchentlicher Fortschritt",
+    "analysisRemaining_one": "{{count}} Partie wartet noch auf die Analyse. Mit den fertigen kannst du schon trainieren.",
+    "analysisRemaining_other": "{{count}} Partien warten noch auf die Analyse. Mit den fertigen kannst du schon trainieren."
   },
   "session": {
     "progress": "{{current}} von {{total}}",
@@ -90,7 +92,18 @@
       "refused": "Keine KI-Erklärung für diese Stellung.",
       "rate_limited": "KI-Erklärungen sind ausgelastet; versuche es in einer Minute erneut.",
       "api_error": "KI-Erklärung gerade nicht verfügbar.",
-      "unavailable": "KI-Erklärung gerade nicht verfügbar."
+      "unavailable": "KI-Erklärung gerade nicht verfügbar.",
+      "daily_limit": "Die KI-Erklärungen für heute sind aufgebraucht; hier ist die geprüfte Zusammenfassung."
+    },
+    "feedback": {
+      "question": "Hat dir das geholfen?",
+      "helpful": "Hat geholfen",
+      "notHelpful": "Hat nicht geholfen",
+      "commentLabel": "Kommentar (optional)",
+      "commentPlaceholder": "Eine Zeile, optional",
+      "send": "Senden",
+      "thanks": "Danke für dein Feedback.",
+      "error": "Das Feedback konnte nicht gesendet werden."
     }
   },
   "pieces": {

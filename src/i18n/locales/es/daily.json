@@ -22,7 +22,9 @@
     "syncDone": "Partidas traídas. El análisis sigue en segundo plano.",
     "syncFailed": "No se pudieron traer las partidas ahora.",
     "analysis": "Analizando partidas: {{done}} / {{total}}",
-    "weeklyTitle": "Progreso semanal"
+    "weeklyTitle": "Progreso semanal",
+    "analysisRemaining_one": "Falta {{count}} partida por analizar. Ya puedes entrenar con las que están listas.",
+    "analysisRemaining_other": "Faltan {{count}} partidas por analizar. Ya puedes entrenar con las que están listas."
   },
   "session": {
     "progress": "{{current}} de {{total}}",
@@ -90,7 +92,18 @@
       "refused": "No hay explicación con IA para esta posición.",
       "rate_limited": "Las explicaciones con IA están ocupadas; prueba en un minuto.",
       "api_error": "La explicación con IA no está disponible ahora.",
-      "unavailable": "La explicación con IA no está disponible ahora."
+      "unavailable": "La explicación con IA no está disponible ahora.",
+      "daily_limit": "Ya se usaron las explicaciones con IA de hoy; aquí tienes el resumen comprobado."
+    },
+    "feedback": {
+      "question": "¿Te sirvió?",
+      "helpful": "Me sirvió",
+      "notHelpful": "No me sirvió",
+      "commentLabel": "Comentario (opcional)",
+      "commentPlaceholder": "Una línea, opcional",
+      "send": "Enviar",
+      "thanks": "Gracias por tu opinión.",
+      "error": "No se pudo enviar tu opinión."
     }
   },
   "pieces": {

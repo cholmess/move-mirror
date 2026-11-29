@@ -47,11 +47,12 @@ This view is descriptive only. It does not claim causation.
 
 **Checked summary.** "Why?" always shows a summary built from board facts computed with chess.js: what the reply captures or checks, forks, the material lost in the line, and the better move.
 
-**AI wording.** When Anthropic credentials are available (`ANTHROPIC_API_KEY`, or an `ant auth login` profile), Claude (`claude-opus-5-5`, low effort, server-side refusal fallback) also words the explanation. The text is accepted only if every move and square it mentions belongs to the verified lines. Otherwise only the checked summary is shown.
+**AI wording.** When Anthropic credentials are available (`ANTHROPIC_API_KEY`, or an `ant auth login` profile), Claude (`claude-sonnet-5-5` by default, low effort, server-side refusal fallback) also words the explanation. The text is accepted only if every move and square it mentions belongs to the verified lines. Otherwise only the checked summary is shown.
 
 - Accepted texts are cached in `data/explain/cache.json`.
 - `MOVE_MIRROR_LLM=off` disables the AI wording.
 - `MOVE_MIRROR_LLM_MODEL` overrides the model.
+- Prompt version `grounded-explain-v2`: the player's rating range (from the approximate rating in the player identity, default 1200–1500) travels in the user message, so the system prompt stays cacheable.
 
 Explanations send only the FEN-derived facts (moves in SAN and piece names). Your username and game metadata are never sent.
 

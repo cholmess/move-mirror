@@ -6,6 +6,17 @@ const E2E_WEB_PORT = process.env.E2E_WEB_PORT ?? "5174";
 export default defineConfig({
   testDir: "e2e",
   testIgnore: ["**/helpers/**/*.test.ts"],
+  // These specs drive pattern practice and coach sessions for the server's single local learner, so two of them
+  // running at once overwrite each other's active sessions. Chain them; everything else stays parallel.
+  projects: [
+    { name: "learner-adaptive", testMatch: /adaptive-learning-loop\.spec\.ts/ },
+    { name: "learner-coach", testMatch: /coach-loop\.spec\.ts/, dependencies: ["learner-adaptive"] },
+    { name: "learner-patterns", testMatch: /personal-patterns\.spec\.ts/, dependencies: ["learner-coach"] },
+    {
+      name: "default",
+      testIgnore: ["**/helpers/**/*.test.ts", /adaptive-learning-loop\.spec\.ts/, /coach-loop\.spec\.ts/, /personal-patterns\.spec\.ts/],
+    },
+  ],
   timeout: 60_000,
   use: {
     baseURL: `http://127.0.0.1:${E2E_WEB_PORT}`,

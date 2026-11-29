@@ -62,5 +62,46 @@
     "high": "Strong support for this explanation",
     "medium": "Some support; we still need more games",
     "low": "Early idea only"
+  },
+  "pilot": {
+    "unauthorizedTitle": "Invitation required",
+    "unauthorizedBody": "This is a private pilot. Open the personal invitation link you received to sign in.",
+    "welcomeTitle": "Welcome to MoveMirror",
+    "welcomeBody": "Tell us where you play. We will bring in your games from the last three months and build your training from them.",
+    "displayName": "Name shown in the app",
+    "chessCom": "Chess.com username",
+    "lichess": "Lichess username",
+    "rating": "Approximate rating",
+    "pace": "Usual time control",
+    "paces": {
+      "blitz": "Blitz (5 minutes or more)",
+      "rapid": "Rapid",
+      "classical": "Classical"
+    },
+    "policyHint": "Finished games of 5 minutes or more count for training. Shorter games are stored but not analysed.",
+    "needAccount": "Enter at least one username: Chess.com or Lichess.",
+    "start": "Bring in my games",
+    "importTitle": "Bringing in your games",
+    "importNone": "There is nothing to bring in.",
+    "importWait": "We bring in your last 30 days first (up to 50 games). The rest of the 90 days follows in the background.",
+    "importedCount_one": "{{count}} new game",
+    "importedCount_other": "{{count}} new games",
+    "jobStatus": {
+      "queued": "waiting",
+      "running": "in progress",
+      "completed": "done",
+      "completed_with_errors": "done, with some errors",
+      "awaiting_review": "done, some games need a check",
+      "failed": "failed",
+      "cancelled": "cancelled"
+    },
+    "continue": "Start training",
+    "continueAnyway": "Continue without waiting",
+    "analysisFirst": "Analysing your first games…",
+    "analysisReady_one": "{{count}} game is analysed: you can start training.",
+    "analysisReady_other": "{{count}} games are analysed: you can start training.",
+    "analysisRemaining_one": "{{count}} game is still waiting for analysis; it continues in the background.",
+    "analysisRemaining_other": "{{count}} games are still waiting for analysis; it continues in the background.",
+    "continueHome": "Go to the home page"
   }
 }

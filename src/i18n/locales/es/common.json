@@ -62,5 +62,46 @@
     "high": "Apoyo sólido para esta explicación",
     "medium": "Algo de apoyo; aún necesitamos más partidas",
     "low": "Solo una idea inicial"
+  },
+  "pilot": {
+    "unauthorizedTitle": "Necesitas una invitación",
+    "unauthorizedBody": "Esto es un piloto privado. Abre el enlace de invitación personal que recibiste para entrar.",
+    "welcomeTitle": "Te damos la bienvenida a MoveMirror",
+    "welcomeBody": "Dinos dónde juegas. Traeremos tus partidas de los últimos tres meses y prepararemos tu entrenamiento a partir de ellas.",
+    "displayName": "Nombre que se muestra en la app",
+    "chessCom": "Usuario de Chess.com",
+    "lichess": "Usuario de Lichess",
+    "rating": "Rating aproximado",
+    "pace": "Ritmo habitual",
+    "paces": {
+      "blitz": "Blitz (5 minutos o más)",
+      "rapid": "Rápidas",
+      "classical": "Clásicas"
+    },
+    "policyHint": "Cuentan para el entrenamiento las partidas terminadas de 5 minutos o más. Las más cortas se guardan, pero no se analizan.",
+    "needAccount": "Escribe al menos un usuario: Chess.com o Lichess.",
+    "start": "Traer mis partidas",
+    "importTitle": "Trayendo tus partidas",
+    "importNone": "No hay nada que traer.",
+    "importWait": "Primero traemos tus últimos 30 días (hasta 50 partidas). El resto de los 90 días llega después, en segundo plano.",
+    "importedCount_one": "{{count}} partida nueva",
+    "importedCount_other": "{{count}} partidas nuevas",
+    "jobStatus": {
+      "queued": "en espera",
+      "running": "en curso",
+      "completed": "hecho",
+      "completed_with_errors": "hecho, con algunos errores",
+      "awaiting_review": "hecho; hay partidas que revisar",
+      "failed": "falló",
+      "cancelled": "cancelado"
+    },
+    "continue": "Empezar a entrenar",
+    "continueAnyway": "Seguir sin esperar",
+    "analysisFirst": "Analizando tus primeras partidas…",
+    "analysisReady_one": "Ya tienes {{count}} partida analizada: puedes empezar a entrenar.",
+    "analysisReady_other": "Ya tienes {{count}} partidas analizadas: puedes empezar a entrenar.",
+    "analysisRemaining_one": "Falta {{count}} partida por analizar; seguirá en segundo plano.",
+    "analysisRemaining_other": "Faltan {{count}} partidas por analizar; seguirá en segundo plano.",
+    "continueHome": "Ir al inicio"
   }
 }

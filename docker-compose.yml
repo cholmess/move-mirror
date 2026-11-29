@@ -1,0 +1,35 @@
+services:
+  app:
+    build: .
+    image: move-mirror:pilot
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      MOVE_MIRROR_MODE: ${MOVE_MIRROR_MODE:-pilot}
+      PUBLIC_URL: https://${DOMAIN}
+    volumes:
+      # DATA_PATH lets a local test use a scratch directory instead of the repo's data/.
+      - ${DATA_PATH:-./data}:/app/data
+    expose:
+      - "8787"
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    depends_on:
+      - app
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
