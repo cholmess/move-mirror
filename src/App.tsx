@@ -23,11 +23,13 @@ import { SparringView } from "./components/SparringView";
 import { DailyHome } from "./components/DailyHome";
 import { DailySessionView } from "./components/DailySessionView";
 import { GameReview, ReviewList } from "./components/GameReview";
+import { PilotGate } from "./components/PilotGate";
 
 export default function App() {
   return (
     <AppProvider>
       <LocaleHtmlSync />
+      <PilotGate>
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
@@ -57,6 +59,7 @@ export default function App() {
           </Route>
         </Routes>
       </BrowserRouter>
+      </PilotGate>
     </AppProvider>
   );
 }

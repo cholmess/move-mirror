@@ -43,5 +43,7 @@
   "SCORESHEET_OCR_QUEUE_FULL": "Hay demasiadas lecturas en cola. Inténtalo de nuevo en un momento.",
   "SCORESHEET_OCR_TIMEOUT": "La lectura tardó demasiado.",
   "SCORESHEET_OCR_CANCELLED": "Se canceló la lectura.",
-  "scoresheet_invalid_region": "Ese recorte o región no es válido."
+  "scoresheet_invalid_region": "Ese recorte o región no es válido.",
+  "rating_out_of_range": "Escribe un rating entre 100 y 3500.",
+  "time_control_unknown": "Elige un ritmo de la lista."
 }

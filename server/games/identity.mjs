@@ -41,6 +41,21 @@ export function validatePgnAlias(value) {
   return alias;
 }
 
+export const USUAL_TIME_CONTROLS = ["blitz", "rapid", "classical"];
+
+function validateApproxRating(value) {
+  if (value === null || value === "") return null;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 100 || n > 3500) throw new IdentityValidationError("rating_out_of_range");
+  return n;
+}
+
+function validateUsualTimeControl(value) {
+  if (value === null || value === "") return null;
+  if (!USUAL_TIME_CONTROLS.includes(value)) throw new IdentityValidationError("time_control_unknown");
+  return value;
+}
+
 export function validateIdentityPatch(current, patch) {
   const next = { ...current, ...patch };
   const displayName = normalizeAlias(patch.displayName ?? current.displayName);
@@ -71,6 +86,8 @@ export function validateIdentityPatch(current, patch) {
     chessComUsernames: cleanAliasList(chessComUsernames),
     lichessUsernames: cleanAliasList(lichessUsernames),
     pgnNameAliases: cleanAliasList(pgnNameAliases),
+    approxRating: "approxRating" in patch ? validateApproxRating(patch.approxRating) : current.approxRating ?? null,
+    usualTimeControl: "usualTimeControl" in patch ? validateUsualTimeControl(patch.usualTimeControl) : current.usualTimeControl ?? null,
   };
 }
 
@@ -102,6 +119,9 @@ export function publicIdentity(identity, games = []) {
     chessComUsernames: [...identity.chessComUsernames],
     lichessUsernames: [...identity.lichessUsernames],
     pgnNameAliases: [...identity.pgnNameAliases],
+    approxRating: identity.approxRating ?? null,
+    usualTimeControl: identity.usualTimeControl ?? null,
+    onboardedAt: identity.onboardedAt ?? null,
     createdAt: identity.createdAt,
     updatedAt: identity.updatedAt,
     aliases: [

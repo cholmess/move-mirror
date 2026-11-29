@@ -127,6 +127,19 @@ describe("per-user isolation", () => {
     expect(games[0].eligibility.coachingPolicyId).toBe("pilot-coaching-v1");
   });
 
+  it("onboarding stores rating and pace, validates them and marks the user onboarded", async () => {
+    const bad = await call("/api/player-identity", { cookie: ben.cookie, method: "PATCH", body: { approxRating: 9000 } });
+    expect(bad.status).toBe(400);
+    const ok = await call("/api/player-identity", { cookie: ben.cookie, method: "PATCH", body: { approxRating: 1650, usualTimeControl: "blitz" } });
+    expect(ok.body).toMatchObject({ approxRating: 1650, usualTimeControl: "blitz", onboardedAt: null });
+    expect(app.getUserContext(ben.id).ratingRange()).toEqual([1500, 1800]);
+    const started = await call("/api/onboarding/import", { cookie: ben.cookie, method: "POST" });
+    expect(started.status).toBe(202);
+    expect(started.body.jobIds).toEqual([]);
+    expect((await call("/api/player-identity", { cookie: ben.cookie })).body.onboardedAt).toBeTruthy();
+    expect((await call("/api/player-identity", { cookie: ana.cookie })).body.onboardedAt).toBeNull();
+  });
+
   it("does not offer the local-only transfer loop to pilot users", async () => {
     expect((await call("/api/transfer/state", { cookie: ana.cookie })).status).toBe(404);
   });

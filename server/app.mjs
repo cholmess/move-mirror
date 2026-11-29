@@ -44,7 +44,7 @@ import { createCoachRouter } from "./coach/routes.mjs";
 import { createDailyStore } from "./daily/store.mjs";
 import { createDailyService } from "./daily/service.mjs";
 import { createDailyRouter } from "./daily/routes.mjs";
-import { createExplainService } from "./explain/service.mjs";
+import { createExplainService, DEFAULT_RATING_RANGE, ratingRangeAround } from "./explain/service.mjs";
 import { createImportService } from "./games/import-service.mjs";
 import { createUserRegistry, LOCAL_USER_ID, isValidUserId } from "./auth/users.mjs";
 import {
@@ -297,12 +297,40 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       return jobs;
     }
 
+    /** Recent games imported at onboarding: the last 90 days from every linked account. */
+    const ONBOARDING_DAYS = 90;
+    function startOnboardingImport() {
+      const identity = gamesStore.readIdentity();
+      const from = new Date(Date.now() - ONBOARDING_DAYS * 86_400_000).toISOString().slice(0, 10);
+      const started = [];
+      for (const username of identity.chessComUsernames ?? []) {
+        const job = gamesStore.createJob("chess_com", { username, from, to: null });
+        started.push({ job, run: importService.importChessCom({ username, from }, job) });
+      }
+      for (const username of identity.lichessUsernames ?? []) {
+        const job = gamesStore.createJob("lichess", { username, from, to: null });
+        started.push({ job, run: importService.importLichess({ username, from }, job) });
+      }
+      gamesStore.markOnboarded();
+      Promise.allSettled(started.map((s) => s.run)).then(() => patternService.schedule());
+      return { jobIds: started.map((s) => s.job.id), from };
+    }
+
+    function ratingRange() {
+      const identity = gamesStore.readIdentity();
+      return identity.approxRating ? ratingRangeAround(identity.approxRating) : DEFAULT_RATING_RANGE;
+    }
+    const explain = {
+      explain: (args) => explainService.explain({ ...args, ratingRange: ratingRange() }),
+      status: () => explainService.status(),
+    };
+
     const dailyService = createDailyService({
       store: createDailyStore(paths.daily),
       patterns: patternService,
       puzzleBankFile,
       evaluate: (body) => evaluate(body, AbortSignal.timeout(JOB_TIMEOUT_MS)),
-      explain: explainService,
+      explain,
       syncRecent: syncRecentGames,
     });
     const handleDaily = createDailyRouter(dailyService);
@@ -310,7 +338,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     if (engineAvailable) patternService.schedule();
 
     return {
-      userId, paths, gamesStore, patternService, dailyService, importService, validationService,
+      userId, paths, gamesStore, patternService, dailyService, importService, validationService, startOnboardingImport, ratingRange,
       handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
     };
   }
@@ -353,6 +381,10 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
         if (["POST", "PATCH", "DELETE"].includes(req.method) && res.statusCode < 400) ctx.patternService.schedule();
         return true;
       }
+    }
+    if (url === "/api/onboarding/import" && req.method === "POST") {
+      json(res, 202, ctx.startOnboardingImport());
+      return true;
     }
     if (url.startsWith("/api/daily") && (await h.handleDaily(req, res))) return true;
     if (url.startsWith("/api/patterns") && (await h.handlePatterns(req, res))) return true;

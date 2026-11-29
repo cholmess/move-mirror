@@ -121,6 +121,14 @@ export function createGamesStore(root, {
     return next;
   }
 
+  function markOnboarded(at = new Date().toISOString()) {
+    const current = readIdentity();
+    if (current.onboardedAt) return current;
+    const next = { ...current, onboardedAt: at, updatedAt: at };
+    atomicJson(dirs.identity, next);
+    return next;
+  }
+
   function readIdentityPublic() {
     const games = listGames({ archived: "true" });
     return publicIdentity(readIdentity(), games);
@@ -535,6 +543,7 @@ export function createGamesStore(root, {
     readIdentity,
     readIdentityPublic,
     writeIdentity,
+    markOnboarded,
     reconcileIdentity,
     createJob,
     updateJob,

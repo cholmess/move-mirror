@@ -81,7 +81,8 @@
     "unfinished_game": "unfinished game",
     "player_identity_unverified": "identity pending",
     "outside_rapid_10m_policy": "neither 10+0 nor 15+10",
-    "no_valid_moves": "no valid moves"
+    "no_valid_moves": "no valid moves",
+    "outside_pilot_policy": "under 5 minutes"
   },
   "duplicateDisposition": {
     "new_canonical_game": "New game saved",

@@ -81,7 +81,8 @@
     "unfinished_game": "unvollendete Partie",
     "player_identity_unverified": "Identität offen",
     "outside_rapid_10m_policy": "weder 10+0 noch 15+10",
-    "no_valid_moves": "keine gültigen Züge"
+    "no_valid_moves": "keine gültigen Züge",
+    "outside_pilot_policy": "kürzer als 5 Minuten"
   },
   "duplicateDisposition": {
     "new_canonical_game": "Neue Partie gespeichert",
