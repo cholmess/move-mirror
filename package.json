@@ -40,6 +40,7 @@
     "users:add": "node scripts/users-admin.mjs add",
     "users:list": "node scripts/users-admin.mjs list",
     "users:disable": "node scripts/users-admin.mjs disable",
+    "users:link": "node scripts/users-admin.mjs link",
     "users:migrate-local": "node scripts/users-migrate-local.mjs"
   },
   "dependencies": {
