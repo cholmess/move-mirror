@@ -121,6 +121,8 @@ npm run users:add -- --name "Test"      # open the printed http://localhost:8787
 
 `COOKIE_SECURE=0` is needed only over plain http on localhost. Never set it in production.
 
+To try the whole container setup on your own machine, put `DOMAIN=localhost`, `COOKIE_SECURE=0` and `DATA_PATH=/some/scratch/folder` in `.env`. `DATA_PATH` keeps the test out of the repo's `data/`. Then run `docker compose up -d --build` and open `https://localhost/health`. Caddy uses its own local certificate, so use `curl -k`. Afterwards, run `docker compose down`.
+
 ## Limits to keep in mind
 
 - **A small pool of Stockfish engines.** `STOCKFISH_POOL_SIZE` (default 2 in production, 1 locally) starts that many Stockfish processes, each with one search thread and the usual hash, so two analyses run at the same time on a 2-vCPU CX22. If one engine crashes, only the job running on it fails; that engine restarts and the other keeps working. Don't set more engines than vCPUs. Jobs are still served round-robin per user, with at most `ENGINE_MAX_PENDING_PER_USER` (default 8) jobs waiting per user and `ENGINE_MAX_QUEUE` (default 32) in total. Background analysis of older games runs at low priority, behind everyone's normal jobs. If several testers sign up at once, analysis is still slow for everyone. Jobs over the cap return "unverified" and are retried by the next analysis pass.

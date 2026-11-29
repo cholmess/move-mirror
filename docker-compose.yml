@@ -8,7 +8,8 @@ services:
       MOVE_MIRROR_MODE: ${MOVE_MIRROR_MODE:-pilot}
       PUBLIC_URL: https://${DOMAIN}
     volumes:
-      - ./data:/app/data
+      # DATA_PATH lets a local test use a scratch directory instead of the repo's data/.
+      - ${DATA_PATH:-./data}:/app/data
     expose:
       - "8787"
     restart: unless-stopped
