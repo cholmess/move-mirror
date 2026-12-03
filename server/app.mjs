@@ -640,7 +640,10 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
 
     if (pathname === "/health" && req.method === "GET") {
       const base = { ok: true, mode, engineAvailable, engines: queue.concurrency, queueSize: queue.size() };
-      json(res, 200, mode === "local" ? { ...base, enginePath: ENGINE_PATH, metrics: metrics.snapshot(), cacheDir: CACHE_DIR } : base);
+      // `?strict=1` is for uptime monitors: 503 when Stockfish is down, so "up" means the app can actually coach.
+      const strict = new URL(req.url ?? "/", "http://x").searchParams.get("strict") === "1";
+      const status = strict && !engineAvailable ? 503 : 200;
+      json(res, status, mode === "local" ? { ...base, enginePath: ENGINE_PATH, metrics: metrics.snapshot(), cacheDir: CACHE_DIR } : base);
       return;
     }
 

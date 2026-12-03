@@ -55,6 +55,8 @@ docker compose exec app npm run users:disable -- --id ana --enable
 docker compose exec app npm run users:link -- --id ana               # new link, the old one stops working
 ```
 
+New games arrive on their own: every hour the app checks which users have not been synced for `MOVE_MIRROR_AUTO_SYNC_HOURS` (default 24) and fetches their last 7 days from Chess.com and Lichess, one user at a time. Users can still press **Fetch my latest games** on /daily.
+
 To use the admin panel, put your own user id in `ADMIN_USER_ID` in `.env`. Then run `docker compose up -d`, open your own invitation link, and go to `https://<DOMAIN>/admin/pilot`.
 
 ## 5. Backups
@@ -108,7 +110,20 @@ chown -R 1000:1000 data
 docker compose start app
 ```
 
-## 6. Updates
+## 6. Alerts
+
+Nothing in the app sends alerts, so set up two free external checks. Both take a few minutes and email you.
+
+1. **The app is up and can coach.** In an uptime service (for example UptimeRobot or Better Stack, free plans), add an HTTP monitor for `https://<DOMAIN>/health?strict=1` every 5 minutes. It answers 503 when Stockfish is down and fails when the server, Caddy or DNS is down. Plain `/health` stays 200 without the engine, because Docker's own health check uses it.
+2. **Backups ran.** Create a check at healthchecks.io with a period of 1 day and a grace time of 2 hours, and put its ping URL in `.env` as `BACKUP_PING_URL`. The backup script calls it only after a fully successful run, so a failed or missing backup sends you an email.
+
+Errors that do not take the app down show up in `/admin/pilot`: Claude API errors and failed imports per user (last 7 days), the last automatic games sync, and the texts people send with **Report a problem** (last 14 days). Look at it once a day during the pilot.
+
+## 7. Deleting a tester's data
+
+In `/admin/pilot`, type the person's id next to **Delete data** and press it. That removes them from the list and deletes `data/users/<id>` at once; their link and open sessions stop working. Backups are not edited: the data disappears from the server's archives after 14 days and from the Storage Box after `REMOTE_KEEP_DAYS` (default 60), which is what the onboarding privacy note promises. From the shell: `docker compose exec app npm run users:delete -- --id ana --yes`, then `docker compose restart app`.
+
+## 8. Updates
 
 ```bash
 cd /opt/move-mirror && git pull && docker compose up -d --build

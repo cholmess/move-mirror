@@ -62,6 +62,8 @@ afterAll(async () => {
 describe("pilot auth", () => {
   it("keeps /health public and rejects /api without a session", async () => {
     expect((await call("/health")).status).toBe(200);
+    // No engine in this test: the strict check used by uptime monitors reports it.
+    expect((await call("/health?strict=1")).status).toBe(503);
     expect((await call("/api/games")).status).toBe(401);
     expect((await call("/api/player-identity")).status).toBe(401);
     expect((await call("/api/games", { cookie: "mm_session=ana.1.forged" })).status).toBe(401);
