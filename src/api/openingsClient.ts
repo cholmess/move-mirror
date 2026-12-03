@@ -10,7 +10,7 @@ export interface OpeningGap {
 }
 export interface OpeningGroup {
   color: OpeningColor; level: "first" | "family"; id: string; n: number; bad: number; badRate: number;
-  medianEvalCp: number | null; scorePct: number | null; isGap: boolean;
+  medianEvalCp: number | null; scorePct: number | null; isGap: boolean; parentKey: string | null;
 }
 export interface OpeningsSummary {
   version: string;

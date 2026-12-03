@@ -41,7 +41,11 @@ function GapCard({ gap }: { gap: OpeningGap }) {
 function GroupTable({ groups, color }: { groups: OpeningGroup[]; color: "white" | "black" }) {
   const { t } = useTranslation("openings");
   const name = useGroupName();
-  const rows = groups.filter((g) => g.color === color);
+  // Each first-moves group, followed by the families played after it (groups arrive sorted by game count).
+  const own = groups.filter((g) => g.color === color);
+  const firsts = own.filter((g) => g.level === "first");
+  const rows = [...firsts.flatMap((f) => [f, ...own.filter((g) => g.level === "family" && g.parentKey === f.id)]),
+    ...own.filter((g) => g.level === "family" && !firsts.some((f) => f.id === g.parentKey))];
   if (!rows.length) return null;
   return <section>
     <h3>{t(`table.${color}`)}</h3>

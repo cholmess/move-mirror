@@ -129,7 +129,7 @@ export function createOpeningsService({ store, patterns, evaluate, analyzerSigna
       };
     });
     const groups = result.groups.filter((g) => g.n >= 3).map((g) => ({ color: g.color, level: g.level, id: g.id, n: g.n, bad: g.bad,
-      badRate: g.badRate, medianEvalCp: g.medianEvalCp, scorePct: g.scorePct, isGap: g.isGap }));
+      badRate: g.badRate, medianEvalCp: g.medianEvalCp, scorePct: g.scorePct, isGap: g.isGap, parentKey: g.parentKey }));
     const state = store.read();
     const eligible = signature() ? candidates(signature()).length : null;
     return { version: OPENINGS_VERSION, rules: GAP_RULES, job: state.job, updatedAt: state.updatedAt, eligibleGames: eligible,
