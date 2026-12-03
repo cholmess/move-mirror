@@ -1043,3 +1043,11 @@ select {
   width: 100%;
   resize: vertical;
 }
+
+@media (max-width: 700px) {
+  /* The header wraps and the button sits on the left: open the panel to the right. */
+  .report-problem-panel {
+    left: 0;
+    right: auto;
+  }
+}

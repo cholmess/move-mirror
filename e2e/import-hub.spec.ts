@@ -82,10 +82,14 @@ test("entrada manual con tablero real: mover, deshacer y corregir continuación"
   await expect(page.getByTestId("scoresheet")).toContainText("e4");
   await expect(page.getByTestId("scoresheet")).toContainText("c5");
   await expect(page.getByTestId("scoresheet")).not.toContainText("e5");
+  // Spanish piece letters on screen (C for the knight); the PGN below keeps English SAN.
+  await dragChessMove(page, board, "g1", "f3", "white");
+  await expect(page.getByTestId("scoresheet")).toContainText("Cf3");
+  await expect(page.getByTestId("scoresheet")).not.toContainText("Nf3");
 
   // The game in progress survives a reload.
   await page.reload();
-  await expect(page.getByTestId("ply-counter")).toHaveText("2 / 2");
+  await expect(page.getByTestId("ply-counter")).toHaveText("3 / 3");
   await expect(page.getByTestId("autosaved")).toBeVisible();
 
   await page.getByRole("textbox", { name: "Rival", exact: true }).fill("ManualRivalE2E");
@@ -102,7 +106,7 @@ test("entrada manual con tablero real: mover, deshacer y corregir continuación"
   expect(pgnHref).toMatch(/\/api\/games\/.+\/pgn/);
   const pgnResponse = await request.get(`${ENGINE}${pgnHref}`);
   const pgnText = await pgnResponse.text();
-  expect(pgnText).toMatch(/1\. e4 c5/);
+  expect(pgnText).toMatch(/1\. e4 c5 2\. Nf3/);
   expect(pgnText).not.toMatch(/1\. e4 e5/);
 });
 
