@@ -972,3 +972,43 @@ select {
 }
 /* Openings: groups that meet the gap rule. */
 .weekly-table tr.row-flag td { color: var(--warn); }
+
+/* Board notebook: record an over-the-board game by moving the pieces */
+.manual-board-frame { width: 100%; max-width: 480px; margin: 0 auto; }
+.live-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+.offline-banner { border-color: var(--accent-dim); }
+.scoresheet-heading { font-size: 1rem; margin: 1rem 0 0.5rem; }
+.scoresheet-scroll { max-height: 22rem; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; }
+.scoresheet { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.9rem; }
+.scoresheet th, .scoresheet td { padding: 0.2rem 0.5rem; text-align: left; border-bottom: 1px solid var(--border); }
+.scoresheet thead th { position: sticky; top: 0; background: var(--surface2); font-family: inherit; font-weight: 600; }
+.scoresheet tbody th { width: 3rem; color: var(--muted); font-weight: 400; }
+.scoresheet button { border: 0; border-radius: 4px; background: transparent; color: var(--text); cursor: pointer; font: inherit; padding: 0.15rem 0.4rem; min-width: 3.5rem; text-align: left; }
+.scoresheet button.active-ply { background: var(--accent-dim); color: var(--bg); }
+.confirm-new { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.manual-live .manual-grid { grid-template-columns: minmax(0, 1fr); }
+.manual-live .manual-board-frame { max-width: min(100%, 640px, calc(100vh - 14rem)); }
+.manual-live .board-panel { max-width: 680px; margin: 0 auto; width: 100%; }
+.manual-live .ply-controls .btn { min-height: 2.75rem; min-width: 3rem; font-size: 1rem; }
+.manual-live .scoresheet-scroll { max-height: 12rem; }
+.print-scoresheet { display: none; }
+
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  body { background: #fff !important; }
+  body * { visibility: hidden; }
+  .print-scoresheet, .print-scoresheet * { visibility: visible; }
+  .print-scoresheet { display: block; position: absolute; inset: 0 auto auto 0; width: 100%; color: #000; font-family: "DM Sans", system-ui, sans-serif; }
+  .print-scoresheet h1 { font-size: 16pt; margin: 0 0 4mm; }
+  .print-fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm 4mm; margin: 0 0 4mm; }
+  .print-fields div { border-bottom: 1px solid #000; min-height: 9mm; }
+  .print-fields dt { font-size: 7pt; text-transform: uppercase; letter-spacing: 0.05em; }
+  .print-fields dd { margin: 0; font-size: 10pt; }
+  .print-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .print-columns table { width: 100%; border-collapse: collapse; font-family: "JetBrains Mono", monospace; font-size: 9pt; }
+  .print-columns th, .print-columns td { border: 1px solid #000; height: 6.4mm; padding: 0 1.5mm; text-align: left; }
+  .print-columns tbody th { width: 9mm; text-align: center; font-weight: 400; }
+  .print-signatures { display: flex; justify-content: space-between; gap: 6mm; margin-top: 8mm; font-size: 10pt; }
+}
+.ply-controls [data-testid="ply-counter"] { white-space: nowrap; }
+@media (max-width: 600px) { .manual-live .page-head h1 { font-size: 1.2rem; } .manual-live .ply-controls { gap: 0.3rem; } }

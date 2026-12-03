@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canonicalFromParsed,
+  CLASSICAL_COACHING_POLICY_ID,
   classifyExclusion,
   gameFingerprint,
   mergeCanonical,
@@ -147,5 +148,28 @@ describe("metadata-merge-v1", () => {
     const { merged } = mergeCanonical(existing, incoming);
     expect(merged.timing.startedAt).toBe("2026-10-10T12:00:00.000Z");
     expect(merged.timing.datePrecision).toBe("exact");
+  });
+});
+
+describe("coaching eligibility for long over-the-board games", () => {
+  function manualGame(timeControl) {
+    return canonicalFromParsed(
+      { headers: {}, startingFen: STANDARD_FEN, movesUci: ["e2e4", "e7e5"], movesSan: ["e4", "e5"], result: "1-0", termination: null },
+      { overrides: { playerColor: "white", timeControl, sourceType: "manual" } },
+    );
+  }
+
+  it("counts classical games (base >= 30 min, any increment) under the local policy", () => {
+    for (const tc of ["5400+30", "3600", "1800+0"]) {
+      const game = manualGame(tc);
+      expect(game.eligibility.coachingEligible).toBe(true);
+      expect(game.eligibility.coachingPolicyId).toBe(CLASSICAL_COACHING_POLICY_ID);
+    }
+  });
+
+  it("keeps the exact rapid controls and still rejects other short controls", () => {
+    expect(manualGame("600+0").eligibility.coachingPolicyId).toBe("rapid-10m-coaching-v1");
+    expect(manualGame("1500+10").eligibility.reasons).toContain("outside_rapid_10m_policy");
+    expect(manualGame("").eligibility.reasons).toContain("outside_rapid_10m_policy");
   });
 });

@@ -14,6 +14,12 @@ export const COACHING_CONTROLS = [
   { initialSeconds: 900, incrementSeconds: 10, policyId: COACHING_POLICY_15_10_ID },
 ];
 /**
+ * Long over-the-board games (base time >= 30 min, any increment, e.g. 90+30) count too: they are usually entered by
+ * hand after a club or tournament game, and slow games show the player's real thinking habits.
+ */
+export const CLASSICAL_COACHING_POLICY_ID = "classical-30m-coaching-v1";
+export const CLASSICAL_MIN_INITIAL_SECONDS = 1800;
+/**
  * Pilot policy for invited testers: rapid and long blitz (base time >= 5 min, any increment), finished games with
  * a verified identity. The local user keeps the legacy set above so its baseline and frozen cohorts do not move.
  */
@@ -255,7 +261,9 @@ export function evaluateEligibility(game, { draft = false, policy: policySet = D
       ? { policyId: PILOT_COACHING_POLICY_ID } : null;
     if (!policy) reasons.push("outside_pilot_policy");
   } else {
-    policy = COACHING_CONTROLS.find(c => c.initialSeconds === control.initialSeconds && c.incrementSeconds === control.incrementSeconds);
+    policy = COACHING_CONTROLS.find(c => c.initialSeconds === control.initialSeconds && c.incrementSeconds === control.incrementSeconds)
+      ?? (Number.isFinite(control.initialSeconds) && control.initialSeconds >= CLASSICAL_MIN_INITIAL_SECONDS
+        ? { policyId: CLASSICAL_COACHING_POLICY_ID } : null);
     if (!policy) reasons.push("outside_rapid_10m_policy");
   }
   return {
