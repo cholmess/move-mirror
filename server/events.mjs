@@ -7,6 +7,7 @@ import path from "node:path";
 
 export const EVENT_TYPES = new Set([
   "session_started", "session_finished", "review_opened", "explanation_shown", "explanation_feedback", "import_finished",
+  "games_synced", "problem_reported",
 ]);
 
 /** Sonnet 5.5 list prices, USD per million tokens. */

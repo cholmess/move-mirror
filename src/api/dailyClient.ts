@@ -31,7 +31,7 @@ export interface DailySession {
 }
 export interface DailyOverview {
   date: string; streak: number; dueCards: number; totalCards: number; bank: { available: boolean; count: number; source: string | null };
-  explain: string; session: DailySession | null; finishedToday: boolean; pendingReviews: number; analysis: { status: string; completedGames: number; totalGames: number };
+  explain: string; session: DailySession | null; finishedToday: boolean; pendingReviews: number; analysis: { status: string; completedGames: number; totalGames: number }; lastSyncAt?: string | null; autoSync?: boolean;
 }
 export interface WeekRow {
   week: string; games: number; decisions: number; pieceLoss: number; errors: number; pieceLossPer100: number | null; errorsPer100: number | null;

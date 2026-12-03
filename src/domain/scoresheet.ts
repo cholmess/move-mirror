@@ -24,6 +24,24 @@ export function scoresheetRows(startingFen: string, sanMoves: string[]): Scoresh
   return rows;
 }
 
+/** Piece letters players write on a paper scoresheet, per language (K, Q, R, B, N in English). */
+const PIECE_LETTERS: Record<string, Record<string, string>> = {
+  es: { K: "R", Q: "D", R: "T", B: "A", N: "C" },
+  de: { K: "K", Q: "D", R: "T", B: "L", N: "S" },
+};
+
+/** Shows a SAN move with the piece letters of `locale`. Only the display changes; the PGN keeps English SAN. */
+export function localizeSan(san: string, locale: string): string {
+  const letters = PIECE_LETTERS[locale.slice(0, 2)];
+  if (!letters) return san;
+  return san.replace(/^[KQRBN]/, (piece) => letters[piece]).replace(/=([QRBN])/, (_, piece: string) => `=${letters[piece]}`);
+}
+
+export function localizeScoresheetRows(rows: ScoresheetRow[], locale: string): ScoresheetRow[] {
+  const cell = (value: ScoresheetCell): ScoresheetCell => (value ? { ...value, san: localizeSan(value.san, locale) } : null);
+  return rows.map((row) => ({ ...row, white: cell(row.white), black: cell(row.black) }));
+}
+
 /** Presets shown in minutes (as players say them); the value is the PGN TimeControl in seconds. */
 export const TIME_CONTROL_PRESETS = [
   { label: "90+30", value: "5400+30" },

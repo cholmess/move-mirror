@@ -28,7 +28,7 @@ export function DailyHero() {
 }
 
 export function DailyHome() {
-  const { t } = useTranslation("daily");
+  const { t, i18n } = useTranslation("daily");
   const navigate = useNavigate();
   const [overview, setOverview] = useState<DailyOverview | null>(null);
   const [busy, setBusy] = useState(false);
@@ -71,6 +71,7 @@ export function DailyHome() {
       </div>
       {sync === "done" && <p className="muted small" aria-live="polite">{t("home.syncDone")}</p>}
       {sync === "failed" && <p className="error small" aria-live="polite">{t("home.syncFailed")}</p>}
+      {overview.lastSyncAt && sync !== "done" && <p className="muted small" data-testid="daily-last-sync">{t("home.lastSync", { when: new Date(overview.lastSyncAt).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" }) })}{overview.autoSync && <> {t("home.autoSync")}</>}</p>}
     </section>
     <WeeklyProgress />
   </div>;

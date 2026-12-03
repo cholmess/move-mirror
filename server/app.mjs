@@ -113,6 +113,9 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
   const SECURE_COOKIE = env.COOKIE_SECURE !== "0";
   const DEFENSE_FILE = path.join(DATA_ROOT, "defense/defense-lab-v1.json");
   const LLM_DAILY_LIMIT = Number(env.MOVE_MIRROR_LLM_DAILY_LIMIT ?? 60);
+  const SYNC_WINDOW_DAYS = 7;
+  // Automatic sync of new games: on by default in the pilot (every 24 h), off locally. 0 turns it off.
+  const AUTO_SYNC_HOURS = Number(env.MOVE_MIRROR_AUTO_SYNC_HOURS ?? (mode === "pilot" ? 24 : 0));
   const STATIC_DIR = path.resolve(ROOT, env.STATIC_DIR ?? "dist");
   const SERVE_STATIC = env.SERVE_STATIC ? env.SERVE_STATIC === "1" : env.NODE_ENV === "production";
 
@@ -222,6 +225,8 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
   /** @type {Map<string, ReturnType<typeof buildContext>>} */
   const contexts = new Map();
 
+  const daysAgo = (days) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+
   function buildContext(userId) {
     const paths = userPaths(userId);
     const isLocal = userId === LOCAL_USER_ID;
@@ -310,20 +315,32 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     const handleCoach = createCoachRouter(() => coachService, { trainingPlan });
 
     const importService = createImportService(gamesStore, { ...importDeps, onGameImported });
-    async function syncRecentGames() {
+    /**
+     * New games since the last week, from every linked account. A 7-day window (not "this month") so a sync on
+     * the 1st still picks up the end of the previous month; duplicates are skipped by the import service.
+     */
+    async function syncRecentGames({ trigger = "manual" } = {}) {
       const identity = gamesStore.readIdentity();
-      const month = new Date().toISOString().slice(0, 7);
+      const from = daysAgo(SYNC_WINDOW_DAYS);
       const jobs = [];
-      for (const username of identity.chessComUsernames ?? []) {
-        try { jobs.push({ source: "chess_com", username, status: (await trackImport("chess_com", importService.importChessCom({ username, from: month, to: month }))).status }); }
-        catch (error) { jobs.push({ source: "chess_com", username, status: "failed", error: String(error.message ?? error).slice(0, 80) }); }
-      }
-      for (const username of identity.lichessUsernames ?? []) {
-        try { jobs.push({ source: "lichess", username, status: (await trackImport("lichess", importService.importLichess({ username, from: `${month}-01` }))).status }); }
-        catch (error) { jobs.push({ source: "lichess", username, status: "failed", error: String(error.message ?? error).slice(0, 80) }); }
-      }
+      const run = async (source, username, start) => {
+        try {
+          const job = await trackImport(source, start({ username, from }));
+          jobs.push({ source, username, status: job.status, newGames: job.summary?.newCanonicalGames ?? 0 });
+        } catch (error) {
+          jobs.push({ source, username, status: "failed", newGames: 0, error: String(error.message ?? error).slice(0, 80) });
+        }
+      };
+      for (const username of identity.chessComUsernames ?? []) await run("chess_com", username, (input) => importService.importChessCom(input));
+      for (const username of identity.lichessUsernames ?? []) await run("lichess", username, (input) => importService.importLichess(input));
+      record("games_synced", {
+        trigger, accounts: jobs.length,
+        newGames: jobs.reduce((n, job) => n + job.newGames, 0),
+        failed: jobs.filter((job) => job.status === "failed").length,
+      });
       return jobs;
     }
+    const lastSyncAt = () => events.read().filter((e) => e.type === "games_synced").at(-1)?.at ?? null;
 
     /**
      * Onboarding import in two steps. First a quick one (the last 30 days, at most 50 games per account), analysed
@@ -346,7 +363,6 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       }
       return started;
     }
-    const daysAgo = (days) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
     function startOnboardingImport() {
       const quick = importAll(daysAgo(ONBOARDING_QUICK_DAYS), ONBOARDING_QUICK_MAX_GAMES);
       gamesStore.markOnboarded();
@@ -395,7 +411,9 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       puzzleBankFile,
       evaluate: (body) => evaluate(body, AbortSignal.timeout(JOB_TIMEOUT_MS)),
       explain,
-      syncRecent: syncRecentGames,
+      syncRecent: (options) => syncRecentGames(options),
+      lastSyncAt,
+      autoSync: AUTO_SYNC_HOURS > 0,
       openingRows: () => openingsService.drillRows(),
     });
     const trackedDaily = {
@@ -425,7 +443,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     if (engineAvailable) patternService.schedule();
 
     return {
-      userId, paths, gamesStore, patternService, openingsService, dailyService, importService, validationService, startOnboardingImport, onboardingDone: () => onboardingBackground, ratingRange, events, record, explain,
+      userId, paths, gamesStore, patternService, openingsService, dailyService, importService, validationService, startOnboardingImport, onboardingDone: () => onboardingBackground, lastSyncAt, ratingRange, events, record, explain,
       handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleOpenings, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
     };
   }
@@ -698,13 +716,50 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     // Local mode keeps the old behaviour of analysing at boot; pilot contexts open (and analyse) on first request.
     if (mode === "local") getUserContext(LOCAL_USER_ID);
     for (const ctx of contexts.values()) if (engineAvailable) ctx.patternService.schedule();
+    if (AUTO_SYNC_HOURS > 0) {
+      autoSyncTimer = setInterval(() => { void runAutoSync().catch((error) => log.warn?.(`auto sync: ${error.message}`)); }, 3_600_000);
+      autoSyncTimer.unref?.();
+    }
+  }
+
+  /**
+   * Brings in new games for every active user whose last sync is older than AUTO_SYNC_HOURS, one user at a time
+   * so the Chess.com and Lichess APIs see a slow, polite trickle. Runs hourly from boot; skips users who have not
+   * finished onboarding (their onboarding import is still the source of truth).
+   */
+  let autoSyncRunning = false;
+  let autoSyncTimer = null;
+  async function runAutoSync(nowMs = Date.now()) {
+    if (!AUTO_SYNC_HOURS || autoSyncRunning) return [];
+    autoSyncRunning = true;
+    const synced = [];
+    try {
+      const ids = mode === "local" ? [LOCAL_USER_ID] : registry.list().filter((u) => !u.disabled).map((u) => u.id);
+      for (const id of ids) {
+        const ctx = getUserContext(id);
+        const identity = ctx.gamesStore.readIdentity();
+        if (id !== LOCAL_USER_ID && !identity.onboardedAt) continue;
+        const last = ctx.lastSyncAt() ?? identity.onboardedAt;
+        if (last && nowMs - Date.parse(last) < AUTO_SYNC_HOURS * 3_600_000) continue;
+        try {
+          await ctx.dailyService.sync({ trigger: "auto" });
+          synced.push(id);
+        } catch (error) {
+          log.warn?.(`auto sync for ${id} failed: ${error.message}`);
+        }
+      }
+    } finally {
+      autoSyncRunning = false;
+    }
+    return synced;
   }
 
   async function shutdown() {
+    if (autoSyncTimer) clearInterval(autoSyncTimer);
     for (const ctx of contexts.values()) { ctx.patternService.cancel(); ctx.openingsService.cancel(); }
     await engine?.stop();
     await new Promise((resolve) => server.close(() => resolve()));
   }
 
-  return { mode, server, handler, boot, shutdown, getUserContext, registry, queue, dataRoot: DATA_ROOT };
+  return { mode, server, handler, boot, shutdown, getUserContext, registry, queue, runAutoSync, dataRoot: DATA_ROOT };
 }
