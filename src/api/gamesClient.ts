@@ -109,3 +109,10 @@ export function reconcileIdentity(input: { dryRun?: boolean; confirm?: boolean }
 export function fetchScopes() {
   return request<{ scopes: AnalysisScope[] }>("/api/games/scopes");
 }
+
+/** Manual import that rejects when the server stored nothing, so an offline queue keeps the game. */
+export async function uploadManualGame(input: unknown) {
+  const job = await importManual(input);
+  if (job.status === "failed") throw new Error(job.errors?.[0]?.code ?? "invalid_manual_game");
+  return job;
+}

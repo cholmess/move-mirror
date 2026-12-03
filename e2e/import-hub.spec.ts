@@ -64,7 +64,7 @@ test("pegar PGN, revisar identidad y reimportar sin duplicar", async ({ page }) 
 
 test("entrada manual con tablero real: mover, deshacer y corregir continuación", async ({ page, request }) => {
   await page.goto("/import/manual");
-  await expect(page.getByText("Inicio estándar")).toBeVisible();
+  await expect(page.getByTestId("live-mode")).toBeVisible();
 
   const board = page.getByTestId("manual-board");
   await expect(board).toBeVisible();
@@ -79,12 +79,17 @@ test("entrada manual con tablero real: mover, deshacer y corregir continuación"
 
   await dragChessMove(page, board, "c7", "c5", "white");
   await expect(page.getByTestId("ply-counter")).toHaveText("2 / 2");
-  await expect(page.locator(".move-list")).toContainText("e4");
-  await expect(page.locator(".move-list")).toContainText("c5");
-  await expect(page.locator(".move-list")).not.toContainText("e5");
+  await expect(page.getByTestId("scoresheet")).toContainText("e4");
+  await expect(page.getByTestId("scoresheet")).toContainText("c5");
+  await expect(page.getByTestId("scoresheet")).not.toContainText("e5");
+
+  // The game in progress survives a reload.
+  await page.reload();
+  await expect(page.getByTestId("ply-counter")).toHaveText("2 / 2");
+  await expect(page.getByTestId("autosaved")).toBeVisible();
 
   await page.getByRole("textbox", { name: "Rival", exact: true }).fill("ManualRivalE2E");
-  await page.getByRole("textbox", { name: /Ritmo \(p\. ej\. 10 minutos\)/i }).fill("600+0");
+  await page.locator("label.field", { hasText: "Ritmo" }).getByRole("combobox").selectOption("600+0");
   await page.locator("label.field", { hasText: "Resultado" }).getByRole("combobox").selectOption("1-0");
   await page.locator("label.field", { hasText: "Mi color" }).getByRole("combobox").selectOption("white");
   await page.getByRole("button", { name: /Confirmar partida/i }).click();

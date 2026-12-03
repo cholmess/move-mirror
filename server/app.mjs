@@ -560,6 +560,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
     ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon",
     ".woff2": "font/woff2", ".wasm": "application/wasm", ".mjs": "text/javascript; charset=utf-8", ".txt": "text/plain; charset=utf-8",
+    ".webmanifest": "application/manifest+json",
   };
 
   /** Vite build in the same process: real files first, then index.html for client routes. */
