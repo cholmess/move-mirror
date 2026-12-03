@@ -41,6 +41,7 @@
     "users:list": "node scripts/users-admin.mjs list",
     "users:disable": "node scripts/users-admin.mjs disable",
     "users:link": "node scripts/users-admin.mjs link",
+    "users:delete": "node scripts/users-admin.mjs delete",
     "users:migrate-local": "node scripts/users-migrate-local.mjs"
   },
   "dependencies": {

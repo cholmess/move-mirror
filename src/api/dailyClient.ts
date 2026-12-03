@@ -14,6 +14,14 @@ export async function sendExplanationFeedback(explanationId: string, helpful: bo
   });
   if (!response.ok) throw new Error("feedback_failed");
 }
+/** Pilot "report a problem": free text plus the page it was sent from. */
+export async function sendProblemReport(text: string, page: string) {
+  const response = await fetch("/api/feedback/problem", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: text.trim(), page }),
+  });
+  if (!response.ok) throw new Error("report_failed");
+}
 export interface DrillFeedback {
   correct: boolean; revealed: boolean; alternative?: boolean; unverified?: boolean; grade: "again" | "hard" | "good" | "easy" | null;
   elapsedMs?: number; limitMs?: number; nextDue?: string; intervalDays?: number; solutionSan: string[]; startFen: string; playedSan: string | null;
@@ -31,7 +39,7 @@ export interface DailySession {
 }
 export interface DailyOverview {
   date: string; streak: number; dueCards: number; totalCards: number; bank: { available: boolean; count: number; source: string | null };
-  explain: string; session: DailySession | null; finishedToday: boolean; pendingReviews: number; analysis: { status: string; completedGames: number; totalGames: number };
+  explain: string; session: DailySession | null; finishedToday: boolean; pendingReviews: number; analysis: { status: string; completedGames: number; totalGames: number }; lastSyncAt?: string | null; autoSync?: boolean;
 }
 export interface WeekRow {
   week: string; games: number; decisions: number; pieceLoss: number; errors: number; pieceLossPer100: number | null; errorsPer100: number | null;

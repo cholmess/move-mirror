@@ -21,6 +21,8 @@
     "syncing": "Wird geholt…",
     "syncDone": "Partien geholt. Die Analyse läuft im Hintergrund.",
     "syncFailed": "Partien konnten gerade nicht geholt werden.",
+    "lastSync": "Partien aktualisiert: {{when}}.",
+    "autoSync": "Neue Partien kommen einmal am Tag von selbst.",
     "analysis": "Partien werden analysiert: {{done}} / {{total}}",
     "weeklyTitle": "Wöchentlicher Fortschritt",
     "analysisRemaining_one": "{{count}} Partie wartet noch auf die Analyse. Mit den fertigen kannst du schon trainieren.",

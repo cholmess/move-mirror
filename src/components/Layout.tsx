@@ -5,6 +5,7 @@ import { useApp } from "../context/AppContext";
 import { fetchIdentity } from "../api/gamesClient";
 import { LanguageSelector } from "./LanguageSelector";
 import { LanguageWelcome } from "./LanguageWelcome";
+import { ReportProblem } from "./ReportProblem";
 import { hasStoredLocalePreference } from "../i18n/localeStorage";
 
 const navRoutes = [
@@ -76,6 +77,7 @@ export function Layout() {
           </details>
         </nav>
         <div className="header-meta">
+          <ReportProblem />
           <LanguageSelector compact />
           <span className="mono">{displayName}</span>
         </div>

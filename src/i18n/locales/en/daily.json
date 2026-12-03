@@ -21,6 +21,8 @@
     "syncing": "Fetching…",
     "syncDone": "Games fetched. Analysis runs in the background.",
     "syncFailed": "Could not fetch games right now.",
+    "lastSync": "Games updated: {{when}}.",
+    "autoSync": "New games arrive on their own once a day.",
     "analysis": "Analysing games: {{done}} / {{total}}",
     "weeklyTitle": "Weekly progress",
     "analysisRemaining_one": "{{count}} game is still waiting for analysis. You can already train with the ones that are ready.",

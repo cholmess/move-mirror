@@ -26,6 +26,7 @@ import {
 import {
   minutesToPgnTimeControl,
   pgnTimeControlToMinutes,
+  localizeScoresheetRows,
   scoresheetRows,
   TIME_CONTROL_PRESETS,
   type ScoresheetRow,
@@ -85,6 +86,8 @@ export function ManualImport() {
   const game = useMemo(() => replay(startingFen, moves.slice(0, cursor)), [startingFen, moves, cursor]);
   const sanMoves = useMemo(() => replay(startingFen, moves).history(), [startingFen, moves]);
   const rows = useMemo(() => scoresheetRows(startingFen, sanMoves), [startingFen, sanMoves]);
+  // What the player sees and prints uses the piece letters of their language; the saved PGN stays in English SAN.
+  const displayRows = useMemo(() => localizeScoresheetRows(rows, i18n.language), [rows, i18n.language]);
 
   // Every change is kept on the device, so a locked screen, a closed tab or a lost signal never loses the game.
   useEffect(() => {
@@ -342,7 +345,7 @@ export function ManualImport() {
             </button>
           </div>
           <h2 className="scoresheet-heading">{t("scoresheetHeading")}</h2>
-          <Scoresheet rows={rows} cursor={cursor} onSelect={setCursor} emptyText={t("noMovesYet")} numberLabel={t("moveNumber")} whiteLabel={t("common:white")} blackLabel={t("common:black")} />
+          <Scoresheet rows={displayRows} cursor={cursor} onSelect={setCursor} emptyText={t("noMovesYet")} numberLabel={t("moveNumber")} whiteLabel={t("common:white")} blackLabel={t("common:black")} />
         </section>
         {!live && (
           <section className="card" ref={detailsRef}>
@@ -455,7 +458,7 @@ export function ManualImport() {
         )}
       </div>
       <PrintableScoresheet
-        rows={rows}
+        rows={displayRows}
         title={t("printTitle")}
         fields={[
           [t("event"), metadata.event],

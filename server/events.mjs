@@ -1,12 +1,15 @@
 /**
  * Append-only pilot event log, one JSON object per line (`data/users/<id>/events.jsonl`).
- * Events carry no PGN, FEN or usernames: only types, ids, counts, statuses and token usage.
+ * Events carry no PGN, FEN or usernames: only types, ids, counts, statuses and token usage. The exceptions are
+ * free text the user chose to send: explanation comments and "report a problem" texts.
+ * Events with `auto: true` (the daily background sync) are not user activity.
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 export const EVENT_TYPES = new Set([
   "session_started", "session_finished", "review_opened", "explanation_shown", "explanation_feedback", "import_finished",
+  "games_synced", "problem_reported",
 ]);
 
 /** Sonnet 5.5 list prices, USD per million tokens. */
@@ -48,7 +51,9 @@ export function createEventLog(file, { now = () => Date.now() } = {}) {
 export function summarizeEvents(events, { nowMs = Date.now(), days = 7 } = {}) {
   const since = nowMs - days * 86_400_000;
   const recent = events.filter((e) => Date.parse(e.at) >= since);
-  const activeDays = new Set(recent.map((e) => e.at.slice(0, 10)));
+  const byUser = recent.filter((e) => !e.auto);
+  const activeDays = new Set(byUser.map((e) => e.at.slice(0, 10)));
+  const imports = recent.filter((e) => e.type === "import_finished");
   const finished = recent.filter((e) => e.type === "session_finished");
   const shown = recent.filter((e) => e.type === "explanation_shown");
   const apiCalls = shown.filter((e) => e.apiCall);
@@ -69,6 +74,22 @@ export function summarizeEvents(events, { nowMs = Date.now(), days = 7 } = {}) {
     feedbackNegative: feedback.filter((e) => e.helpful === false).length,
     inputTokens, outputTokens,
     costUsd: Math.round(estimateCostUsd(inputTokens, outputTokens) * 10_000) / 10_000,
-    lastSeen: events.at(-1)?.at ?? null,
+    lastSeen: events.filter((e) => !e.auto).at(-1)?.at ?? null,
+    lastSyncAt: events.filter((e) => e.type === "games_synced").at(-1)?.at ?? null,
+    apiErrors: shown.filter((e) => e.status === "api_error").length,
+    importFailures: imports.filter((e) => e.status === "failed").length,
+    problemsReported: recent.filter((e) => e.type === "problem_reported").length,
   };
+}
+
+/** "Report a problem" texts from every user, newest first. */
+export function recentProblemReports(usersWithEvents, { nowMs = Date.now(), days = 14, limit = 50 } = {}) {
+  const since = nowMs - days * 86_400_000;
+  return usersWithEvents
+    .flatMap(({ id, displayName, events }) => events
+      .filter((e) => e.type === "problem_reported" && Date.parse(e.at) >= since)
+      .map((e) => ({ userId: id, displayName, at: e.at, page: e.page ?? null, text: e.text })))
+    .reverse() // later lines first when two reports share a millisecond (the sort is stable)
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, limit);
 }

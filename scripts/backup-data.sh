@@ -7,6 +7,8 @@
 # here (rotation, a wiped disk, a mistake) are never removed there. Rotate the remote with REMOTE_KEEP_DAYS
 # (default 60, 0 keeps everything). BACKUP_SSH_KEY picks the private key;
 # BACKUP_SSH_PORT overrides the port. Both variables are also read from <repo>/.env when not set.
+# BACKUP_PING_URL (optional, also read from .env): a dead-man's-switch URL (e.g. healthchecks.io) called only
+# after a fully successful run, so a missed or failed backup raises an alert there.
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DATA_DIR="${DATA_DIR:-$REPO/data}"
@@ -47,4 +49,9 @@ if [ -n "$BACKUP_RSYNC_TARGET" ]; then
       if [ "$day" -lt "$CUTOFF" ]; then $SSH_CMD "$HOST" rm "$RDIR/$name" && echo "remote pruned: $name"; fi
     done
   fi
+fi
+
+BACKUP_PING_URL="${BACKUP_PING_URL:-$(from_env_file BACKUP_PING_URL)}"
+if [ -n "$BACKUP_PING_URL" ]; then
+  curl -fsS -m 10 --retry 3 "$BACKUP_PING_URL" > /dev/null && echo "backup ping sent" || echo "backup ping failed (backup itself is fine)"
 fi

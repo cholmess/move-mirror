@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createApp } from "./app.mjs";
@@ -94,6 +94,34 @@ describe("pilot measurement", () => {
     expect(tess.costUsd).toBeCloseTo(estimateCostUsd(3000, 300));
   });
 
+  it("collects problem reports with their page and shows them to the admin", async () => {
+    const sent = await call("/api/feedback/problem", { cookie: tester.cookie, method: "POST", body: { text: "  The board froze <b>here</b> ", page: "/daily/session/abc" } });
+    expect(sent.status).toBe(201);
+    expect((await call("/api/feedback/problem", { cookie: tester.cookie, method: "POST", body: { text: "   " } })).status).toBe(400);
+    expect((await call("/api/feedback/problem", { method: "POST", body: { text: "anon" } })).status).toBe(401);
+    // A page that is not a plain app path is dropped, the text is kept.
+    await call("/api/feedback/problem", { cookie: tester.cookie, method: "POST", body: { text: "second", page: "javascript:alert(1)" } });
+    const report = (await call("/api/admin/pilot", { cookie: admin.cookie })).body;
+    expect(report.problemReports.slice(0, 2)).toMatchObject([
+      { userId: tester.id, displayName: "Tess", page: null, text: "second" },
+      { userId: tester.id, page: "/daily/session/abc", text: "The board froze <b>here</b>" },
+    ]);
+    expect(report.users.find((u) => u.id === tester.id).problemsReported).toBe(2);
+    const page = await call("/admin/pilot", { cookie: admin.cookie });
+    expect(page.body).toContain("The board froze &lt;b&gt;here&lt;/b&gt;");
+  });
+
+  it("does not count the automatic sync as activity, and counts failures", () => {
+    const now = Date.parse("2026-12-03T12:00:00Z");
+    const summary = summarizeEvents([
+      { type: "session_started", at: "2026-12-01T10:00:00.000Z" },
+      { type: "import_finished", at: "2026-12-02T03:00:00.000Z", status: "failed", auto: true },
+      { type: "games_synced", at: "2026-12-02T03:00:01.000Z", trigger: "auto", auto: true, failed: 1 },
+      { type: "explanation_shown", at: "2026-12-01T10:01:00.000Z", status: "api_error", apiCall: true },
+    ], { nowMs: now });
+    expect(summary).toMatchObject({ activeDays: 1, lastSeen: "2026-12-01T10:01:00.000Z", lastSyncAt: "2026-12-02T03:00:01.000Z", apiErrors: 1, importFailures: 1 });
+  });
+
   it("prices tokens at Sonnet 5.5 rates", () => {
     expect(estimateCostUsd(1_000_000, 1_000_000)).toBe(12);
     expect(summarizeEvents([]).rejectedRate).toBeNull();
@@ -144,6 +172,27 @@ describe("authorized users list in the admin panel", () => {
     expect(newToken).not.toBe(token);
     expect((await call(`/join/${token}`)).status).toBe(403);
     expect((await call(`/join/${newToken}`)).status).toBe(302);
+  });
+
+  it("deletes a user and their data only when the admin types the id", async () => {
+    const added = app.registry.add({ displayName: "Dora" });
+    const cookie = await join(added.token);
+    await call("/api/feedback/problem", { cookie, method: "POST", body: { text: "hello" } });
+    const userDir = path.join(dir, "data/users", added.user.id);
+    expect(existsSync(userDir)).toBe(true);
+
+    expect((await post(`/admin/pilot/users/${added.user.id}/delete`, { cookie: admin.cookie, form: { confirm: "nope" } })).status).toBe(400);
+    expect((await post(`/admin/pilot/users/${admin.id}/delete`, { cookie: admin.cookie, form: { confirm: admin.id } })).status).toBe(400);
+    expect((await post(`/admin/pilot/users/${added.user.id}/delete`, { cookie: tester.cookie, form: { confirm: added.user.id } })).status).toBe(403);
+    expect(existsSync(userDir)).toBe(true);
+
+    expect((await post(`/admin/pilot/users/${added.user.id}/delete`, { cookie: admin.cookie, form: { confirm: added.user.id } })).status).toBe(303);
+    expect(existsSync(userDir)).toBe(false);
+    expect(app.registry.get(added.user.id)).toBeNull();
+    expect((await call("/api/session", { cookie })).status).toBe(401);
+    expect((await call(`/join/${added.token}`)).status).toBe(403);
+    const report = (await call("/api/admin/pilot", { cookie: admin.cookie })).body;
+    expect(report.problemReports.some((r) => r.userId === added.user.id)).toBe(false);
   });
 
   it("escapes names and notes", async () => {

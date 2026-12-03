@@ -20,7 +20,7 @@ export const REVIEW_CAUSES = ["not_seen", "seen_misjudged", "time_pressure", "no
 const ACCEPTED = new Set(["verified_best", "verified_acceptable"]);
 const MAX_LOG = 20_000;
 
-export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, syncRecent = null, openingRows = null, now = () => Date.now() }) {
+export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, now = () => Date.now() }) {
   let bank = null;
 
   function loadBank() {
@@ -293,7 +293,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     return { date: today(), streak: streakDays(state.log, now()), dueCards: due, totalCards: Object.keys(state.cards).length,
       bank: { available: b.available, count: b.rows.length, source: b.source }, explain: explain.status(),
       session: last ? sessionView(last.id) : null, finishedToday: todays.some(s => s.finishedAt), pendingReviews,
-      analysis: patterns.summary().job };
+      analysis: patterns.summary().job, lastSyncAt: lastSyncAt(), autoSync };
   }
 
   function weekly() {
@@ -302,9 +302,9 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     return { weeks: weeklyMetrics({ rows, games: playerGames(), log: state.log, reports }), streak: streakDays(state.log, now()), goalPieceLossPer100: 1.5 };
   }
 
-  async function sync() {
+  async function sync({ trigger = "manual" } = {}) {
     if (!syncRecent) throw new Error("sync_unavailable");
-    const jobs = await syncRecent();
+    const jobs = await syncRecent({ trigger });
     patterns.schedule();
     return { jobs };
   }

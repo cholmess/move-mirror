@@ -36,9 +36,12 @@ describe("import hub integration", () => {
     rmSync(root, { recursive: true, force: true });
   });
 
-  it("keeps every historical transfer game id resolvable", () => {
+  // Checks the owner's own migrated library, which is not in git (data/games/ is ignored). A fresh clone or CI
+  // has nothing to check, so the test runs wherever that library exists.
+  const historicalMap = path.join(ROOT, "data/games/historical-id-map.json");
+  it.runIf(existsSync(historicalMap))("keeps every historical transfer game id resolvable", () => {
     const store = createGamesStore(path.join(ROOT, "data/games"), { projectRoot: ROOT });
-    const map = JSON.parse(readFileSync(path.join(ROOT, "data/games/historical-id-map.json"), "utf8"));
+    const map = JSON.parse(readFileSync(historicalMap, "utf8"));
     for (const [historicalId, canonicalId] of Object.entries(map)) {
       expect(store.resolveHistoricalId(historicalId)?.id).toBe(canonicalId);
     }
