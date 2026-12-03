@@ -63,7 +63,8 @@
     "backHome": "Volver",
     "overTime": "Se acabó el tiempo de hoy: termina esta y para.",
     "empty": "Todavía no hay nada que entrenar: importa partidas o instala el banco de puzzles.",
-    "loading": "Preparando tu sesión…"
+    "loading": "Preparando tu sesión…",
+    "openingBadge": "Apertura: {{name}}"
   },
   "colors": {
     "white": "blancas",

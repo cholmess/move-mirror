@@ -970,3 +970,5 @@ select {
   .daily-grid { grid-template-columns: minmax(0, 1fr); }
   .cause-list li { grid-template-columns: minmax(0, 1fr) 30% auto; }
 }
+/* Openings: groups that meet the gap rule. */
+.weekly-table tr.row-flag td { color: var(--warn); }

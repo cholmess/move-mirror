@@ -63,7 +63,8 @@
     "backHome": "Zurück",
     "overTime": "Die Zeit für heute ist um: Beende diese Aufgabe und hör auf.",
     "empty": "Noch nichts zu trainieren: Importiere Partien oder installiere die Aufgabensammlung.",
-    "loading": "Deine Einheit wird vorbereitet…"
+    "loading": "Deine Einheit wird vorbereitet…",
+    "openingBadge": "Eröffnung: {{name}}"
   },
   "colors": {
     "white": "Weiß",
