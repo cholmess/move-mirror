@@ -42,6 +42,18 @@ export function cardsFromRow(row) {
   return cards;
 }
 
+/**
+ * "Find the move" card for an opening mistake from one of the player's opening gaps. It is an own card (same id as
+ * the pattern "find-move" card for that position) tagged with the opening it belongs to.
+ */
+export function cardFromOpeningRow(row) {
+  if (!row?.fen || !row.moveUci || !row.referenceUci || row.referenceUci === row.moveUci || !row.openingId) return null;
+  return { source: "own", patternId: row.patternId ?? null, openingId: row.openingId, openingColor: row.openingColor ?? null,
+    gameId: row.gameId, moveNumber: row.moveNumber, origin: row.exerciseId ?? null,
+    context: { playedUci: row.moveUci, replyUci: row.replyUci ?? null, bestPv: row.referencePv ?? [row.referenceUci] },
+    id: cardId(["own-find", row.fen]), kind: "find-move", fen: row.fen, candidateUci: null, solution: [row.referenceUci], allowEngineAlternatives: true };
+}
+
 /** One card per Lichess puzzle. Two thirds are framed as refutation drills (the core weakness). */
 export function cardFromPuzzle(p) {
   const id = cardId(["puzzle", p.id]);

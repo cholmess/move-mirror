@@ -110,3 +110,24 @@ describe("grounded explanations", () => {
     expect(verifyExplanation("After Qh5 Black should play Bc5 and then Nxh5.", facts)).toMatchObject({ ok: false, unknown: ["Bc5"] });
   });
 });
+
+describe("opening drill cards", () => {
+  const row = { gameId: "g9", moveNumber: 9, fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", moveUci: "a2a3", referenceUci: "e2e4", openingId: "1.d4", openingColor: "black" };
+  it("builds an own find-move card that shares the pattern card id", async () => {
+    const { cardFromOpeningRow } = await import("./cards.js");
+    const card = cardFromOpeningRow(row);
+    expect(card).toMatchObject({ source: "own", kind: "find-move", openingId: "1.d4", solution: ["e2e4"] });
+    expect(card.id).toBe(cardsFromRow({ ...row, patternId: "piece-loss" }).find(c => c.kind === "find-move").id);
+    expect(cardFromOpeningRow({ ...row, referenceUci: "a2a3" })).toBeNull();
+  });
+  it("gets its own small quota in the session", async () => {
+    const { cardFromOpeningRow } = await import("./cards.js");
+    const own = Array.from({ length: 12 }, (_, i) => ({ id: `own${i}`, source: "own", kind: "refutation", patternId: "piece-loss" }));
+    const opening = Array.from({ length: 5 }, (_, i) => ({ ...cardFromOpeningRow({ ...row, fen: row.fen.replace(" 0 1", ` 0 ${i + 2}`) }) }));
+    const plan = buildDailySession({ cards: [...own, ...opening], patternWeights: { "piece-loss": 10 }, now: NOW, seed: "x" });
+    const ids = new Set(plan.cardIds);
+    expect(opening.filter(c => ids.has(c.id))).toHaveLength(3);
+    expect(own.filter(c => ids.has(c.id))).toHaveLength(8);
+    expect(plan.newOpening).toBe(3);
+  });
+});

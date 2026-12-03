@@ -63,7 +63,8 @@
     "backHome": "Back",
     "overTime": "Time is up for today; finish this item and stop.",
     "empty": "Nothing to train yet: import games or install the puzzle bank.",
-    "loading": "Preparing your session…"
+    "loading": "Preparing your session…",
+    "openingBadge": "Opening: {{name}}"
   },
   "colors": {
     "white": "White",

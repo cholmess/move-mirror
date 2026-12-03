@@ -39,6 +39,10 @@ Variable opcional: `POOL_LIMIT=100 npm run sync:fase2`
 - Eventos en `data/users/<id>/events.jsonl`, panel `/admin/pilot` para `ADMIN_USER_ID` y tope diario de llamadas a Claude (`MOVE_MIRROR_LLM_DAILY_LIMIT`, 60 por defecto).
 - Deploy (Docker + Caddy, backups): [docs/deploy-pilot.md](docs/deploy-pilot.md).
 
+## MoveMirror v0.8 — Aperturas
+
+**`/openings`** muestra en qué aperturas sueles salir claramente peor (evaluación de Stockfish antes de tu jugada 13, por color y por primera jugada del rival) y sugiere una línea para estudiar que encaje con lo que ya juegas, con enlace a Lichess. Tus errores de apertura en esas partidas entran en `/daily` (máximo 3 nuevos por sesión). No llama a Claude. Reglas y límites: [docs/openings.md](docs/openings.md).
+
 ## MoveMirror v0.7 — Entrenamiento diario
 
 Prioriza el volumen de práctica: **`/daily`** (≈20 min con repetición espaciada de tus errores y puzzles de Lichess, sobre todo drills de refutación), **`/review`** (3 momentos clave tras cada partida, con «¿qué viste?» antes del motor) y el progreso semanal (piezas perdidas por cada 100 decisiones frente a una meta de 1,5). Las explicaciones se basan en el motor y, si hay `ANTHROPIC_API_KEY`, se redactan con Claude y se verifican contra las líneas. Las partidas 15+10 cuentan para el análisis. Detalles: [docs/daily-training.md](docs/daily-training.md).

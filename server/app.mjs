@@ -44,6 +44,8 @@ import { createCoachRouter } from "./coach/routes.mjs";
 import { createDailyStore } from "./daily/store.mjs";
 import { createDailyService } from "./daily/service.mjs";
 import { createDailyRouter } from "./daily/routes.mjs";
+import { createOpeningsService, createOpeningsStore } from "./openings/service.mjs";
+import { createOpeningsRouter } from "./openings/routes.mjs";
 import { createExplainService, DEFAULT_RATING_RANGE, ratingRangeAround } from "./explain/service.mjs";
 import { createImportService } from "./games/import-service.mjs";
 import { createUserRegistry, LOCAL_USER_ID, isValidUserId } from "./auth/users.mjs";
@@ -274,6 +276,13 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       analyzerSignature: () => (engineAvailable && engine ? `${engine.engineVersion}:${engine.engineSha256}:eval-pipeline-v0.2.2` : null),
       pedagogicalCoach: createOpenAIPedagogicalCoach(),
     });
+    const openingsService = createOpeningsService({
+      store: createOpeningsStore(path.join(paths.base, "openings")),
+      patterns: patternService,
+      evaluate,
+      analyzerSignature: () => (engineAvailable && engine ? `${engine.engineVersion}:${engine.engineSha256}:eval-pipeline-v0.2.2` : null),
+    });
+    const handleOpenings = createOpeningsRouter(openingsService);
     const onGameImported = (game) => validationService.recordGameImported(game);
     const handlePatterns = createPatternRouter(patternService);
     const handleGames = createGamesRouter({ store: gamesStore, onGameImported });
@@ -387,6 +396,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       evaluate: (body) => evaluate(body, AbortSignal.timeout(JOB_TIMEOUT_MS)),
       explain,
       syncRecent: syncRecentGames,
+      openingRows: () => openingsService.drillRows(),
     });
     const trackedDaily = {
       ...dailyService,
@@ -415,8 +425,8 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     if (engineAvailable) patternService.schedule();
 
     return {
-      userId, paths, gamesStore, patternService, dailyService, importService, validationService, startOnboardingImport, onboardingDone: () => onboardingBackground, ratingRange, events, record, explain,
-      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
+      userId, paths, gamesStore, patternService, openingsService, dailyService, importService, validationService, startOnboardingImport, onboardingDone: () => onboardingBackground, ratingRange, events, record, explain,
+      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleOpenings, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
     };
   }
 
@@ -474,6 +484,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     }
     if (url.startsWith("/api/daily") && (await h.handleDaily(req, res))) return true;
     if (url.startsWith("/api/patterns") && (await h.handlePatterns(req, res))) return true;
+    if (url.startsWith("/api/openings") && (await h.handleOpenings(req, res))) return true;
     if (url.startsWith("/api/defense") && (await h.handleDefense(req, res))) return true;
     if (url.startsWith("/api/sparring") && (await h.handleSparring(req, res))) return true;
     if (url.startsWith("/api/validation") && (await h.handleValidation(req, res))) return true;
@@ -689,7 +700,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
   }
 
   async function shutdown() {
-    for (const ctx of contexts.values()) ctx.patternService.cancel();
+    for (const ctx of contexts.values()) { ctx.patternService.cancel(); ctx.openingsService.cancel(); }
     await engine?.stop();
     await new Promise((resolve) => server.close(() => resolve()));
   }
