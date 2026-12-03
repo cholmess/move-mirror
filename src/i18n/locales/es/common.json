@@ -103,5 +103,14 @@
     "analysisRemaining_one": "Falta {{count}} partida por analizar; seguirá en segundo plano.",
     "analysisRemaining_other": "Faltan {{count}} partidas por analizar; seguirá en segundo plano.",
     "continueHome": "Ir al inicio"
+  },
+  "reportProblem": {
+    "cta": "Reportar un problema",
+    "label": "¿Qué ha fallado o qué te ha confundido?",
+    "placeholder": "Cuéntalo con tus palabras. Guardamos también en qué pantalla estabas.",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "thanks": "Gracias. Lo leeremos en el panel del piloto.",
+    "failed": "No se pudo enviar. Prueba otra vez en un momento."
   }
 }

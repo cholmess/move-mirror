@@ -50,7 +50,7 @@ import { createExplainService, DEFAULT_RATING_RANGE, ratingRangeAround } from ".
 import { createImportService } from "./games/import-service.mjs";
 import { createUserRegistry, LOCAL_USER_ID, isValidUserId } from "./auth/users.mjs";
 import { randomUUID } from "node:crypto";
-import { createEventLog, summarizeEvents } from "./events.mjs";
+import { createEventLog, recentProblemReports, summarizeEvents } from "./events.mjs";
 import { renderInvitationLink, renderPilotAdmin } from "./admin/pilot.mjs";
 import {
   SESSION_COOKIE, createSessionValue, parseCookies, sessionCookieHeader, verifySessionValue,
@@ -233,8 +233,8 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     const evaluate = (body, signal, opts) => handleEvaluate(body, signal, userId, opts);
     const events = createEventLog(paths.events);
     const record = (type, data) => { try { events.append(type, data); } catch (error) { log.warn?.(`event ${type} not recorded: ${error.message}`); } };
-    const trackImport = (source, run) => Promise.resolve(run).then((job) => {
-      record("import_finished", { source, status: job?.status ?? "unknown", newGames: job?.summary?.newCanonicalGames ?? 0 });
+    const trackImport = (source, run, extra = {}) => Promise.resolve(run).then((job) => {
+      record("import_finished", { source, status: job?.status ?? "unknown", newGames: job?.summary?.newCanonicalGames ?? 0, ...extra });
       return job;
     });
     const ownedQueue = {
@@ -323,18 +323,21 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       const identity = gamesStore.readIdentity();
       const from = daysAgo(SYNC_WINDOW_DAYS);
       const jobs = [];
+      // Automatic runs are marked so they do not count as the user being active.
+      const auto = trigger === "auto" ? { auto: true } : {};
       const run = async (source, username, start) => {
         try {
-          const job = await trackImport(source, start({ username, from }));
+          const job = await trackImport(source, start({ username, from }), auto);
           jobs.push({ source, username, status: job.status, newGames: job.summary?.newCanonicalGames ?? 0 });
         } catch (error) {
+          record("import_finished", { source, status: "failed", newGames: 0, ...auto });
           jobs.push({ source, username, status: "failed", newGames: 0, error: String(error.message ?? error).slice(0, 80) });
         }
       };
       for (const username of identity.chessComUsernames ?? []) await run("chess_com", username, (input) => importService.importChessCom(input));
       for (const username of identity.lichessUsernames ?? []) await run("lichess", username, (input) => importService.importLichess(input));
       record("games_synced", {
-        trigger, accounts: jobs.length,
+        trigger, ...auto, accounts: jobs.length,
         newGames: jobs.reduce((n, job) => n + job.newGames, 0),
         failed: jobs.filter((job) => job.status === "failed").length,
       });
@@ -500,6 +503,15 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       json(res, 201, { ok: true });
       return true;
     }
+    if (url === "/api/feedback/problem" && req.method === "POST") {
+      const input = await readJsonBody(req, 4096);
+      const text = typeof input?.text === "string" ? input.text.trim().slice(0, 1000) : "";
+      const page = typeof input?.page === "string" && /^\/[\w\-/]{0,120}$/.test(input.page) ? input.page : null;
+      if (!text) { json(res, 400, { ok: false, error: "invalid_request" }); return true; }
+      ctx.record("problem_reported", { text, page });
+      json(res, 201, { ok: true });
+      return true;
+    }
     if (url.startsWith("/api/daily") && (await h.handleDaily(req, res))) return true;
     if (url.startsWith("/api/patterns") && (await h.handlePatterns(req, res))) return true;
     if (url.startsWith("/api/openings") && (await h.handleOpenings(req, res))) return true;
@@ -554,7 +566,10 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
 
   function pilotReport(nowMs = Date.now()) {
     const ids = mode === "local" ? [LOCAL_USER_ID, ...registry.list().map((u) => u.id)] : registry.list().map((u) => u.id);
+    const displayNameOf = (id) => registry.get(id)?.displayName ?? "Local";
     return {
+      autoSyncHours: AUTO_SYNC_HOURS,
+      problemReports: recentProblemReports(ids.map((id) => ({ id, displayName: displayNameOf(id), events: getUserContext(id).events.read() })), { nowMs }),
       generatedAt: new Date(nowMs).toISOString(),
       llmDailyLimit: LLM_DAILY_LIMIT,
       authorizedUsers: registry.list().map(({ id, displayName, note, disabled, createdAt }) => ({ id, displayName, note: note ?? null, disabled: Boolean(disabled), createdAt })),

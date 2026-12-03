@@ -14,6 +14,14 @@ export async function sendExplanationFeedback(explanationId: string, helpful: bo
   });
   if (!response.ok) throw new Error("feedback_failed");
 }
+/** Pilot "report a problem": free text plus the page it was sent from. */
+export async function sendProblemReport(text: string, page: string) {
+  const response = await fetch("/api/feedback/problem", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: text.trim(), page }),
+  });
+  if (!response.ok) throw new Error("report_failed");
+}
 export interface DrillFeedback {
   correct: boolean; revealed: boolean; alternative?: boolean; unverified?: boolean; grade: "again" | "hard" | "good" | "easy" | null;
   elapsedMs?: number; limitMs?: number; nextDue?: string; intervalDays?: number; solutionSan: string[]; startFen: string; playedSan: string | null;

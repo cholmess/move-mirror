@@ -103,5 +103,14 @@
     "analysisRemaining_one": "{{count}} game is still waiting for analysis; it continues in the background.",
     "analysisRemaining_other": "{{count}} games are still waiting for analysis; it continues in the background.",
     "continueHome": "Go to the home page"
+  },
+  "reportProblem": {
+    "cta": "Report a problem",
+    "label": "What went wrong or confused you?",
+    "placeholder": "Describe it in your own words. We also save which screen you were on.",
+    "send": "Send",
+    "sending": "Sending…",
+    "thanks": "Thanks, we'll read it.",
+    "failed": "Could not send it. Try again in a moment."
   }
 }

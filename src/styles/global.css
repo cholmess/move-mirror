@@ -1012,3 +1012,34 @@ select {
 }
 .ply-controls [data-testid="ply-counter"] { white-space: nowrap; }
 @media (max-width: 600px) { .manual-live .page-head h1 { font-size: 1.2rem; } .manual-live .ply-controls { gap: 0.3rem; } }
+
+.report-problem {
+  position: relative;
+  display: inline-block;
+}
+
+.report-problem > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.report-problem > summary::-webkit-details-marker {
+  display: none;
+}
+
+.report-problem-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.4rem);
+  z-index: 20;
+  width: min(22rem, calc(100vw - 32px));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem;
+}
+
+.report-problem-panel textarea {
+  width: 100%;
+  resize: vertical;
+}

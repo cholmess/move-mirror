@@ -103,5 +103,14 @@
     "analysisRemaining_one": "{{count}} Partie wartet noch auf die Analyse; sie läuft im Hintergrund weiter.",
     "analysisRemaining_other": "{{count}} Partien warten noch auf die Analyse; sie läuft im Hintergrund weiter.",
     "continueHome": "Zur Startseite"
+  },
+  "reportProblem": {
+    "cta": "Problem melden",
+    "label": "Was hat nicht funktioniert oder dich verwirrt?",
+    "placeholder": "Beschreib es mit deinen Worten. Wir speichern auch, auf welcher Seite du warst.",
+    "send": "Senden",
+    "sending": "Wird gesendet…",
+    "thanks": "Danke, wir lesen es.",
+    "failed": "Senden hat nicht geklappt. Versuch es gleich noch einmal."
   }
 }
