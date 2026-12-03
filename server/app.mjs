@@ -11,7 +11,7 @@
  * - `pilot`: invitation links (`/join/<token>`) set a signed session cookie; `/api/*` requires it.
  */
 import http from "node:http";
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 import { Chess } from "chess.js";
 import { EnginePool, defaultPoolSize } from "./engine-pool.mjs";
@@ -451,6 +451,15 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     };
   }
 
+  /** Deletes a pilot user and everything under data/users/<id>. Backups age out on their own rotation. */
+  function deleteUser(userId) {
+    if (!isValidUserId(userId) || userId === LOCAL_USER_ID) throw new Error("invalid_user");
+    registry.remove(userId);
+    const ctx = contexts.get(userId);
+    if (ctx) { ctx.patternService.cancel(); ctx.openingsService.cancel(); contexts.delete(userId); }
+    rmSync(path.join(DATA_ROOT, "users", userId), { recursive: true, force: true });
+  }
+
   function getUserContext(userId) {
     if (!isValidUserId(userId)) throw new Error("invalid_user");
     let ctx = contexts.get(userId);
@@ -650,7 +659,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       return;
     }
 
-    const userMatch = pathname.match(/^\/admin\/pilot\/users\/([a-z0-9-]{1,40})\/(enable|disable|link)$/);
+    const userMatch = pathname.match(/^\/admin\/pilot\/users\/([a-z0-9-]{1,40})\/(enable|disable|link|delete)$/);
     const userAction = pathname === "/admin/pilot/users" ? { id: null, what: "add" }
       : userMatch ? { id: userMatch[1], what: userMatch[2] } : null;
     if (userAction && req.method === "POST") {
@@ -667,7 +676,14 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
           res.end(renderInvitationLink({ user: created.user, link: `${publicBase(req)}/join/${created.token}`, rotated: userAction.what === "link" }));
           return;
         }
-        registry.setDisabled(userAction.id, userAction.what === "disable");
+        if (userAction.what === "delete") {
+          // Typing the id is the confirmation; the admin cannot delete themselves.
+          if (form?.get("confirm") !== userAction.id) throw new Error("type the user id to confirm");
+          if (userAction.id === user.id) throw new Error("you cannot delete your own user");
+          deleteUser(userAction.id);
+        } else {
+          registry.setDisabled(userAction.id, userAction.what === "disable");
+        }
       } catch (error) {
         res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" }); res.end(`Error: ${error.message}`); return;
       }

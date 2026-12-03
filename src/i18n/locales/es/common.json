@@ -102,7 +102,14 @@
     "analysisReady_other": "Ya tienes {{count}} partidas analizadas: puedes empezar a entrenar.",
     "analysisRemaining_one": "Falta {{count}} partida por analizar; seguirá en segundo plano.",
     "analysisRemaining_other": "Faltan {{count}} partidas por analizar; seguirá en segundo plano.",
-    "continueHome": "Ir al inicio"
+    "continueHome": "Ir al inicio",
+    "privacy": {
+      "summary": "Privacidad: qué guardamos y cómo borrarlo",
+      "stored": "Guardamos tu nombre visible, tus usuarios de Chess.com y Lichess, las partidas públicas que importamos y lo que haces en la app (sesiones, ejercicios, valoraciones y los problemas que reportes).",
+      "claude": "Para escribir las explicaciones enviamos a Claude (Anthropic) la posición, las jugadas y tu rango de rating, nunca tu nombre ni tus usuarios.",
+      "where": "Los datos están en un servidor en Alemania. Solo los ve quien organiza el piloto, y solo para mejorar MoveMirror.",
+      "delete": "Si quieres que borremos todo, pídelo a quien te invitó: se borra del servidor en el momento y de las copias de seguridad en un máximo de 60 días."
+    }
   },
   "reportProblem": {
     "cta": "Reportar un problema",

@@ -5,9 +5,12 @@
  *   npm run users:list
  *   npm run users:disable -- --id ana      (--enable to undo)
  *   npm run users:link -- --id ana         new invitation link; the old one stops working
+ *   npm run users:delete -- --id ana --yes removes the user and data/users/ana (prefer the button in /admin/pilot,
+ *                                          which also drops the running app's copy; after this command, restart the app)
  * The same list can be managed in the browser at /admin/pilot (ADMIN_USER_ID only).
  * PUBLIC_URL (or https://$DOMAIN) is used to print the link. MOVE_MIRROR_DATA_DIR overrides ./data.
  */
+import { rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createUserRegistry } from "../server/auth/users.mjs";
@@ -40,8 +43,15 @@ try {
   } else if (command === "link") {
     const { user, token } = registry.rotateToken(arg("id"));
     console.log(`New invitation link for ${user.id} (old link no longer works): ${publicUrl}/join/${token}`);
+  } else if (command === "delete") {
+    const id = arg("id");
+    if (!/^[a-z0-9-]{1,40}$/.test(id ?? "") || id === "local") throw new Error("invalid id");
+    if (!rest.includes("--yes")) throw new Error(`this deletes ${id} and all their data; run again with --yes`);
+    registry.remove(id);
+    rmSync(path.join(dataRoot, "users", id), { recursive: true, force: true });
+    console.log(`Deleted ${id} and data/users/${id}. Restart the app (docker compose restart app). Backups age out on their own.`);
   } else {
-    console.error("Usage: users-admin.mjs add --name <name> [--note <text>] | list | disable --id <id> [--enable] | link --id <id>");
+    console.error("Usage: users-admin.mjs add --name <name> [--note <text>] | list | disable --id <id> [--enable] | link --id <id> | delete --id <id> --yes");
     process.exit(2);
   }
 } catch (error) {

@@ -102,7 +102,14 @@
     "analysisReady_other": "{{count}} Partien sind analysiert: Du kannst mit dem Training beginnen.",
     "analysisRemaining_one": "{{count}} Partie wartet noch auf die Analyse; sie läuft im Hintergrund weiter.",
     "analysisRemaining_other": "{{count}} Partien warten noch auf die Analyse; sie läuft im Hintergrund weiter.",
-    "continueHome": "Zur Startseite"
+    "continueHome": "Zur Startseite",
+    "privacy": {
+      "summary": "Datenschutz: was wir speichern und wie du es löschen lässt",
+      "stored": "Wir speichern deinen Anzeigenamen, deine Chess.com- und Lichess-Namen, die öffentlichen Partien, die wir importieren, und was du in der App machst (Sitzungen, Übungen, Bewertungen und gemeldete Probleme).",
+      "claude": "Für die Erklärungen schicken wir Claude (Anthropic) die Stellung, die Züge und deinen Rating-Bereich, nie deinen Namen oder deine Benutzernamen.",
+      "where": "Die Daten liegen auf einem Server in Deutschland. Nur wer den Pilot leitet, sieht sie, und nur um MoveMirror zu verbessern.",
+      "delete": "Wenn du alles gelöscht haben willst, sag es der Person, die dich eingeladen hat: Es wird sofort vom Server gelöscht und innerhalb von 60 Tagen aus den Backups."
+    }
   },
   "reportProblem": {
     "cta": "Problem melden",

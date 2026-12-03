@@ -70,6 +70,15 @@ export function createUserRegistry(file) {
     return { user, token };
   }
 
+  /** Removes a user from the list for good (their data is deleted separately). */
+  function remove(id) {
+    const users = read();
+    const user = users.find((u) => u.id === id);
+    if (!user) throw new Error("user_not_found");
+    write(users.filter((u) => u.id !== id));
+    return user;
+  }
+
   function findByToken(token) {
     if (typeof token !== "string" || token.length < 16 || token.length > 128) return null;
     const hash = Buffer.from(hashToken(token), "hex");
@@ -89,5 +98,5 @@ export function createUserRegistry(file) {
     return Boolean(user && !user.disabled);
   }
 
-  return { list: read, add, setDisabled, rotateToken, findByToken, get, isActive };
+  return { list: read, add, setDisabled, rotateToken, remove, findByToken, get, isActive };
 }

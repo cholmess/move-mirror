@@ -90,6 +90,15 @@ export function Onboarding({ displayName: initialName, onDone }: { displayName: 
               </select>
             </label>
             <p className="muted small">{t("pilot.policyHint")}</p>
+            <details className="small" data-testid="onboarding-privacy">
+              <summary>{t("pilot.privacy.summary")}</summary>
+              <ul className="muted">
+                <li>{t("pilot.privacy.stored")}</li>
+                <li>{t("pilot.privacy.claude")}</li>
+                <li>{t("pilot.privacy.where")}</li>
+                <li>{t("pilot.privacy.delete")}</li>
+              </ul>
+            </details>
             {error && <p className="error" role="alert">{error}</p>}
             <button className="btn primary" type="submit" disabled={busy}>{t("pilot.start")}</button>
           </form>

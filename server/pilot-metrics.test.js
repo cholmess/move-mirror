@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createApp } from "./app.mjs";
@@ -172,6 +172,27 @@ describe("authorized users list in the admin panel", () => {
     expect(newToken).not.toBe(token);
     expect((await call(`/join/${token}`)).status).toBe(403);
     expect((await call(`/join/${newToken}`)).status).toBe(302);
+  });
+
+  it("deletes a user and their data only when the admin types the id", async () => {
+    const added = app.registry.add({ displayName: "Dora" });
+    const cookie = await join(added.token);
+    await call("/api/feedback/problem", { cookie, method: "POST", body: { text: "hello" } });
+    const userDir = path.join(dir, "data/users", added.user.id);
+    expect(existsSync(userDir)).toBe(true);
+
+    expect((await post(`/admin/pilot/users/${added.user.id}/delete`, { cookie: admin.cookie, form: { confirm: "nope" } })).status).toBe(400);
+    expect((await post(`/admin/pilot/users/${admin.id}/delete`, { cookie: admin.cookie, form: { confirm: admin.id } })).status).toBe(400);
+    expect((await post(`/admin/pilot/users/${added.user.id}/delete`, { cookie: tester.cookie, form: { confirm: added.user.id } })).status).toBe(403);
+    expect(existsSync(userDir)).toBe(true);
+
+    expect((await post(`/admin/pilot/users/${added.user.id}/delete`, { cookie: admin.cookie, form: { confirm: added.user.id } })).status).toBe(303);
+    expect(existsSync(userDir)).toBe(false);
+    expect(app.registry.get(added.user.id)).toBeNull();
+    expect((await call("/api/session", { cookie })).status).toBe(401);
+    expect((await call(`/join/${added.token}`)).status).toBe(403);
+    const report = (await call("/api/admin/pilot", { cookie: admin.cookie })).body;
+    expect(report.problemReports.some((r) => r.userId === added.user.id)).toBe(false);
   });
 
   it("escapes names and notes", async () => {

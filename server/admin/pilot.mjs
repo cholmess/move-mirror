@@ -26,7 +26,7 @@ table{border-collapse:collapse;width:100%;background:#fff}th,td{padding:6px 8px;
 th[scope=row]{text-align:left}thead th{position:sticky;top:0;background:#f0f0f0;font-weight:600}small{color:#777}
 tr.off{opacity:.5}td.bad{color:#c62828;font-weight:600}.reports td,.reports th{text-align:left}.reports td.text{white-space:pre-wrap;max-width:40em}form.inline{display:inline;margin:0}button{font:inherit;padding:3px 10px;cursor:pointer}
 .add{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.add input{font:inherit;padding:4px 8px}.users td,.users th{text-align:left}
-.link{font:13px ui-monospace,monospace;word-break:break-all;padding:12px;background:#fff;border:1px solid #ccc;user-select:all}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}table{background:#1a1a1a}thead th{background:#222}th,td{border-color:#333}}
+form.del input{font:inherit;padding:2px 6px;margin-left:8px}.link{font:13px ui-monospace,monospace;word-break:break-all;padding:12px;background:#fff;border:1px solid #ccc;user-select:all}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}table{background:#1a1a1a}thead th{background:#222}th,td{border-color:#333}}
 </style></head><body>
 <h1>Pilot — last 7 days</h1>
 <p>Generated ${esc(report.generatedAt)} · ${report.users.length} users · estimated Claude cost ${usd(totalCost)} (Sonnet 5.5 at $2 / $10 per million input / output tokens)</p>
@@ -56,10 +56,12 @@ function renderUserList(users) {
   const rows = users.map((u) => `<tr${u.disabled ? ' class="off"' : ""}>
     <td>${esc(u.displayName)}<br><small>${esc(u.id)}</small></td><td>${esc(u.note ?? "")}</td>
     <td>${u.disabled ? "Blocked" : "Allowed"}</td><td><small>${esc(u.createdAt ?? "")}</small></td>
-    <td>${u.disabled ? action(u, "enable", "Allow") : action(u, "disable", "Block")} ${action(u, "link", "New link")}</td></tr>`).join("\n");
+    <td>${u.disabled ? action(u, "enable", "Allow") : action(u, "disable", "Block")} ${action(u, "link", "New link")}
+    <form class="inline del" method="post" action="/admin/pilot/users/${encodeURIComponent(u.id)}/delete"><input name="confirm" size="10" placeholder="type ${esc(u.id)}" aria-label="Type ${esc(u.id)} to delete"><button>Delete data</button></form></td></tr>`).join("\n");
   return `<h2 id="users">Authorized users</h2>
 <p>Only people on this list can enter, through their personal invitation link. Blocking someone ends their access at once.
-A new link replaces the old one (use it if a link was shared by mistake).</p>
+A new link replaces the old one (use it if a link was shared by mistake).
+"Delete data" removes the person and all their data from the server at once (type their id to confirm); backups age out on their own (14 days on the server, REMOTE_KEEP_DAYS on the Storage Box).</p>
 <form class="add" method="post" action="/admin/pilot/users">
 <input name="name" required maxlength="80" placeholder="Name"><input name="note" maxlength="160" placeholder="Email or chess username (optional)">
 <button>Add and create link</button></form>
@@ -72,7 +74,7 @@ export function renderInvitationLink({ user, link, rotated }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Invitation link</title>
 <style>body{font:14px/1.4 system-ui,sans-serif;margin:24px;max-width:720px;color:#1d1d1f;background:#fafafa}
-.link{font:13px ui-monospace,monospace;word-break:break-all;padding:12px;background:#fff;border:1px solid #ccc;user-select:all}
+form.del input{font:inherit;padding:2px 6px;margin-left:8px}.link{font:13px ui-monospace,monospace;word-break:break-all;padding:12px;background:#fff;border:1px solid #ccc;user-select:all}
 @media (prefers-color-scheme:dark){body{background:#111;color:#eee}.link{background:#1a1a1a;border-color:#333}}</style></head><body>
 <h1>${rotated ? "New invitation link" : "User added"}: ${esc(user.displayName)}</h1>
 <p>Send this link to ${esc(user.displayName)}. Copy it now: it is shown only once.${rotated ? " The previous link no longer works." : ""}</p>
