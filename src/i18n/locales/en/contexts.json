@@ -1,0 +1,109 @@
+{
+  "title": "Where I lose points",
+  "lede": "In which situations you go wrong more often than usual, from your own games: phase, clock, type of centre, king positions and colour.",
+  "coverage": "{{decisions}} analysed moves from {{games}} games. You usually go wrong in {{rate}}% of your moves (a move goes wrong when it loses {{loss}} pawns or more).",
+  "noClock": "Your games have no clock times saved (true for Lichess games and scoresheets), so there is no clock data.",
+  "weakTitle": "Where you go wrong most",
+  "noWeak": "No context stands out: wherever there are enough moves, you go wrong about as often as usual.",
+  "notEnough": "There are not enough analysed moves yet to point out a context. Import more games or wait for the analysis to finish.",
+  "weak": {
+    "evidence": "You go wrong in {{rate}}% of your moves here ({{errors}} of {{decisions}}, across {{games}} games). Your usual rate is {{usual}}%.",
+    "share": "{{share}}% of all your mistakes happen here.",
+    "advice": "What to do",
+    "practice_one": "{{count}} position where you went wrong is in your daily training.",
+    "practice_other": "{{count}} positions where you went wrong are in your daily training.",
+    "toDaily": "Go to today's training",
+    "toOpenings": "See which openings you come out of worse",
+    "examples": "Your costliest moves in this context",
+    "example": "Move {{n}}: you lost {{loss}} pawns",
+    "exampleMate": "Move {{n}}: you missed a mate",
+    "best": "better was {{move}}"
+  },
+  "dimension": {
+    "phase": "Phase of the game",
+    "clock": "Time on the clock",
+    "speed": "Time spent on the move",
+    "center": "Centre",
+    "kings": "Kings",
+    "color": "Colour"
+  },
+  "context": {
+    "opening": {
+      "name": "Opening (moves 1 to 12)",
+      "advice": "Review your lines up to move 12 and, on every move, check what your opponent threatens before playing from memory."
+    },
+    "middlegame": {
+      "name": "Middlegame",
+      "advice": "Before every move, look for checks, captures and threats for both sides. Most costly middlegame mistakes are tactical."
+    },
+    "endgame": {
+      "name": "Endgame (little material)",
+      "advice": "Practise basic rook and pawn endgames. In the endgame, activate your king and count pawn races to the end before deciding."
+    },
+    "clock-plenty": {
+      "name": "More than 5 minutes on the clock",
+      "advice": "You go wrong more even with time to spare. Spend it on critical moves (captures, trades, tense positions) instead of moving fast out of habit."
+    },
+    "clock-short": {
+      "name": "Between 2 and 5 minutes",
+      "advice": "With 2 to 5 minutes left, simplify: choose safe moves and avoid complications you cannot calculate."
+    },
+    "clock-low": {
+      "name": "Less than 2 minutes",
+      "advice": "You run short of time and go wrong more there. Budget your clock: in 10+0, try to reach move 25 with at least 4 minutes and never spend more than a minute on one move."
+    },
+    "move-fast": {
+      "name": "Moves played in under 5 seconds",
+      "advice": "Many costly moves took you under 5 seconds. Before moving, always check what your opponent can capture or check with afterwards."
+    },
+    "move-thought": {
+      "name": "Moves you thought about (5 seconds or more)",
+      "advice": "You go wrong more when you think. Pick 2 or 3 candidate moves and compare them, rather than searching for the perfect move until time runs out."
+    },
+    "center-open": {
+      "name": "Open centre",
+      "advice": "In open positions pieces move fast: watch undefended pieces and open lines towards your king."
+    },
+    "center-closed": {
+      "name": "Closed centre",
+      "advice": "With a closed centre, look for a plan: a pawn break and moving your pieces to the side where you will attack."
+    },
+    "kings-same": {
+      "name": "Kings castled on the same side",
+      "advice": "With kings on the same side, do not push the pawns in front of your king without need and watch the pieces aimed at it."
+    },
+    "kings-opposite": {
+      "name": "Opposite-side castling",
+      "advice": "With opposite-side castling the first attack usually wins: push your pawns at the enemy king and avoid slow moves."
+    },
+    "king-center": {
+      "name": "Your king not castled",
+      "advice": "Your king is still in the centre after the opening. Castle earlier, and if you cannot, avoid opening the centre."
+    },
+    "white": {
+      "name": "With White",
+      "advice": "You go wrong more with White than with Black. Review your White games and see which phase the mistakes cluster in."
+    },
+    "black": {
+      "name": "With Black",
+      "advice": "You go wrong more with Black than with White. Review your Black games and see which phase the mistakes cluster in."
+    }
+  },
+  "table": {
+    "title": "All contexts",
+    "context": "Context",
+    "decisions": "Moves",
+    "games": "Games",
+    "rate": "Mistakes",
+    "vsUsual": "Versus your average",
+    "lowSample": "few games"
+  },
+  "method": {
+    "title": "How it is calculated",
+    "body": "It uses your moves already analysed by Stockfish. A move goes wrong if it loses {{loss}} pawns or more, or misses a mate. A context is only flagged with at least {{decisions}} moves from at least {{games}} games, at least {{errors}} mistakes, a rate at least {{ratio}} times your average and at least {{excess}} points above it. With fewer moves or games it is marked \"few games\" and not diagnosed.",
+    "overlap": "Contexts overlap: low on time usually also means a late phase. The page shows where your mistakes happen, not why. Clock data only exists for games that save it (Chess.com)."
+  },
+  "errors": {
+    "connection": "The analysis could not be loaded. Try again in a moment."
+  }
+}

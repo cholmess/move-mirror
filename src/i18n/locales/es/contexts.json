@@ -1,0 +1,109 @@
+{
+  "title": "Dónde pierdo puntos",
+  "lede": "En qué situaciones fallas más que de costumbre, según tus propias partidas: fase, reloj, tipo de centro, posición de los reyes y color.",
+  "coverage": "{{decisions}} jugadas analizadas de {{games}} partidas. Normalmente fallas el {{rate}}% de tus jugadas (una jugada falla cuando pierde {{loss}} peones o más).",
+  "noClock": "Tus partidas no tienen guardado el tiempo del reloj (pasa con las de Lichess y las planillas), así que no hay datos de reloj.",
+  "weakTitle": "Dónde fallas más",
+  "noWeak": "Ningún contexto destaca: en todos los que tienen jugadas suficientes fallas más o menos como de costumbre.",
+  "notEnough": "Todavía no hay jugadas analizadas suficientes para señalar un contexto. Importa más partidas o espera a que termine el análisis.",
+  "weak": {
+    "evidence": "Fallas el {{rate}}% de tus jugadas aquí ({{errors}} de {{decisions}}, en {{games}} partidas). Tu media es el {{usual}}%.",
+    "share": "Aquí está el {{share}}% de todos tus errores.",
+    "advice": "Qué hacer",
+    "practice_one": "{{count}} posición en la que fallaste está en tu entrenamiento diario.",
+    "practice_other": "{{count}} posiciones en las que fallaste están en tu entrenamiento diario.",
+    "toDaily": "Ir al entrenamiento de hoy",
+    "toOpenings": "Ver en qué aperturas sales peor",
+    "examples": "Tus jugadas más caras en este contexto",
+    "example": "Jugada {{n}}: perdiste {{loss}} peones",
+    "exampleMate": "Jugada {{n}}: dejaste pasar un mate",
+    "best": "mejor era {{move}}"
+  },
+  "dimension": {
+    "phase": "Fase de la partida",
+    "clock": "Tiempo en el reloj",
+    "speed": "Tiempo que pensaste la jugada",
+    "center": "Centro",
+    "kings": "Reyes",
+    "color": "Color"
+  },
+  "context": {
+    "opening": {
+      "name": "Apertura (jugadas 1 a 12)",
+      "advice": "Repasa tus líneas hasta la jugada 12 y, en cada jugada, mira qué amenaza el rival antes de seguir de memoria."
+    },
+    "middlegame": {
+      "name": "Medio juego",
+      "advice": "Antes de cada jugada, busca jaques, capturas y amenazas de los dos bandos. La mayoría de los errores caros del medio juego son tácticos."
+    },
+    "endgame": {
+      "name": "Final (poco material)",
+      "advice": "Practica finales básicos de torres y de peones. En el final, activa el rey y cuenta las carreras de peones hasta el final antes de decidir."
+    },
+    "clock-plenty": {
+      "name": "Más de 5 minutos en el reloj",
+      "advice": "Fallas más aun teniendo tiempo. Úsalo en las jugadas críticas (capturas, cambios, posiciones tensas) en lugar de jugar rápido por costumbre."
+    },
+    "clock-short": {
+      "name": "Entre 2 y 5 minutos",
+      "advice": "Con 2 a 5 minutos conviene simplificar: elige jugadas seguras y evita complicaciones que no puedas calcular."
+    },
+    "clock-low": {
+      "name": "Menos de 2 minutos",
+      "advice": "Llegas con poco tiempo y ahí fallas más. Reparte el reloj: en 10+0, intenta llegar a la jugada 25 con al menos 4 minutos y no gastes más de un minuto en una sola jugada."
+    },
+    "move-fast": {
+      "name": "Jugadas en menos de 5 segundos",
+      "advice": "Muchas jugadas caras las hiciste en menos de 5 segundos. Antes de mover, comprueba siempre qué puede capturar o con qué puede dar jaque tu rival después."
+    },
+    "move-thought": {
+      "name": "Jugadas pensadas (5 segundos o más)",
+      "advice": "Fallas más cuando piensas. Elige 2 o 3 jugadas candidatas y compáralas, en lugar de buscar la jugada perfecta hasta quedarte sin tiempo."
+    },
+    "center-open": {
+      "name": "Centro abierto",
+      "advice": "En posiciones abiertas las piezas se mueven rápido: cuida las piezas sin defender y las diagonales y columnas abiertas hacia tu rey."
+    },
+    "center-closed": {
+      "name": "Centro cerrado",
+      "advice": "Con el centro cerrado, busca un plan: una ruptura de peón y llevar tus piezas al flanco donde vas a atacar."
+    },
+    "kings-same": {
+      "name": "Enroques al mismo lado",
+      "advice": "Con los reyes en el mismo lado, no adelantes los peones de tu enroque sin necesidad y vigila las piezas que apuntan a tu rey."
+    },
+    "kings-opposite": {
+      "name": "Enroques opuestos",
+      "advice": "Con enroques opuestos suele ganar quien ataca primero: lanza tus peones contra el rey rival y no pierdas tiempo en jugadas lentas."
+    },
+    "king-center": {
+      "name": "Tu rey sin enrocar",
+      "advice": "Tu rey sigue en el centro pasada la apertura. Enroca antes y, si no puedes, evita abrir el centro."
+    },
+    "white": {
+      "name": "Con blancas",
+      "advice": "Con blancas fallas más que con negras. Revisa tus partidas con blancas y mira en qué fase se concentran los errores."
+    },
+    "black": {
+      "name": "Con negras",
+      "advice": "Con negras fallas más que con blancas. Revisa tus partidas con negras y mira en qué fase se concentran los errores."
+    }
+  },
+  "table": {
+    "title": "Todos los contextos",
+    "context": "Contexto",
+    "decisions": "Jugadas",
+    "games": "Partidas",
+    "rate": "Fallos",
+    "vsUsual": "Frente a tu media",
+    "lowSample": "pocas partidas"
+  },
+  "method": {
+    "title": "Cómo se calcula",
+    "body": "Se usan tus jugadas ya analizadas por Stockfish. Una jugada falla si pierde {{loss}} peones o más, o deja pasar un mate. Un contexto solo se señala con al menos {{decisions}} jugadas de al menos {{games}} partidas, al menos {{errors}} fallos, una tasa al menos {{ratio}} veces tu media y al menos {{excess}} puntos por encima. Con menos jugadas o partidas se marca como \"pocas partidas\" y no se diagnostica.",
+    "overlap": "Los contextos se solapan: con poco reloj sueles estar también en el final. La página muestra dónde ocurren tus errores, no por qué. El reloj solo está disponible en partidas que lo guardan (Chess.com)."
+  },
+  "errors": {
+    "connection": "No se pudo cargar el análisis. Inténtalo de nuevo en un momento."
+  }
+}

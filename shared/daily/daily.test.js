@@ -131,3 +131,24 @@ describe("opening drill cards", () => {
     expect(plan.newOpening).toBe(3);
   });
 });
+
+describe("context drill cards", () => {
+  const row = { gameId: "g9", moveNumber: 30, fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", moveUci: "a2a3", referenceUci: "e2e4", contextId: "clock-low" };
+  it("builds an own find-move card that shares the pattern card id", async () => {
+    const { cardFromContextRow } = await import("./cards.js");
+    const card = cardFromContextRow(row);
+    expect(card).toMatchObject({ source: "own", kind: "find-move", contextId: "clock-low", solution: ["e2e4"] });
+    expect(card.id).toBe(cardsFromRow({ ...row, patternId: "piece-loss" }).find(c => c.kind === "find-move").id);
+    expect(cardFromContextRow({ ...row, contextId: undefined })).toBeNull();
+  });
+  it("gets its own small quota in the session, apart from pattern cards", async () => {
+    const { cardFromContextRow } = await import("./cards.js");
+    const own = Array.from({ length: 12 }, (_, i) => ({ id: `own${i}`, source: "own", kind: "refutation", patternId: "piece-loss" }));
+    const context = Array.from({ length: 5 }, (_, i) => cardFromContextRow({ ...row, fen: row.fen.replace(" 0 1", ` 0 ${i + 2}`) }));
+    const plan = buildDailySession({ cards: [...own, ...context], patternWeights: { "piece-loss": 10 }, now: NOW, seed: "x" });
+    const ids = new Set(plan.cardIds);
+    expect(context.filter(c => ids.has(c.id))).toHaveLength(2);
+    expect(own.filter(c => ids.has(c.id))).toHaveLength(8);
+    expect(plan.newContext).toBe(2);
+  });
+});

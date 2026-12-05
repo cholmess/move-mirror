@@ -46,6 +46,8 @@ import { createDailyService } from "./daily/service.mjs";
 import { createDailyRouter } from "./daily/routes.mjs";
 import { createOpeningsService, createOpeningsStore } from "./openings/service.mjs";
 import { createOpeningsRouter } from "./openings/routes.mjs";
+import { createContextsService } from "./contexts/service.mjs";
+import { createContextsRouter } from "./contexts/routes.mjs";
 import { createExplainService, DEFAULT_RATING_RANGE, ratingRangeAround } from "./explain/service.mjs";
 import { createImportService } from "./games/import-service.mjs";
 import { createUserRegistry, LOCAL_USER_ID, isValidUserId } from "./auth/users.mjs";
@@ -288,6 +290,8 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       analyzerSignature: () => (engineAvailable && engine ? `${engine.engineVersion}:${engine.engineSha256}:eval-pipeline-v0.2.2` : null),
     });
     const handleOpenings = createOpeningsRouter(openingsService);
+    const contextsService = createContextsService({ patterns: patternService, readRawPgns: (game) => gamesStore.readRawPgns(game) });
+    const handleContexts = createContextsRouter(contextsService);
     const onGameImported = (game) => validationService.recordGameImported(game);
     const handlePatterns = createPatternRouter(patternService);
     const handleGames = createGamesRouter({ store: gamesStore, onGameImported });
@@ -418,6 +422,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       lastSyncAt,
       autoSync: AUTO_SYNC_HOURS > 0,
       openingRows: () => openingsService.drillRows(),
+      contextRows: () => contextsService.drillRows(),
     });
     const trackedDaily = {
       ...dailyService,
@@ -447,7 +452,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
 
     return {
       userId, paths, gamesStore, patternService, openingsService, dailyService, importService, validationService, startOnboardingImport, onboardingDone: () => onboardingBackground, lastSyncAt, ratingRange, events, record, explain,
-      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleOpenings, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
+      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleOpenings, handleContexts, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
     };
   }
 
@@ -524,6 +529,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     if (url.startsWith("/api/daily") && (await h.handleDaily(req, res))) return true;
     if (url.startsWith("/api/patterns") && (await h.handlePatterns(req, res))) return true;
     if (url.startsWith("/api/openings") && (await h.handleOpenings(req, res))) return true;
+    if (url.startsWith("/api/contexts") && (await h.handleContexts(req, res))) return true;
     if (url.startsWith("/api/defense") && (await h.handleDefense(req, res))) return true;
     if (url.startsWith("/api/sparring") && (await h.handleSparring(req, res))) return true;
     if (url.startsWith("/api/validation") && (await h.handleValidation(req, res))) return true;
