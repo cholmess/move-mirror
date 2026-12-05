@@ -54,6 +54,18 @@ export function cardFromOpeningRow(row) {
     id: cardId(["own-find", row.fen]), kind: "find-move", fen: row.fen, candidateUci: null, solution: [row.referenceUci], allowEngineAlternatives: true };
 }
 
+/**
+ * "Find the move" card for a costly decision from one of the player's weak contexts (see server/contexts). Same id
+ * as the pattern or opening "find-move" card for that position, so a position is never drilled twice.
+ */
+export function cardFromContextRow(row) {
+  if (!row?.fen || !row.moveUci || !row.referenceUci || row.referenceUci === row.moveUci || !row.contextId) return null;
+  return { source: "own", patternId: row.patternId ?? null, contextId: row.contextId,
+    gameId: row.gameId, moveNumber: row.moveNumber, origin: row.exerciseId ?? null,
+    context: { playedUci: row.moveUci, replyUci: row.replyUci ?? null, bestPv: row.referencePv ?? [row.referenceUci] },
+    id: cardId(["own-find", row.fen]), kind: "find-move", fen: row.fen, candidateUci: null, solution: [row.referenceUci], allowEngineAlternatives: true };
+}
+
 /** One card per Lichess puzzle. Two thirds are framed as refutation drills (the core weakness). */
 export function cardFromPuzzle(p) {
   const id = cardId(["puzzle", p.id]);

@@ -26,6 +26,7 @@ import enCoach from "./locales/en/coach.json";
 import enLearning from "./locales/en/learning.json";
 import enDaily from "./locales/en/daily.json";
 import enOpenings from "./locales/en/openings.json";
+import enContexts from "./locales/en/contexts.json";
 
 import esCommon from "./locales/es/common.json";
 import esNavigation from "./locales/es/navigation.json";
@@ -50,6 +51,7 @@ import esCoach from "./locales/es/coach.json";
 import esLearning from "./locales/es/learning.json";
 import esDaily from "./locales/es/daily.json";
 import esOpenings from "./locales/es/openings.json";
+import esContexts from "./locales/es/contexts.json";
 
 import deCommon from "./locales/de/common.json";
 import deNavigation from "./locales/de/navigation.json";
@@ -74,6 +76,7 @@ import deCoach from "./locales/de/coach.json";
 import deLearning from "./locales/de/learning.json";
 import deDaily from "./locales/de/daily.json";
 import deOpenings from "./locales/de/openings.json";
+import deContexts from "./locales/de/contexts.json";
 
 const resources = {
   en: {
@@ -100,6 +103,7 @@ const resources = {
     learning: enLearning,
     daily: enDaily,
     openings: enOpenings,
+    contexts: enContexts,
   },
   es: {
     common: esCommon,
@@ -125,6 +129,7 @@ const resources = {
     learning: esLearning,
     daily: esDaily,
     openings: esOpenings,
+    contexts: esContexts,
   },
   de: {
     common: deCommon,
@@ -150,6 +155,7 @@ const resources = {
     learning: deLearning,
     daily: deDaily,
     openings: deOpenings,
+    contexts: deContexts,
   },
 } as const;
 
@@ -182,6 +188,7 @@ void i18n.use(initReactI18next).init({
     "learning",
     "daily",
     "openings",
+    "contexts",
   ],
   interpolation: { escapeValue: false },
   returnNull: false,

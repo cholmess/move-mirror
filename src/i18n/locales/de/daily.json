@@ -66,7 +66,8 @@
     "overTime": "Die Zeit für heute ist um: Beende diese Aufgabe und hör auf.",
     "empty": "Noch nichts zu trainieren: Importiere Partien oder installiere die Aufgabensammlung.",
     "loading": "Deine Einheit wird vorbereitet…",
-    "openingBadge": "Eröffnung: {{name}}"
+    "openingBadge": "Eröffnung: {{name}}",
+    "contextBadge": "Wo du Punkte verlierst: {{name}}"
   },
   "colors": {
     "white": "Weiß",

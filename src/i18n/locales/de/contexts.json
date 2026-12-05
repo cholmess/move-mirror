@@ -1,0 +1,109 @@
+{
+  "title": "Wo ich Punkte verliere",
+  "lede": "In welchen Situationen du öfter danebengreifst als sonst, aus deinen eigenen Partien: Phase, Uhr, Art des Zentrums, Königsstellung und Farbe.",
+  "coverage": "{{decisions}} analysierte Züge aus {{games}} Partien. Normalerweise sind {{rate}}% deiner Züge Fehler (ein Zug ist ein Fehler, wenn er {{loss}} Bauern oder mehr verliert).",
+  "noClock": "Deine Partien haben keine gespeicherten Uhrzeiten (so bei Lichess-Partien und Partieformularen), daher gibt es keine Uhrdaten.",
+  "weakTitle": "Wo du am meisten danebengreifst",
+  "noWeak": "Kein Kontext fällt auf: Wo es genug Züge gibt, machst du etwa so viele Fehler wie sonst.",
+  "notEnough": "Es gibt noch nicht genug analysierte Züge, um einen Kontext hervorzuheben. Importiere mehr Partien oder warte, bis die Analyse fertig ist.",
+  "weak": {
+    "evidence": "Hier sind {{rate}}% deiner Züge Fehler ({{errors}} von {{decisions}}, in {{games}} Partien). Dein Durchschnitt liegt bei {{usual}}%.",
+    "share": "{{share}}% all deiner Fehler passieren hier.",
+    "advice": "Was tun",
+    "practice_one": "{{count}} Stellung, in der du danebengegriffen hast, ist in deinem täglichen Training.",
+    "practice_other": "{{count}} Stellungen, in denen du danebengegriffen hast, sind in deinem täglichen Training.",
+    "toDaily": "Zum heutigen Training",
+    "toOpenings": "Sehen, aus welchen Eröffnungen du schlechter herauskommst",
+    "examples": "Deine teuersten Züge in diesem Kontext",
+    "example": "Zug {{n}}: {{loss}} Bauern verloren",
+    "exampleMate": "Zug {{n}}: ein Matt verpasst",
+    "best": "besser war {{move}}"
+  },
+  "dimension": {
+    "phase": "Partiephase",
+    "clock": "Zeit auf der Uhr",
+    "speed": "Bedenkzeit für den Zug",
+    "center": "Zentrum",
+    "kings": "Könige",
+    "color": "Farbe"
+  },
+  "context": {
+    "opening": {
+      "name": "Eröffnung (Züge 1 bis 12)",
+      "advice": "Wiederhole deine Linien bis Zug 12 und prüfe bei jedem Zug, was der Gegner droht, bevor du auswendig weiterspielst."
+    },
+    "middlegame": {
+      "name": "Mittelspiel",
+      "advice": "Suche vor jedem Zug Schachs, Schlagzüge und Drohungen für beide Seiten. Die meisten teuren Fehler im Mittelspiel sind taktisch."
+    },
+    "endgame": {
+      "name": "Endspiel (wenig Material)",
+      "advice": "Übe grundlegende Turm- und Bauernendspiele. Aktiviere im Endspiel deinen König und rechne Bauernwettläufe bis zum Ende, bevor du dich entscheidest."
+    },
+    "clock-plenty": {
+      "name": "Mehr als 5 Minuten auf der Uhr",
+      "advice": "Du machst auch mit viel Zeit mehr Fehler. Nutze sie für kritische Züge (Schlagzüge, Abtausch, angespannte Stellungen), statt aus Gewohnheit schnell zu ziehen."
+    },
+    "clock-short": {
+      "name": "Zwischen 2 und 5 Minuten",
+      "advice": "Mit 2 bis 5 Minuten lohnt es sich zu vereinfachen: wähle sichere Züge und vermeide Komplikationen, die du nicht berechnen kannst."
+    },
+    "clock-low": {
+      "name": "Weniger als 2 Minuten",
+      "advice": "Du kommst in Zeitnot und machst dort mehr Fehler. Teile deine Uhr ein: bei 10+0 Zug 25 mit mindestens 4 Minuten erreichen und nie mehr als eine Minute für einen Zug."
+    },
+    "move-fast": {
+      "name": "Züge in unter 5 Sekunden",
+      "advice": "Viele teure Züge hast du in unter 5 Sekunden gespielt. Prüfe vor dem Ziehen immer, was dein Gegner danach schlagen oder womit er Schach geben kann."
+    },
+    "move-thought": {
+      "name": "Überlegte Züge (5 Sekunden oder mehr)",
+      "advice": "Du machst mehr Fehler, wenn du nachdenkst. Wähle 2 oder 3 Kandidatenzüge und vergleiche sie, statt den perfekten Zug zu suchen, bis die Zeit knapp wird."
+    },
+    "center-open": {
+      "name": "Offenes Zentrum",
+      "advice": "In offenen Stellungen bewegen sich die Figuren schnell: achte auf ungedeckte Figuren und offene Linien zu deinem König."
+    },
+    "center-closed": {
+      "name": "Geschlossenes Zentrum",
+      "advice": "Bei geschlossenem Zentrum such dir einen Plan: einen Bauernhebel und deine Figuren auf den Flügel bringen, auf dem du angreifst."
+    },
+    "kings-same": {
+      "name": "Rochade auf derselben Seite",
+      "advice": "Mit Königen auf derselben Seite ziehe die Bauern vor deinem König nicht ohne Not vor und achte auf Figuren, die auf ihn zielen."
+    },
+    "kings-opposite": {
+      "name": "Entgegengesetzte Rochaden",
+      "advice": "Bei entgegengesetzten Rochaden gewinnt meist, wer zuerst angreift: lass deine Bauern gegen den gegnerischen König laufen und vermeide langsame Züge."
+    },
+    "king-center": {
+      "name": "Dein König nicht rochiert",
+      "advice": "Dein König steht nach der Eröffnung noch im Zentrum. Rochiere früher und öffne das Zentrum nicht, wenn du es nicht kannst."
+    },
+    "white": {
+      "name": "Mit Weiß",
+      "advice": "Mit Weiß machst du mehr Fehler als mit Schwarz. Sieh dir deine Weißpartien an und prüfe, in welcher Phase sich die Fehler häufen."
+    },
+    "black": {
+      "name": "Mit Schwarz",
+      "advice": "Mit Schwarz machst du mehr Fehler als mit Weiß. Sieh dir deine Schwarzpartien an und prüfe, in welcher Phase sich die Fehler häufen."
+    }
+  },
+  "table": {
+    "title": "Alle Kontexte",
+    "context": "Kontext",
+    "decisions": "Züge",
+    "games": "Partien",
+    "rate": "Fehler",
+    "vsUsual": "Im Vergleich zu deinem Schnitt",
+    "lowSample": "wenige Partien"
+  },
+  "method": {
+    "title": "Wie es berechnet wird",
+    "body": "Verwendet werden deine bereits von Stockfish analysierten Züge. Ein Zug ist ein Fehler, wenn er {{loss}} Bauern oder mehr verliert oder ein Matt verpasst. Ein Kontext wird nur hervorgehoben mit mindestens {{decisions}} Zügen aus mindestens {{games}} Partien, mindestens {{errors}} Fehlern, einer Quote von mindestens dem {{ratio}}-Fachen deines Schnitts und mindestens {{excess}} Punkten darüber. Mit weniger Zügen oder Partien wird er als \"wenige Partien\" markiert und nicht bewertet.",
+    "overlap": "Die Kontexte überschneiden sich: wenig Zeit bedeutet meist auch eine späte Phase. Die Seite zeigt, wo deine Fehler passieren, nicht warum. Uhrdaten gibt es nur bei Partien, die sie speichern (Chess.com)."
+  },
+  "errors": {
+    "connection": "Die Analyse konnte nicht geladen werden. Versuche es gleich noch einmal."
+  }
+}

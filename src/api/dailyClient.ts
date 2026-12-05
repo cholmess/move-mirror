@@ -27,14 +27,14 @@ export interface DrillFeedback {
   elapsedMs?: number; limitMs?: number; nextDue?: string; intervalDays?: number; solutionSan: string[]; startFen: string; playedSan: string | null;
 }
 export interface DrillItem {
-  index: number; cardId: string; kind: "refutation" | "find-move"; source: "own" | "puzzle"; patternId: string | null; openingId?: string | null; themes: string[];
+  index: number; cardId: string; kind: "refutation" | "find-move"; source: "own" | "puzzle"; patternId: string | null; openingId?: string | null; contextId?: string | null; themes: string[];
   rating: number | null; gameId: string | null; moveNumber: number | null; puzzleId: string | null; fen: string;
   orientation: "white" | "black"; solverColor: "white" | "black"; candidateSan: string | null; lastMove: { from: string; to: string } | null;
   step: number; steps: number; limitMs: number; servedAt: string; status: "active" | "correct" | "failed"; feedback: DrillFeedback | null; reviews: number;
 }
 export interface DailySession {
   id: string; date: string; startedAt: string; finishedAt: string | null; minutes: number; total: number; index: number;
-  answered: number; correct: number; elapsedMs: number; overTime: boolean; stats: { due: number; newOwn: number; newOpening?: number; newPuzzles: number };
+  answered: number; correct: number; elapsedMs: number; overTime: boolean; stats: { due: number; newOwn: number; newOpening?: number; newContext?: number; newPuzzles: number };
   current: DrillItem | null;
 }
 export interface DailyOverview {

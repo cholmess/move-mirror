@@ -5,7 +5,7 @@
  */
 import { isDue } from "./srs.js";
 
-export const SESSION_DEFAULTS = { size: 30, maxNewOwn: 8, maxNewOpening: 3, maxNewPuzzles: 15, minutes: 20 };
+export const SESSION_DEFAULTS = { size: 30, maxNewOwn: 8, maxNewOpening: 3, maxNewContext: 2, maxNewPuzzles: 15, minutes: 20 };
 
 function rng(seed) {
   let s = 0; for (const ch of String(seed)) s = (s * 31 + ch.charCodeAt(0)) >>> 0;
@@ -28,7 +28,7 @@ export function buildDailySession({ cards, puzzles = [], patternWeights = {}, ra
   const picked = due.slice(0, opts.size);
 
   const weight = id => (patternWeights[id] ?? 0) + 1;
-  const freshOwn = cards.filter(c => !c.state && c.source === "own" && !c.openingId)
+  const freshOwn = cards.filter(c => !c.state && c.source === "own" && !c.openingId && !c.contextId)
     // Most recurrent pattern first; within it, refutation drills train the diagnosed weakness directly.
     .map(c => ({ c, tie: random() }))
     .sort((a, b) => weight(b.c.patternId) - weight(a.c.patternId) || (a.c.kind === b.c.kind ? 0 : a.c.kind === "refutation" ? -1 : 1) || a.tie - b.tie)
@@ -38,6 +38,10 @@ export function buildDailySession({ cards, puzzles = [], patternWeights = {}, ra
   const freshOpening = cards.filter(c => !c.state && c.source === "own" && c.openingId)
     .map(c => ({ c, tie: random() })).sort((a, b) => a.tie - b.tie).map(x => x.c);
   for (const card of freshOpening.slice(0, opts.maxNewOpening)) if (picked.length < opts.size) picked.push(card);
+  // Errors from the player's weak contexts (phase, clock, centre...) get a small quota of their own too.
+  const freshContext = cards.filter(c => !c.state && c.source === "own" && c.contextId && !c.openingId)
+    .map(c => ({ c, tie: random() })).sort((a, b) => a.tie - b.tie).map(x => x.c);
+  for (const card of freshContext.slice(0, opts.maxNewContext)) if (picked.length < opts.size) picked.push(card);
 
   const target = rating ?? 1300;
   const scored = puzzles.map(p => ({ p, score: weight(p.patternId) / (1 + Math.abs((p.rating ?? target) - (target - 50)) / 150) * (0.5 + random()) }))
@@ -50,7 +54,7 @@ export function buildDailySession({ cards, puzzles = [], patternWeights = {}, ra
   // Interleave kinds so attention does not drift into one mode.
   const ref = picked.filter(c => c.kind === "refutation"), find = picked.filter(c => c.kind !== "refutation");
   const ordered = []; while (ref.length || find.length) { if (ref.length) ordered.push(ref.shift()); if (ref.length) ordered.push(ref.shift()); if (find.length) ordered.push(find.shift()); }
-  return { cardIds: ordered.map(c => c.id), dueCount: due.length, newOwn: Math.min(freshOwn.length, opts.maxNewOwn), newOpening: Math.min(freshOpening.length, opts.maxNewOpening), newPuzzles, minutes: opts.minutes };
+  return { cardIds: ordered.map(c => c.id), dueCount: due.length, newOwn: Math.min(freshOwn.length, opts.maxNewOwn), newOpening: Math.min(freshOpening.length, opts.maxNewOpening), newContext: Math.min(freshContext.length, opts.maxNewContext), newPuzzles, minutes: opts.minutes };
 }
 
 /** Rating used to pick puzzles: the player's rating in their most recent game, when known. */

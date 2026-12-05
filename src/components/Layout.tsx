@@ -14,6 +14,7 @@ const navRoutes = [
   { to: "/", key: "today" as const, end: true },
   { to: "/patterns", key: "patterns" as const },
   { to: "/openings", key: "openings" as const },
+  { to: "/contexts", key: "contexts" as const },
   { to: "/train", key: "train" as const },
   { to: "/sparring", key: "play" as const },
   { to: "/games", key: "myGames" as const },

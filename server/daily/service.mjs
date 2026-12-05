@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import { randomUUID } from "node:crypto";
 import { Chess } from "chess.js";
-import { cardsFromRow, cardFromOpeningRow, cardFromPuzzle, presentCard, checkStep, describeLine, applyUci, LIMIT_MS } from "../../shared/daily/cards.js";
+import { cardsFromRow, cardFromOpeningRow, cardFromContextRow, cardFromPuzzle, presentCard, checkStep, describeLine, applyUci, LIMIT_MS } from "../../shared/daily/cards.js";
 import { expandPuzzle, parseCsvLine, keepPuzzle } from "../../shared/daily/puzzles.js";
 import { gradeAnswer, newCardState, scheduleCard } from "../../shared/daily/srs.js";
 import { buildDailySession, latestRating, SESSION_DEFAULTS } from "../../shared/daily/session.js";
@@ -20,7 +20,7 @@ export const REVIEW_CAUSES = ["not_seen", "seen_misjudged", "time_pressure", "no
 const ACCEPTED = new Set(["verified_best", "verified_acceptable"]);
 const MAX_LOG = 20_000;
 
-export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, now = () => Date.now() }) {
+export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, now = () => Date.now() }) {
   let bank = null;
 
   function loadBank() {
@@ -57,7 +57,11 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const seen = new Set(fromPatterns.map(c => c.id));
     const fromOpenings = (() => { try { return openingRows ? openingRows() : []; } catch { return []; } })()
       .map(cardFromOpeningRow).filter(c => c && !seen.has(c.id));
-    const fresh = [...fromPatterns, ...fromOpenings];
+    for (const c of fromOpenings) seen.add(c.id);
+    // Costly decisions from the player's weak contexts (see server/contexts), after pattern and opening cards.
+    const fromContexts = (() => { try { return contextRows ? contextRows() : []; } catch { return []; } })()
+      .map(cardFromContextRow).filter(c => c && !seen.has(c.id));
+    const fresh = [...fromPatterns, ...fromOpenings, ...fromContexts];
     const known = store.read().cards;
     const missing = fresh.filter(c => !known[c.id]);
     if (missing.length) store.mutate(s => { for (const c of missing) s.cards[c.id] = c; });
@@ -91,7 +95,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const poolById = new Map(pool.map(c => [c.id, c]));
     const session = { id: randomUUID(), date: today(), startedAt: new Date(now()).toISOString(), finishedAt: null, minutes: plan.minutes,
       index: 0, rating, items: plan.cardIds.map(cardId => ({ cardId, step: 0, servedAt: null, status: "pending", moves: [] })),
-      stats: { due: plan.dueCount, newOwn: plan.newOwn, newOpening: plan.newOpening, newPuzzles: plan.newPuzzles } };
+      stats: { due: plan.dueCount, newOwn: plan.newOwn, newOpening: plan.newOpening, newContext: plan.newContext, newPuzzles: plan.newPuzzles } };
     if (session.items[0]) Object.assign(session.items[0], { servedAt: session.startedAt, status: "active" });
     store.mutate(s => { for (const id of plan.cardIds) if (poolById.has(id) && !s.cards[id]) s.cards[id] = poolById.get(id); s.sessions.push(session); s.sessions = s.sessions.slice(-120); });
     return sessionView(session.id);
@@ -113,7 +117,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const item = session.items[index]; if (!item) return null;
     const card = store.read().cards[item.cardId]; if (!card) return null;
     const view = presentCard(card);
-    return { index, cardId: card.id, kind: card.kind, source: card.source, patternId: card.patternId, openingId: card.openingId ?? null, themes: card.themes ?? [], rating: card.rating ?? null,
+    return { index, cardId: card.id, kind: card.kind, source: card.source, patternId: card.patternId, openingId: card.openingId ?? null, contextId: card.contextId ?? null, themes: card.themes ?? [], rating: card.rating ?? null,
       gameId: card.gameId ?? null, moveNumber: card.moveNumber ?? null, puzzleId: card.puzzleId ?? null,
       fen: currentFen(card, item.step), orientation: view.orientation, solverColor: view.solverColor, candidateSan: view.candidateSan,
       lastMove: item.step === 0 ? view.lastMove : item.lastReply ?? null, step: item.step, steps: view.steps, limitMs: LIMIT_MS[card.kind],

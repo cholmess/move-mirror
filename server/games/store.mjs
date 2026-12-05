@@ -532,6 +532,14 @@ export function createGamesStore(root, {
     return game;
   }
   function sourceFile(id) { return path.join(dirs.sources, `${id}.json`); }
+  /** Raw PGN texts kept for a game (one per source whose raw file still exists). Read-only. */
+  function readRawPgns(game) {
+    const sources = game?.sources ?? readDirectory(dirs.sources).filter((source) => source.canonicalGameId === game?.id);
+    return sources.flatMap((source) => {
+      if (!source.rawLocation) return [];
+      try { return [readFileSync(path.join(root, source.rawLocation), "utf8")]; } catch { return []; }
+    });
+  }
   function jobFile(id) { return path.join(dirs.jobs, `${id}.json`); }
 
   return {
@@ -552,6 +560,7 @@ export function createGamesStore(root, {
     cancelJob,
     importParsed,
     listGames,
+    readRawPgns,
     getGame,
     patchGame,
     resolvePlayer,
