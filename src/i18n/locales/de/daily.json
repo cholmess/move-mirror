@@ -242,7 +242,17 @@
     "strategy": "Strategisches Thema der Woche: {{name}}",
     "strategyDrills": "Planstellungen zu diesem Thema: {{done}} gemacht, {{correct}} richtig",
     "strategyCta": "Zur Lektion",
-    "strategyReadings": "Brettlesung richtig in {{correct}} von {{done}}"
+    "strategyReadings": "Brettlesung richtig in {{correct}} von {{done}}",
+    "brain": {
+      "curriculum": "Aus deinem Trainingsplan: {{action}}.",
+      "hypothesis": "Arbeitshypothese: {{statement}}",
+      "strategy": {
+        "candidate": "Vorerst ein Verdacht: er kommt aus deinen Partien, deine Antworten bei „Finde den Plan“ bestätigen ihn.",
+        "tentative": "Deine Antworten klären es noch nicht: Brettlesung richtig in {{right}} von {{total}}.",
+        "supported": "Durch deine Antworten bestätigt: Brettlesung nur in {{right}} von {{total}} richtig.",
+        "contradicted": "Deine Antworten zeigen, dass du dieses Thema verstehst ({{right}} von {{total}}); der Trainer geht weiter."
+      }
+    }
   },
   "socratic": {
     "prompt": "Aus deiner Partie (Zug {{n}}). Bevor du ziehst, lies die Stellung wie dein Trainer.",

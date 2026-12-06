@@ -68,10 +68,12 @@ export function focusProgress({ rows, games, patternId, now, rules = PLAN_RULES 
  * @param {string[]} input.patternIds pattern catalog order
  * @param {object|null} input.locked focus already chosen for this week ({ patternId, setAt })
  */
-export function buildWeeklyPlan({ rows, games, log = [], reviews = {}, patternIds, locked = null, now = Date.now(), rules = PLAN_RULES }) {
+export function buildWeeklyPlan({ rows, games, log = [], reviews = {}, patternIds, locked = null, preferred = null, now = Date.now(), rules = PLAN_RULES }) {
   const week = isoWeek(now);
   const fresh = pickFocus({ rows, games, patternIds, now, rules });
-  const patternId = locked?.patternId ?? fresh?.patternId ?? null;
+  // The coach brain's primary pattern (adaptive curriculum) wins over the plain "most repeated" count when it exists.
+  const brainPick = preferred && patternIds.includes(preferred) ? preferred : null;
+  const patternId = locked?.patternId ?? brainPick ?? fresh?.patternId ?? null;
   const focus = patternId ? { patternId, setAt: locked?.setAt ?? new Date(now).toISOString(), why: fresh?.patternId === patternId ? fresh : pickFocusFor(rows, games, patternId, now, rules) } : null;
 
   const trainingDays = new Set(log.filter(e => e.kind === "answer" && isoWeek(e.at) === week).map(e => localDay(e.at)));

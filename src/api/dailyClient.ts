@@ -79,6 +79,10 @@ export interface WeeklyPlan {
   thinking: { week: ThinkingStats; before: ThinkingStats };
   rules: { recentDays: number; baselineDays: number; minRecentDecisions: number; minBaselineDecisions: number };
   drills: { total: number; due: number; fresh: number }; exampleGameId: string | null;
+  brain?: { version: string; focusSource: "curriculum" | "recent_errors" | null; support: string | null; maintenance: string | null;
+    tactical: null | { action: string; reasonKey: string; hypothesis: null | { category: string; statement: string; status: string; confidence: string } };
+    strategy: null | { themeId: string; status: "candidate" | "tentative" | "supported" | "contradicted";
+      evidence: { gameErrors: number; answers: number; movesCorrect: number; readings: number; readingsCorrect: number } } };
 }
 export interface GameReview { game: ReviewGameRow; analysed: boolean; completedAt: string | null; moments: ReviewMoment[] }
 export interface MoveResult { status: "continue" | "correct" | "failed" | "unverified"; replySan?: string | null; item: DrillItem }

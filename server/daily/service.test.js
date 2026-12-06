@@ -211,3 +211,14 @@ describe("strategic positions in the daily loop", () => {
     expect(createDailyStore(root).read().cards.old.kind).toBe("find-plan");
   });
 });
+
+describe("one coach brain", () => {
+  it("takes the week's focus and its reason from the adaptive curriculum", () => {
+    const summary = { patterns: [{ id: "piece-loss", status: "recurrent", errors: 40, hypothesis: { category: "reply_search", statement: "No miras la respuesta.", status: "tentative", confidence: "low" } }],
+      curriculum: [{ patternId: "piece-loss", slot: "primary", action: "diagnose", reasonKey: "holdout_required" }], job: { status: "completed" } };
+    const patterns = { decisionRows: () => [ROW, QUIET], personalGames: () => [GAME], schedule: () => {}, summary: () => summary };
+    const plan = makeService({ patterns, patternIds: ["piece-loss"] }).plan();
+    expect(plan.focus.patternId).toBe("piece-loss");
+    expect(plan.brain).toMatchObject({ version: "coach-brain-v1", focusSource: "curriculum", tactical: { action: "diagnose", hypothesis: { category: "reply_search" } } });
+  });
+});
