@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { fetchSession, type AppSession } from "../api/sessionClient";
 import { fetchIdentity } from "../api/gamesClient";
 import { Onboarding } from "./Onboarding";
+import { Landing } from "./Landing";
 
 type GateState =
   | { kind: "loading" }
@@ -36,16 +37,7 @@ export function PilotGate({ children }: { children: ReactNode }) {
   }, []);
 
   if (state.kind === "loading") return <p className="muted" aria-live="polite">{t("loading")}</p>;
-  if (state.kind === "unauthorized") {
-    return (
-      <main className="container">
-        <section className="card" data-testid="pilot-unauthorized">
-          <h1>{t("pilot.unauthorizedTitle")}</h1>
-          <p>{t("pilot.unauthorizedBody")}</p>
-        </section>
-      </main>
-    );
-  }
+  if (state.kind === "unauthorized") return <Landing />;
   if (state.kind === "onboarding") {
     return <Onboarding displayName={state.session.displayName} onDone={() => setState({ kind: "ready" })} />;
   }

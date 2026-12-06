@@ -14,7 +14,7 @@
   "startSession": "Continue coach session",
   "continueSession": "Resume session",
   "moreModules": "More modules",
-  "engineRequired": "Coach service requires the local engine (npm run dev).",
+  "engineRequired": "The coach cannot analyse right now. Try again in a few minutes.",
   "backToday": "Back to Today",
   "phaseLabel": "Phase: {{phase}}",
   "continue": "Continue",
@@ -135,7 +135,11 @@
       "lowEvidence": "Still building independent evidence for this pattern."
     },
     "curriculum": {
-      "slot": { "primary": "Primary focus", "support": "Support", "maintenance": "Maintenance" },
+      "slot": {
+        "primary": "Primary focus",
+        "support": "Support",
+        "maintenance": "Maintenance"
+      },
       "action": {
         "diagnose": "Collect discriminating evidence before attributing a cause.",
         "reteach": "Change the explanation and reteach before repeating the check.",

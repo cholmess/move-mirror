@@ -109,7 +109,16 @@
       "claude": "To write explanations we send Claude (Anthropic) the position, the moves and your rating range, never your name or usernames. If you ask the coach about your own analysis, we also send the text you typed or dictated. Dictation audio is handled by your browser and we never store it.",
       "where": "The data lives on a server in Germany. Only the person running the pilot sees it, and only to improve MoveMirror.",
       "delete": "If you want everything deleted, ask the person who invited you: it is removed from the server at once and from backups within 60 days."
-    }
+    },
+    "stepsTitle": "How we start",
+    "step1": "Your accounts",
+    "step1b": "Where you play and what to call you.",
+    "step2": "Analysis",
+    "step2b": "We check your games with the engine.",
+    "step3": "Your first finding",
+    "step3b": "What repeats, and three of your positions.",
+    "optional": "optional",
+    "accountsHint": "One of the two accounts is enough."
   },
   "reportProblem": {
     "cta": "Report a problem",
@@ -119,5 +128,54 @@
     "sending": "Sending…",
     "thanks": "Thanks, we'll read it.",
     "failed": "Could not send it. Try again in a moment."
+  },
+  "landing": {
+    "tag": "Private pilot",
+    "headline1": "Stop playing more chess.",
+    "headline2": "Start getting better at chess.",
+    "sub": "Your personal chess coach. Built around your games, your weaknesses and the way you think.",
+    "cta": "I have an invitation",
+    "ctaHow": "How it works",
+    "inviteHelp": "Open the personal link you received: it signs you in directly, no password.",
+    "boardCaption": "Example of a position from your games",
+    "cardLabel": "What repeats in your games",
+    "cardTitle": "You leave pieces without checking the reply",
+    "cardStat": "14 times in 11 games",
+    "cardHyp": "Hypothesis: after you move, you do not check what your opponent can do to the piece you moved.",
+    "cardNext": "3 of your positions ready to test it",
+    "howTitle": "How it works",
+    "steps": [
+      {
+        "t": "Connect your accounts",
+        "b": "Chess.com or Lichess. We bring in your last three months of games; you upload nothing."
+      },
+      {
+        "t": "Find what repeats",
+        "b": "An engine checks every decision. We only show mistakes that appear across several games, with the numbers."
+      },
+      {
+        "t": "Train on your positions",
+        "b": "About 20 minutes a day. Before the solution, it asks what you see and what your opponent wants."
+      }
+    ],
+    "diffTitle": "What makes it different",
+    "diffs": [
+      {
+        "no": "Random puzzles",
+        "yes": "The positions where you went wrong"
+      },
+      {
+        "no": "Just the best move",
+        "yes": "How you thought before moving"
+      },
+      {
+        "no": "Made-up diagnoses",
+        "yes": "Hypotheses tested with your answers"
+      }
+    ],
+    "closeTitle": "Ten players. Eight weeks. Your games.",
+    "closeBody": "The pilot is invitation only. If you received your link, open it and in a few minutes you will see the first thing I found in your play.",
+    "footer": "MoveMirror · private pilot",
+    "privacy": "Your games and answers are yours alone. You can delete them at any time."
   }
 }

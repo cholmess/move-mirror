@@ -58,7 +58,7 @@
     "improve": "Compara esta jugada con la que elegiste y avanza para ver las respuestas de la línea de referencia."
   },
   "verificationErrors": {
-    "engine_unavailable": "El motor no está disponible. Inicia la app con npm run dev y comprueba que Stockfish esté instalado.",
+    "engine_unavailable": "El análisis no está disponible en este momento. Vuelve a intentarlo en unos minutos.",
     "network_error": "No se pudo conectar con el servicio de evaluación. Comprueba que la app esté ejecutándose con su motor.",
     "http_error": "El servicio de evaluación devolvió un error. Puedes reintentar la misma jugada.",
     "aborted": "La evaluación se interrumpió. Puedes reintentar la misma jugada.",

@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 import { AppProvider } from "./context/AppContext";
 import { LocaleHtmlSync } from "./components/LocaleHtmlSync";
 import { Layout } from "./components/Layout";
@@ -37,7 +37,8 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
-            <Route index element={<PracticeHome />} />
+            <Route index element={<Navigate to="/daily" replace />} />
+            <Route path="practice" element={<PracticeHome />} />
             <Route path="first" element={<FirstFinding />} />
             <Route path="daily" element={<DailyHome />} />
             <Route path="daily/session/:sessionId" element={<DailySessionView />} />

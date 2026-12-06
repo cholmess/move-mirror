@@ -8,14 +8,14 @@ test('current plan, recovery, practice start and mobile layout', async ({ page }
   await page.route('**/api/coach/plan', r => r.fulfill({ json: updated ? { ...base, primary: { kind: 'resume_pattern', patternId: 'closed-center' } } : base }));
   await page.route('**/api/coach/plan/start', r => { updated = true; return r.fulfill({ json: { href: '/practice/saved-plan' } }); });
   await page.route('**/api/patterns/practice/saved-plan', r => r.fulfill({ json: { id: 'saved-plan', patternId: 'closed-center', positionId: 'position', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', color: 'white', gameId: 'source', moveNumber: 1, completed: false } }));
-  await page.setViewportSize({ width: 390, height: 844 }); await page.goto('/');
+  await page.setViewportSize({ width: 390, height: 844 }); await page.goto('/practice');
   await expect(page.getByTestId('plan-coverage')).toContainText('12 de 15');
   await expect(page.getByTestId('plan-closed-center')).toContainText('todavía no sabemos por qué');
   await expect(page.getByTestId('curriculum-closed-center')).toContainText('Foco principal');
   await expect(page.getByTestId('focus-portfolio')).toContainText('La evidencia permanece separada por habilidad');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByTestId('plan-start').click(); await expect(page.getByTestId('personal-practice')).toBeVisible();
-  await page.goto('/'); await expect(page.getByTestId('plan-start')).toHaveText('Continuar mi práctica');
+  await page.goto('/practice'); await expect(page.getByTestId('plan-start')).toHaveText('Continuar mi práctica');
   await page.getByTestId('plan-start').click(); await expect(page).toHaveURL(/practice\/saved-plan$/);
 });
 test('missing evidence is not presented as a personal diagnosis; update refreshes focus', async ({ page }) => {
@@ -32,7 +32,7 @@ test('missing evidence is not presented as a personal diagnosis; update refreshe
 test('a failed refresh has a visible recovery and never sends a stale start', async ({ page }) => {
   let fail = true;
   await page.route('**/api/coach/plan', r => r.fulfill(fail ? { status: 503, json: { error: 'offline' } } : { json: base }));
-  await page.goto('/'); await expect(page.getByRole('alert')).toContainText('No pudimos actualizar');
+  await page.goto('/practice'); await expect(page.getByRole('alert')).toContainText('No pudimos actualizar');
   fail = false; await page.getByRole('button', { name: 'Reintentar' }).click();
   await expect(page.getByTestId('plan-start')).toBeEnabled();
 });

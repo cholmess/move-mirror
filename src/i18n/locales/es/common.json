@@ -109,7 +109,16 @@
       "claude": "Para escribir las explicaciones enviamos a Claude (Anthropic) la posición, las jugadas y tu rango de rating, nunca tu nombre ni tus usuarios. Si pides la opinión del coach sobre tu análisis, también enviamos el texto que escribiste o dictaste. El audio del dictado lo procesa tu navegador y no lo guardamos.",
       "where": "Los datos están en un servidor en Alemania. Solo los ve quien organiza el piloto, y solo para mejorar MoveMirror.",
       "delete": "Si quieres que borremos todo, pídelo a quien te invitó: se borra del servidor en el momento y de las copias de seguridad en un máximo de 60 días."
-    }
+    },
+    "stepsTitle": "Así empezamos",
+    "step1": "Tus cuentas",
+    "step1b": "Dónde juegas y cómo te llamamos.",
+    "step2": "Análisis",
+    "step2b": "Revisamos tus partidas con el motor.",
+    "step3": "Tu primer hallazgo",
+    "step3b": "Lo que se repite y tres posiciones tuyas.",
+    "optional": "opcional",
+    "accountsHint": "Basta con una de las dos cuentas."
   },
   "reportProblem": {
     "cta": "Reportar un problema",
@@ -119,5 +128,54 @@
     "sending": "Enviando…",
     "thanks": "Gracias. Lo leeremos en el panel del piloto.",
     "failed": "No se pudo enviar. Prueba otra vez en un momento."
+  },
+  "landing": {
+    "tag": "Piloto privado",
+    "headline1": "Deja de jugar más partidas.",
+    "headline2": "Empieza a jugar mejor.",
+    "sub": "Tu entrenador personal de ajedrez. Construido a partir de tus partidas, tus debilidades y tu forma de pensar.",
+    "cta": "Tengo una invitación",
+    "ctaHow": "Cómo funciona",
+    "inviteHelp": "Abre el enlace personal que recibiste: te deja entrar directamente, sin contraseña.",
+    "boardCaption": "Ejemplo de una posición de tus partidas",
+    "cardLabel": "Lo que se repite en tus partidas",
+    "cardTitle": "Dejas piezas sin mirar la respuesta del rival",
+    "cardStat": "14 veces en 11 partidas",
+    "cardHyp": "Hipótesis: después de mover, no revisas qué puede hacerle el rival a la pieza que moviste.",
+    "cardNext": "3 posiciones tuyas listas para comprobarlo",
+    "howTitle": "Cómo funciona",
+    "steps": [
+      {
+        "t": "Conecta tus cuentas",
+        "b": "Chess.com o Lichess. Traemos tus partidas de los últimos tres meses; tú no subes nada."
+      },
+      {
+        "t": "Encuentra lo que se repite",
+        "b": "Un motor revisa cada decisión. Solo te mostramos errores que aparecen en varias partidas, con los números."
+      },
+      {
+        "t": "Entrena con tus posiciones",
+        "b": "Unos 20 minutos al día. Antes de ver la solución, te pregunta qué ves y qué quiere tu rival."
+      }
+    ],
+    "diffTitle": "Lo que lo hace distinto",
+    "diffs": [
+      {
+        "no": "Puzzles al azar",
+        "yes": "Las posiciones donde tú fallaste"
+      },
+      {
+        "no": "Solo la mejor jugada",
+        "yes": "Cómo pensaste antes de mover"
+      },
+      {
+        "no": "Diagnósticos inventados",
+        "yes": "Hipótesis que se comprueban con tus respuestas"
+      }
+    ],
+    "closeTitle": "Diez jugadores. Ocho semanas. Tus partidas.",
+    "closeBody": "El piloto es por invitación. Si recibiste tu enlace, ábrelo y en unos minutos verás lo primero que encontré en tu juego.",
+    "footer": "MoveMirror · piloto privado",
+    "privacy": "Tus partidas y respuestas son solo tuyas. Puedes borrarlas cuando quieras."
   }
 }
