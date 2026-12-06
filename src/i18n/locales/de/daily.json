@@ -241,6 +241,59 @@
     "descriptive": "Nur beschreibend: zeigt, ob der Fehler in deinen Partien seltener wird, nicht warum.",
     "strategy": "Strategisches Thema der Woche: {{name}}",
     "strategyDrills": "Planstellungen zu diesem Thema: {{done}} gemacht, {{correct}} richtig",
-    "strategyCta": "Zur Lektion"
+    "strategyCta": "Zur Lektion",
+    "strategyReadings": "Brettlesung richtig in {{correct}} von {{done}}"
+  },
+  "socratic": {
+    "prompt": "Aus deiner Partie (Zug {{n}}). Bevor du ziehst, lies die Stellung wie dein Trainer.",
+    "promptMove": "Spiele jetzt den Zug, der deinem Plan folgt.",
+    "intro": "Keine Eile: nimm dir ein paar Minuten. Die Brettfragen haben geprüfte Antworten, manchmal sind mehrere richtig.",
+    "q": {
+      "worst-piece": "Welche ist deine am schlechtesten stehende Figur?",
+      "weak-square": "Welches schwache Feld des Gegners könntest du nutzen?",
+      "king-safe": "Steht dein König sicher?",
+      "king-target": "Wohin sollte dein König gehen?",
+      "undeveloped": "Welche Leichtfigur muss noch entwickelt werden?",
+      "opponent-idea": "Was will dein Gegner?",
+      "plan": "Was ist dein Plan?",
+      "confidence": "Wie sicher bist du?"
+    },
+    "opt": {
+      "king-safe": {
+        "safe": "Sicher",
+        "attention": "Braucht Aufmerksamkeit"
+      },
+      "confidence": {
+        "1": "Wenig",
+        "2": "Etwas",
+        "3": "Sehr"
+      }
+    },
+    "ph": {
+      "opponent-idea": "Zum Beispiel: er will meinen König mit dem Springer angreifen",
+      "plan": "Zum Beispiel: den Läufer auf eine offene Diagonale stellen und dann den schwachen Bauern angreifen"
+    },
+    "tapBoard": "Tippe auf ein Feld",
+    "picked": "Gewählt: {{square}} (ändern)",
+    "typeSquare": "oder eintippen:",
+    "submit": "Fertig, jetzt ziehe ich",
+    "needAnswers": "Beantworte die Brettfragen und schreibe deinen Plan.",
+    "yourPlan": "Dein Plan: {{plan}}",
+    "yours": "deine Antwort: {{answer}}",
+    "noAnswer": "keine Antwort",
+    "accepted": "richtig waren: {{list}}",
+    "confidenceWas": "Deine Sicherheit: {{level}}",
+    "verdict": {
+      "both": "Guter Zug und gutes Stellungsverständnis.",
+      "rightMoveWrongReason": "Der Zug war gut, aber die Brettlesung nicht: die Karte kommt früher wieder.",
+      "rightReasonWrongMove": "Du hast die Stellung gut gelesen, aber der Zug folgte dieser Idee nicht.",
+      "neither": "Diesmal weder Lesung noch Zug: schau dir die grünen Felder an.",
+      "wrongMove": "Der Zug war nicht der beste."
+    },
+    "assess": {
+      "matches": "Trainer: dein Plan ist die Idee der Engine.",
+      "alternative": "Trainer: dein Plan ist anders, aber in dieser Stellung stichhaltig.",
+      "missed": "Trainer: dein Plan passt nicht zu dem, was die Stellung verlangt."
+    }
   }
 }

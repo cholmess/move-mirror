@@ -18,7 +18,7 @@ describe("strategy service", () => {
     expect(theme.examples[0].facts.shelter).toEqual({ played: 2, best: 3 });
     const drills = svc.drillRows();
     expect(drills).toHaveLength(4);
-    expect(cardFromStrategyRow(drills[0])).toMatchObject({ kind: "find-move", strategyTheme: "king-safety", allowEngineAlternatives: true });
+    expect(cardFromStrategyRow(drills[0])).toMatchObject({ kind: "find-plan", strategyTheme: "king-safety", allowEngineAlternatives: true });
     const out = await svc.explainExample("g0", 27, "es");
     expect(out.llm.status).toBe("ok");
     expect(calls[0].facts).toMatchObject({ theme: "king-safety", playedSan: "g4", bestSan: "Bg5" });

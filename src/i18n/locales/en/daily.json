@@ -241,6 +241,59 @@
     "descriptive": "Descriptive only: it shows whether the mistake goes down in your games, not why.",
     "strategy": "Strategic theme of the week: {{name}}",
     "strategyDrills": "Plan positions for that theme: {{done}} done, {{correct}} right",
-    "strategyCta": "See the lesson"
+    "strategyCta": "See the lesson",
+    "strategyReadings": "board reading right in {{correct}} of {{done}}"
+  },
+  "socratic": {
+    "prompt": "From your game (move {{n}}). Before you move, read the position the way your coach would.",
+    "promptMove": "Now play the move that follows your plan.",
+    "intro": "No rush: take a few minutes. Board questions have checked answers, and sometimes several are right.",
+    "q": {
+      "worst-piece": "Which is your worst-placed piece?",
+      "weak-square": "Which weak square of your opponent could you use?",
+      "king-safe": "Is your king safe?",
+      "king-target": "Where should your king go?",
+      "undeveloped": "Which minor piece still needs developing?",
+      "opponent-idea": "What does your opponent want?",
+      "plan": "What is your plan?",
+      "confidence": "How sure are you?"
+    },
+    "opt": {
+      "king-safe": {
+        "safe": "Safe",
+        "attention": "Needs attention"
+      },
+      "confidence": {
+        "1": "Not much",
+        "2": "Somewhat",
+        "3": "Very"
+      }
+    },
+    "ph": {
+      "opponent-idea": "For example: they want to attack my king with the knight",
+      "plan": "For example: put the bishop on an open diagonal, then attack the weak pawn"
+    },
+    "tapBoard": "Tap a square on the board",
+    "picked": "You picked {{square}} (change)",
+    "typeSquare": "or type it:",
+    "submit": "Done, now I move",
+    "needAnswers": "Answer the board questions and write your plan.",
+    "yourPlan": "Your plan: {{plan}}",
+    "yours": "your answer: {{answer}}",
+    "noAnswer": "no answer",
+    "accepted": "right answers: {{list}}",
+    "confidenceWas": "Your confidence: {{level}}",
+    "verdict": {
+      "both": "Good move and a good reading of the position.",
+      "rightMoveWrongReason": "The move was good, but the board reading was off: it comes back sooner to settle it.",
+      "rightReasonWrongMove": "You read the position well, but the move did not follow that idea.",
+      "neither": "Neither the reading nor the move this time: look at the green squares.",
+      "wrongMove": "The move was not the best."
+    },
+    "assess": {
+      "matches": "Coach: your plan is the engine's idea.",
+      "alternative": "Coach: your plan is different, but sound in this position.",
+      "missed": "Coach: your plan does not fit what the position asks for."
+    }
   }
 }

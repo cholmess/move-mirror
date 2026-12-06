@@ -1072,3 +1072,15 @@ select {
 .strategy-board { max-width: 320px; }
 .strategy-focus { border-color: var(--accent, #3ccf91); }
 @media (max-width: 700px) { .strategy-example { grid-template-columns: 1fr; } .strategy-board { max-width: none; } }
+
+/* "Find the plan" questions before the move. */
+.plan-questions { display: flex; flex-direction: column; gap: .7rem; }
+.plan-q { border: 1px solid var(--border, #ccc); border-radius: 8px; padding: .5rem .75rem .7rem; margin: 0; min-width: 0; }
+.plan-q.active { border-color: var(--accent, #3ccf91); }
+.plan-q legend { padding: 0 .3rem; font-weight: 600; }
+.plan-q .btn-row { align-items: center; flex-wrap: wrap; }
+.plan-q textarea { width: 100%; box-sizing: border-box; font: inherit; padding: .5rem; border: 1px solid var(--border, #ccc); border-radius: 6px; resize: vertical; min-height: 3.5rem; }
+.plan-q .square-input { width: 3.2em; text-align: center; }
+.plan-result ul { margin: .3rem 0; padding-left: 0; list-style: none; }
+.plan-result li { margin: .2rem 0; }
+.plan-result li.bad { color: var(--danger, #e07a6f); }

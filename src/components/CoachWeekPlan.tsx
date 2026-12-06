@@ -40,7 +40,7 @@ export function CoachWeekPlan({ onStart, busy }: { onStart: () => void; busy?: b
     <ul className="coach-plan-commitments">
       <li>{c.trainingDays.done >= c.trainingDays.target ? "✓" : "○"} {t("plan.trainingDays", { done: c.trainingDays.done, target: c.trainingDays.target })}</li>
       <li>{c.focusDrills.done > 0 ? "✓" : "○"} {t("plan.focusDrills", { done: c.focusDrills.done, correct: c.focusDrills.correct, available: plan.drills.total })}</li>
-      {plan.strategy && c.strategyDrills && <li>{c.strategyDrills.done > 0 ? "✓" : "○"} {t("plan.strategyDrills", { done: c.strategyDrills.done, correct: c.strategyDrills.correct })}</li>}
+      {plan.strategy && c.strategyDrills && <li>{c.strategyDrills.done > 0 ? "✓" : "○"} {t("plan.strategyDrills", { done: c.strategyDrills.done, correct: c.strategyDrills.correct })}{c.strategyDrills.readings ? <> · {t("plan.strategyReadings", { done: c.strategyDrills.readings, correct: c.strategyDrills.readingsCorrect ?? 0 })}</> : null}</li>}
       <li>{c.reviews.total > 0 && c.reviews.done >= c.reviews.total ? "✓" : "○"} {c.reviews.total ? t("plan.reviews", { done: c.reviews.done, total: c.reviews.total }) : t("plan.reviewsNone")}</li>
       <li>{c.analyses.done >= c.analyses.target ? "✓" : "○"} {t("plan.analyses", { done: c.analyses.done, target: c.analyses.target })}</li>
     </ul>

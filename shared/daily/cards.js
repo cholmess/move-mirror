@@ -9,7 +9,8 @@ import { Chess } from "chess.js";
 import { createHash } from "node:crypto";
 import { PATTERN_THEMES } from "./puzzles.js";
 
-export const LIMIT_MS = { refutation: 30_000, "find-move": 45_000 };
+// "find-plan" has no real time pressure: it is about thinking the position through, not speed.
+export const LIMIT_MS = { refutation: 30_000, "find-move": 45_000, "find-plan": 300_000 };
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
 export function cardId(parts) { return createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 24); }
@@ -67,15 +68,16 @@ export function cardFromContextRow(row) {
 }
 
 /**
- * "Find the plan" card for a quiet strategic inaccuracy (see shared/strategy). Any engine-verified good move counts,
- * since quiet positions usually have several. Same id as other "find-move" cards for that position.
+ * "Find the plan" card for a quiet strategic inaccuracy (see shared/strategy and shared/strategy/socratic.js): a few
+ * questions about the position first, then the move. Any engine-verified good move counts, since quiet positions
+ * usually have several. Same id as other "find-move" cards for that position.
  */
 export function cardFromStrategyRow(row) {
   if (!row?.fen || !row.moveUci || !row.referenceUci || row.referenceUci === row.moveUci || !row.strategyTheme) return null;
   return { source: "own", patternId: row.patternId ?? null, strategyTheme: row.strategyTheme,
     gameId: row.gameId, moveNumber: row.moveNumber, origin: row.exerciseId ?? null,
     context: { playedUci: row.moveUci, replyUci: row.replyUci ?? null, bestPv: row.referencePv ?? [row.referenceUci] },
-    id: cardId(["own-find", row.fen]), kind: "find-move", fen: row.fen, candidateUci: null, solution: [row.referenceUci], allowEngineAlternatives: true };
+    id: cardId(["own-find", row.fen]), kind: "find-plan", fen: row.fen, candidateUci: null, solution: [row.referenceUci], allowEngineAlternatives: true };
 }
 
 /** One card per Lichess puzzle. Two thirds are framed as refutation drills (the core weakness). */
