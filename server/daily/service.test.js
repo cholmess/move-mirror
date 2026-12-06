@@ -103,15 +103,19 @@ describe("daily training service", () => {
 
 describe("grounded explanation service", () => {
   it("rejects model text that mentions moves outside the verified lines and caches accepted text", async () => {
-    const facts = { candidateSan: "Qh5", punish: { san: ["Nxh5"], attackedAfter: [] }, best: { san: ["Nf3"] } };
-    let calls = 0; let text = "Qh5 hangs the queen: Nxh5. Check captures first; Nf3 develops.";
+    const facts = { candidateSan: "Qh5", punish: { san: ["Nxh5"], attackedAfter: [] }, best: { san: ["Nf3"] },
+      claims: [{ id: "F1", kind: "refutation", text: "The engine's reply Nxh5 captures the queen on h5.", data: { capture: true, recapturable: false, pieces: ["queen"] } }] };
+    const answer = (claims) => JSON.stringify({ claims });
+    let calls = 0; let text = answer([{ text: "Qh5 hangs the queen: Nxh5.", fact_ids: ["F1"] }, { text: "Check captures first; Nf3 develops.", fact_ids: [] }]);
     const fake = { beta: { messages: { create: async () => { calls++; return { stop_reason: "end_turn", model: "claude-opus-5-5", content: [{ type: "text", text }] }; } } } };
     const service = createExplainService({ cacheFile: path.join(root, "c.json"), enabled: true, clientFactory: () => fake });
-    expect(await service.explain({ facts, locale: "en", kind: "refutation" })).toMatchObject({ status: "ok", cached: false });
+    expect(await service.explain({ facts, locale: "en", kind: "refutation" })).toMatchObject({ status: "ok", cached: false, text: "Qh5 hangs the queen: Nxh5. Check captures first; Nf3 develops." });
     expect(await service.explain({ facts, locale: "en", kind: "refutation" })).toMatchObject({ status: "ok", cached: true });
     expect(calls).toBe(1);
-    text = "Better was Bc4 and Qxf7#.";
+    // A move outside the verified lines is rejected, after one retry.
+    text = answer([{ text: "Better was Bc4 and Qxf7#.", fact_ids: [] }]);
     expect(await service.explain({ facts, locale: "es", kind: "refutation" })).toMatchObject({ status: "rejected" });
+    expect(calls).toBe(3);
   });
 });
 

@@ -4,6 +4,7 @@
  */
 import { Chess } from "chess.js";
 import { applyUci, describeLine } from "./cards.js";
+import { buildClaimFacts } from "../coach/claims.js";
 
 export const PIECE = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
 
@@ -38,6 +39,8 @@ export function buildFacts({ fen, candidateUci = null, punishUci = [], bestUci =
     const line = describeLine(fen, bestUci);
     facts.best = { san: line.san, firstSan: line.san[0] ?? null, materialSwing: line.materialSwing, endsInMate: line.mate };
   }
+  // Numbered facts that every claim of a Claude explanation must cite (shared/coach/claims.js).
+  facts.claims = buildClaimFacts({ fen, playedUci: candidateUci, replyUci: punishUci, bestUci });
   return facts;
 }
 
