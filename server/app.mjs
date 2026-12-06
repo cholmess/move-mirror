@@ -38,7 +38,7 @@ import { createCoachStore } from "./coach/store.mjs";
 import { createPatternStore } from "./patterns/store.mjs";
 import { createPatternService } from "./patterns/service.mjs";
 import { createPatternRouter } from "./patterns/routes.mjs";
-import { createOpenAIPedagogicalCoach } from "./patterns/pedagogical-coach.mjs";
+import { createClaudePedagogicalCoach } from "./patterns/pedagogical-coach.mjs";
 import { createCoachService } from "./coach/service.mjs";
 import { createCoachRouter } from "./coach/routes.mjs";
 import { PATTERNS } from "../shared/patterns/catalog.js";
@@ -101,7 +101,7 @@ function opponentReplySan(fen, playedUci, replyUci) {
   }
 }
 
-export function createApp({ root, env = process.env, startEngine = true, log = console, explainService: injectedExplain = null, importDeps = {} } = {}) {
+export function createApp({ root, env = process.env, startEngine = true, log = console, explainService: injectedExplain = null, pedagogicalCoach: injectedPedagogicalCoach = null, importDeps = {} } = {}) {
   const ROOT = root;
   const mode = resolveMode(env);
   const resolveRoot = (value, fallback) => (value ? path.resolve(ROOT, value) : path.join(ROOT, fallback));
@@ -279,12 +279,34 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       });
     }
 
+    // The pedagogical coach shares the daily LLM cap and the usage log with every other explanation.
+    function cappedPedagogicalCoach(coach) {
+      return {
+        status: () => coach.status(),
+        async generate(packet) {
+          if (events.llmCallsToday() >= LLM_DAILY_LIMIT) throw new Error("coach_llm_daily_limit");
+          const explanationId = randomUUID();
+          try {
+            const result = await coach.generate(packet);
+            record("explanation_shown", { explanationId, kind: "pedagogy", status: "ok", model: result.meta?.model ?? null, apiCall: true,
+              inputTokens: result.meta?.usage?.inputTokens ?? 0, outputTokens: result.meta?.usage?.outputTokens ?? 0 });
+            return result;
+          } catch (error) {
+            const meta = error?.meta;
+            record("explanation_shown", { explanationId, kind: "pedagogy", status: "failed", model: meta?.model ?? null, apiCall: Boolean(meta),
+              inputTokens: meta?.usage?.inputTokens ?? 0, outputTokens: meta?.usage?.outputTokens ?? 0 });
+            throw error;
+          }
+        },
+      };
+    }
+
     const patternService = createPatternService({
       store: createPatternStore(paths.patterns),
       gamesStore,
       evaluate,
       analyzerSignature: () => (engineAvailable && engine ? `${engine.engineVersion}:${engine.engineSha256}:eval-pipeline-v0.2.2` : null),
-      pedagogicalCoach: createOpenAIPedagogicalCoach(),
+      pedagogicalCoach: cappedPedagogicalCoach(injectedPedagogicalCoach ?? createClaudePedagogicalCoach({ enabled: env.MOVE_MIRROR_LLM !== "off" && env.COACH_LLM_ENABLED !== "false" && explainService.status() !== "disabled" })),
     });
     const openingsService = createOpeningsService({
       store: createOpeningsStore(path.join(paths.base, "openings")),

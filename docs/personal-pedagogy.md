@@ -60,13 +60,7 @@ This remains a transparent rules baseline, not learned ranking or causal diagnos
 
 ## Cost and failure controls
 
-LLM use is disabled by default. Set all of the following to enable the OpenAI adapter:
-
-```dotenv
-COACH_LLM_ENABLED=true
-COACH_LLM_MODEL=<model-with-structured-outputs>
-OPENAI_API_KEY=<secret>
-```
+The pedagogical reflection runs on Claude (`server/patterns/pedagogical-coach.mjs`, `pedagogy-prompt-v2`), with the same Anthropic credentials, model (`MOVE_MIRROR_LLM_MODEL`, default `claude-sonnet-5-5`) and per-user daily cap (`MOVE_MIRROR_LLM_DAILY_LIMIT`) as every other explanation, structured output against `PEDAGOGY_JSON_SCHEMA` at low effort with server-side fallback. Each call is recorded as an `explanation_shown` event of kind `pedagogy`. Turn it off with `COACH_LLM_ENABLED=false` (or `MOVE_MIRROR_LLM=off` for every LLM call); `COACH_LLM_MODEL` overrides the model for this call only. Array-size limits are removed from the schema sent to the API and enforced afterwards by `validatePedagogyOutput`.
 
 The API key remains server-side. The reasoning snapshot is captured with the move, but a provider call happens only after engine feedback when the player explicitly presses the pedagogical analysis button. Imports, Stockfish analysis, page loads, and move submissions never trigger the LLM. Repository game IDs are removed from the provider payload; the local result retains the source mapping. Each attempt accepts one immutable pre-feedback answer and one generation. Concurrent identical submissions share the same promise; reloads return the stored result. There are no automatic provider retries. A provider error or invalid schema produces a stored rule-based fallback, preserving the player's answer and avoiding another charge.
 
@@ -76,4 +70,4 @@ The stored metadata contains provider, model, prompt version, latency, and repor
 
 This slice creates a grounded hypothesis, orders explicit probes, challenges directly observable causes against later real games, adapts the next curriculum action, and compiles it into a personal lesson. It does not yet retrieve master-game examples or capture full calculated lines and time usage. It does not let the model invent arbitrary positions or generate engine lines. The selectors are transparent heuristics over verified personal positions, not learned causal discovery. Real-game recurrence alone cannot prove a cognitive cause: the temporal gate, discriminating probe, blind holdout, distinct-game threshold, and explicit alternatives are all required before the product uses the word supported.
 
-All tests use a fake provider. Do not enable the real adapter in test or CI environments.
+All tests use a fake client. Do not enable the real adapter in test or CI environments (`MOVE_MIRROR_LLM=off`).
