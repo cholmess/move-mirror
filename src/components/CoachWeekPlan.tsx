@@ -20,8 +20,14 @@ export function CoachWeekPlan({ onStart, busy }: { onStart: () => void; busy?: b
     <h2>{t("plan.title")}</h2>
     <p className="coach-plan-focus" data-testid="coach-plan-focus">{t("plan.focus", { name: focusName })}</p>
     <p className="muted small">{t("plan.why", { errors: plan.focus.why.errors, per100: fmt(plan.focus.why.per100) })}</p>
+    {plan.brain?.tactical && <p className="small" data-testid="coach-plan-brain">
+      {t("plan.brain.curriculum", { action: t(`patterns:curriculum.action.${plan.brain.tactical.action}`) })}{" "}
+      {t(`patterns:curriculum.reason.${plan.brain.tactical.reasonKey}`, { defaultValue: "" })}
+      {plan.brain.tactical.hypothesis && <> {t("plan.brain.hypothesis", { statement: plan.brain.tactical.hypothesis.statement })}</>}
+    </p>}
 
-    {plan.strategy && <p data-testid="coach-plan-strategy">{t("plan.strategy", { name: t(`strategy:theme.${plan.strategy.themeId}.name`) })} · <Link to="/strategy">{t("plan.strategyCta")}</Link></p>}
+    {plan.strategy && <p data-testid="coach-plan-strategy">{t("plan.strategy", { name: t(`strategy:theme.${plan.strategy.themeId}.name`) })} · <Link to="/strategy">{t("plan.strategyCta")}</Link>
+      {plan.brain?.strategy && <><br /><span className="muted small" data-testid="coach-plan-strategy-status">{t(`plan.brain.strategy.${plan.brain.strategy.status}`, { right: plan.brain.strategy.evidence.readingsCorrect, total: plan.brain.strategy.evidence.readings })}</span></>}</p>}
 
     {p && <div className="coach-plan-check" data-testid="coach-plan-verdict">
       <h3>{t("plan.checkTitle")}</h3>

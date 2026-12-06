@@ -242,7 +242,17 @@
     "strategy": "Strategic theme of the week: {{name}}",
     "strategyDrills": "Plan positions for that theme: {{done}} done, {{correct}} right",
     "strategyCta": "See the lesson",
-    "strategyReadings": "board reading right in {{correct}} of {{done}}"
+    "strategyReadings": "board reading right in {{correct}} of {{done}}",
+    "brain": {
+      "curriculum": "From your training plan: {{action}}.",
+      "hypothesis": "Working hypothesis: {{statement}}",
+      "strategy": {
+        "candidate": "For now a suspicion: it comes from your games, and your find-the-plan answers will confirm it.",
+        "tentative": "Your answers do not settle it yet: board reading right in {{right}} of {{total}}.",
+        "supported": "Confirmed by your answers: board reading right in only {{right}} of {{total}}.",
+        "contradicted": "Your answers say you understand this theme ({{right}} of {{total}}); the coach moves on."
+      }
+    }
   },
   "socratic": {
     "prompt": "From your game (move {{n}}). Before you move, read the position the way your coach would.",

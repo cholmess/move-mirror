@@ -20,6 +20,7 @@ import { buildWeeklyPlan } from "../../shared/daily/plan.js";
 import { isoWeek } from "../../shared/daily/metrics.js";
 import { planQuestions, checkPlanAnswers, planGrade, CONFIDENCE } from "../../shared/strategy/socratic.js";
 import { positionFacts, lineSan } from "../../shared/strategy/themes.js";
+import { buildCoachBrain } from "../../shared/coach/brain.js";
 
 export const REVIEW_CAUSES = ["not_seen", "seen_misjudged", "time_pressure", "no_plan", "other"];
 const ACCEPTED = new Set(["verified_best", "verified_acceptable"]);
@@ -86,9 +87,14 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     return new Set(fresh.map(c => c.id));
   }
 
+  /** One brain for every surface: curriculum slots for patterns, strategic themes as hypotheses (shared/coach/brain.js). */
+  function brain() {
+    const strategy = (() => { try { return strategySummary ? strategySummary() : null; } catch { return null; } })();
+    return { value: buildCoachBrain({ patternSummary: patterns.summary(), strategySummary: strategy, log: store.read().log }), strategy };
+  }
+
   function patternWeights() {
-    const summary = patterns.summary();
-    const weights = Object.fromEntries(summary.patterns.filter(p => p.status !== "no_evidence").map(p => [p.id, p.errors]));
+    const weights = { ...brain().value.weights };
     // The coach plan's focus for this week comes first: its drills lead the new own mistakes and the puzzles.
     const focus = store.read().plans?.[isoWeek(now())]?.patternId;
     if (focus) weights[focus] = ((weights[focus] ?? 0) + 1) * FOCUS_WEIGHT;
@@ -391,11 +397,11 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
   function plan() {
     const rows = patterns.decisionRows(); const state = store.read(); const week = isoWeek(now());
     const games = playerGames();
-    const value = buildWeeklyPlan({ rows, games, log: state.log, reviews: state.reviews, patternIds, locked: state.plans?.[week] ?? null, now: now() });
-    // The strategic theme of the week: the player's most repeated quiet inaccuracy, also locked for the week.
-    const strategy = (() => { try { return strategySummary ? strategySummary() : null; } catch { return null; } })();
+    const { value: coach, strategy } = brain();
+    const value = buildWeeklyPlan({ rows, games, log: state.log, reviews: state.reviews, patternIds, locked: state.plans?.[week] ?? null, preferred: coach.preferredFocus, now: now() });
+    // The strategic theme of the week comes from the brain (supported hypotheses first), also locked for the week.
     const lockedTheme = state.plans?.[week]?.strategyTheme ?? null;
-    const themeId = lockedTheme ?? strategy?.focus ?? null;
+    const themeId = lockedTheme ?? coach.strategy.themeId ?? null;
     const themeRow = strategy?.themes?.find(t => t.id === themeId) ?? null;
     value.strategy = themeId ? { themeId, errors: themeRow?.errors ?? 0, per100: themeRow?.per100 ?? null, practicePositions: themeRow?.practicePositions ?? 0 } : null;
     const strategyAnswers = state.log.filter(e => e.kind === "answer" && isoWeek(e.at) === week && e.strategyTheme && e.strategyTheme === themeId);
@@ -412,6 +418,11 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     }
     const cards = Object.values(store.read().cards).filter(c => c.source === "own" && value.focus && c.patternId === value.focus.patternId);
     const recentGame = games.find(g => rows.some(r => r.gameId === g.id && r.patternId === value.focus?.patternId));
+    const tactic = value.focus && coach.tactical.primary?.patternId === value.focus.patternId ? coach.tactical.primary : null;
+    value.brain = { version: coach.version, focusSource: tactic ? "curriculum" : value.focus ? "recent_errors" : null,
+      tactical: tactic ? { action: tactic.action, reasonKey: tactic.reasonKey, hypothesis: tactic.hypothesis } : null,
+      strategy: coach.strategy.hypotheses.find(h => h.themeId === themeId) ?? null,
+      support: coach.tactical.support?.patternId ?? null, maintenance: coach.tactical.maintenance?.patternId ?? null };
     return { ...value, drills: { total: cards.length, due: cards.filter(c => c.state && Date.parse(c.state.due) <= now()).length, fresh: cards.filter(c => !c.state).length },
       exampleGameId: recentGame?.id ?? null };
   }

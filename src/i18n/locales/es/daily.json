@@ -242,7 +242,17 @@
     "strategy": "Tema estratégico de la semana: {{name}}",
     "strategyDrills": "Posiciones de plan de ese tema: {{done}} hechas, {{correct}} bien",
     "strategyCta": "Ver la lección",
-    "strategyReadings": "lectura del tablero bien en {{correct}} de {{done}}"
+    "strategyReadings": "lectura del tablero bien en {{correct}} de {{done}}",
+    "brain": {
+      "curriculum": "Según tu plan de entrenamiento: {{action}}.",
+      "hypothesis": "Hipótesis de trabajo: {{statement}}",
+      "strategy": {
+        "candidate": "Por ahora es una sospecha: sale de tus partidas y la confirman tus respuestas en «encuentra el plan».",
+        "tentative": "Tus respuestas no lo aclaran todavía: lectura del tablero bien en {{right}} de {{total}}.",
+        "supported": "Confirmado por tus respuestas: lectura del tablero bien en solo {{right}} de {{total}}.",
+        "contradicted": "Tus respuestas dicen que este tema ya lo entiendes ({{right}} de {{total}}); el coach pasa a otro."
+      }
+    }
   },
   "socratic": {
     "prompt": "De tu partida (jugada {{n}}). Antes de mover, lee la posición como lo haría tu coach.",
