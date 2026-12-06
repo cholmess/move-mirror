@@ -247,7 +247,7 @@
       "curriculum": "Según tu plan de entrenamiento: {{action}}.",
       "hypothesis": "Hipótesis de trabajo: {{statement}}",
       "strategy": {
-        "candidate": "Por ahora es una sospecha: sale de tus partidas y la confirman tus respuestas en «encuentra el plan».",
+        "candidate": "Por ahora es una sospecha: sale de tus partidas y la confirman tus respuestas en posiciones nuevas de «encuentra el plan».",
         "tentative": "Tus respuestas no lo aclaran todavía: lectura del tablero bien en {{right}} de {{total}}.",
         "supported": "Confirmado por tus respuestas: lectura del tablero bien en solo {{right}} de {{total}}.",
         "contradicted": "Tus respuestas dicen que este tema ya lo entiendes ({{right}} de {{total}}); el coach pasa a otro."
@@ -298,7 +298,8 @@
       "rightMoveWrongReason": "La jugada era buena, pero la lectura del tablero falló: vuelve antes para afianzarla.",
       "rightReasonWrongMove": "Leíste bien la posición, pero la jugada no siguió esa idea.",
       "neither": "Esta vez ni la lectura ni la jugada: mira las casillas en verde.",
-      "wrongMove": "La jugada no era la mejor."
+      "wrongMove": "La jugada no era la mejor.",
+      "rightMoveNoReading": "Buena jugada. Dejaste preguntas del tablero sin responder, así que no sabemos si la lectura también era buena."
     },
     "assess": {
       "matches": "El coach: tu plan es la idea del motor.",

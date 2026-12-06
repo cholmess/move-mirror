@@ -44,7 +44,7 @@ export function PlanQuestions({ questions, answers, setAnswers, active, setActiv
 export function PlanResult({ plan }: { plan: NonNullable<DrillFeedback["plan"]> }) {
   const { t } = useTranslation("daily");
   const verdict = plan.decisionCorrect
-    ? plan.reasoningCorrect === false ? "rightMoveWrongReason" : "both"
+    ? plan.reasoningCorrect === false ? "rightMoveWrongReason" : plan.reasoningCorrect === null ? "rightMoveNoReading" : "both"
     : plan.reasoningCorrect ? "rightReasonWrongMove" : plan.reasoningCorrect === false ? "neither" : "wrongMove";
   return <div className="plan-result" data-testid="plan-result">
     <p><strong>{t(`socratic.verdict.${verdict}`)}</strong></p>

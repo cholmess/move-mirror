@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCoachBrain, pickStrategyTheme, strategyHypothesis } from "./brain.js";
+import { buildCoachBrain, pickStrategyTheme, strategyEvidence, strategyHypothesis } from "./brain.js";
 import { buildWeeklyPlan } from "../daily/plan.js";
 
 const answer = (theme, correct, reasoningCorrect) => ({ kind: "answer", strategyTheme: theme, correct, reasoningCorrect, at: "2026-12-01T10:00:00Z" });
@@ -54,5 +54,43 @@ describe("coach brain", () => {
     expect(buildWeeklyPlan({ rows, games, patternIds: ids, now }).focus.patternId).toBe("closed-center");
     expect(buildWeeklyPlan({ rows, games, patternIds: ids, preferred: "piece-loss", now }).focus.patternId).toBe("piece-loss");
     expect(buildWeeklyPlan({ rows, games, patternIds: ids, preferred: "piece-loss", locked: { patternId: "closed-center", setAt: "x" }, now }).focus.patternId).toBe("closed-center");
+  });
+});
+
+describe("evidence integrity for strategic hypotheses", () => {
+  const theme = { id: "piece-activity", errors: 5 };
+  const a = (cardId, over = {}) => ({ kind: "answer", strategyTheme: "piece-activity", cardId, correct: true, reasoningCorrect: true, planAnswered: true, revealed: false, at: "2026-12-01T10:00:00Z", ...over });
+
+  it("counts four attempts at one position as one observation, the rest as practice", () => {
+    const log = [a("p1", { priorReps: 0 }), a("p1", { priorReps: 1 }), a("p1", { priorReps: 2 }), a("p1", { priorReps: 3 })];
+    const h = strategyHypothesis(theme, log);
+    expect(h.status).toBe("candidate");
+    expect(h.evidence).toMatchObject({ positions: 1, practice: { attempts: 3, correct: 3 } });
+    // Without priorReps (older logs) the first appearance of a card is its first exposure.
+    expect(strategyEvidence(log.map(({ priorReps, ...e }) => e), "piece-activity").observations).toHaveLength(1);
+  });
+
+  it("never counts a revealed solution as mastery, and burns that position", () => {
+    const log = [a("p1", { revealed: true, correct: false, reasoningCorrect: null }), a("p1", { priorReps: 1 }), a("p2"), a("p3"), a("p4")];
+    const h = strategyHypothesis(theme, log);
+    expect(h.evidence).toMatchObject({ positions: 3, revealed: 1, practice: { attempts: 1 } });
+    expect(h.status).toBe("candidate");
+  });
+
+  it("treats blank board questions as unknown, not wrong", () => {
+    const log = ["p1", "p2", "p3", "p4"].map((id) => a(id, { planAnswered: false, reasoningCorrect: null }));
+    const h = strategyHypothesis(theme, log);
+    expect(h.status).toBe("candidate");
+    expect(h.evidence).toMatchObject({ positions: 4, readings: 0, unanswered: 4 });
+  });
+
+  it("sets a theme aside only on unseen positions, and reopens it with new misses", () => {
+    const fine = ["p1", "p2", "p3", "p4"].map((id) => a(id));
+    expect(strategyHypothesis(theme, fine).status).toBe("contradicted");
+    const later = ["p5", "p6", "p7", "p8", "p9", "p10"].map((id) => a(id, { reasoningCorrect: false, correct: false }));
+    const h = strategyHypothesis(theme, [...fine, ...later]);
+    expect(h.status).toBe("supported");
+    expect(h.evidence).toMatchObject({ positions: 8, totalPositions: 10 });
+    expect(h.evidence.stages).toMatchObject({ generalization: "not_measured", transfer: "not_measured" });
   });
 });

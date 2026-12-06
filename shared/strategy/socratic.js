@@ -89,14 +89,16 @@ export function planQuestions({ fen, theme }) {
 
 /**
  * Checks the answers. Returns per-question results and an overall reasoning verdict over the checked questions:
- * true (all right), false (any wrong or unanswered), or null (nothing checkable in this position).
+ * true (all right), false (any answered wrong), or null (nothing checkable, or a question left blank).
  */
 export function checkPlanAnswers(questions, answers = {}) {
   const results = questions.filter((q) => q.accepted).map((q) => {
     const given = answers[q.id] ?? null;
     return { id: q.id, given, accepted: q.accepted, correct: given !== null && q.accepted.includes(String(given)) };
   });
-  return { results, reasoningCorrect: results.length ? results.every((r) => r.correct) : null };
+  // A question left blank shows nothing about understanding: the reading is then unknown (null), not wrong.
+  const unanswered = results.filter((r) => r.given === null).length;
+  return { results, unanswered, reasoningCorrect: results.length && !unanswered ? results.every((r) => r.correct) : null };
 }
 
 /** SRS grade for a plan card: a right move with wrong reasons is "hard", so it comes back sooner. */
