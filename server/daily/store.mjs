@@ -6,7 +6,7 @@ export const DAILY_VERSION = "daily-training-v1";
 /** Daily drill state: cards with SRS state, sessions, answer log and post-game reviews. */
 export function createDailyStore(root) {
   const file = path.join(root, "state.json");
-  const initial = () => ({ version: DAILY_VERSION, cards: {}, sessions: [], log: [], reviews: {}, updatedAt: null });
+  const initial = () => ({ version: DAILY_VERSION, cards: {}, sessions: [], log: [], reviews: {}, plans: {}, updatedAt: null });
   let state = null;
   function read() {
     if (!state) {

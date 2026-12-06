@@ -183,5 +183,60 @@
     "byControl": "Por ritmo",
     "noCause": "Todavía no hay revisiones.",
     "descriptive": "Solo descriptivo: muestra qué cambió, no qué lo causó."
+  },
+  "think": {
+    "ask": "Tu análisis: ¿qué pensaste en este momento de la partida?",
+    "hint": "Escríbelo o díctalo con tus palabras, antes de ver el motor: qué jugadas miraste, qué querías hacer y qué podía hacer tu rival. Es opcional.",
+    "placeholder": "Ej.: Quería atacar f7 con la dama. No miré qué podía comer el caballo…",
+    "dictate": "Dictar",
+    "stop": "Parar",
+    "listening": "Escuchando… habla con normalidad. Puedes nombrar casillas como «efe tres».",
+    "micError": {
+      "denied": "El navegador no dio permiso para usar el micrófono.",
+      "failed": "No se pudo usar el dictado. Puedes escribirlo."
+    },
+    "voicePrivacy": "El dictado usa el reconocimiento de voz de tu navegador. MoveMirror solo guarda el texto, nunca el audio.",
+    "yours": "Tu análisis",
+    "dictated": "dictado",
+    "check": {
+      "opponent": "Miraste lo que podía hacer el rival (jaques, capturas, amenazas)",
+      "reply": "Nombraste la respuesta que te castigó",
+      "candidates_one": "Nombraste {{count}} jugada candidata",
+      "candidates_other": "Nombraste {{count}} jugadas candidatas"
+    },
+    "coachTitle": "Lo que dice el coach de tu forma de pensar",
+    "coachAsk": "¿Qué opina el coach de mi análisis?"
+  },
+  "plan": {
+    "title": "Tu plan de la semana",
+    "noFocus": "Todavía no hay suficientes errores analizados en las últimas 4 semanas para elegir un foco. Juega y trae tus partidas: el plan aparece con 3 errores del mismo tipo.",
+    "focus": "Foco de esta semana: {{name}}",
+    "why": "Lo elegimos porque es tu error más repetido en las últimas 4 semanas: {{errors}} veces ({{per100}} por cada 100 jugadas). Se mantiene toda la semana.",
+    "checkTitle": "¿Está bajando?",
+    "verdict": {
+      "better": "Mejorando.",
+      "same": "Igual que antes.",
+      "worse": "Peor que antes.",
+      "not_enough": "Aún no se puede saber."
+    },
+    "compare": "Últimos 7 días: {{recent}} por cada 100 jugadas, frente a {{baseline}} en las 4 semanas anteriores.",
+    "notEnough": "Hacen falta más partidas: {{recent}} de {{needRecent}} jugadas en los últimos 7 días y {{baseline}} de {{needBaseline}} en las 4 semanas anteriores.",
+    "historyCaption": "Este error por cada 100 jugadas, por semana",
+    "per100": "/100",
+    "decimal": ",",
+    "commitTitle": "Tus compromisos",
+    "trainingDays": "Entrenar {{target}} días: llevas {{done}}",
+    "focusDrills": "Ejercicios del foco con tus posiciones: {{done}} hechos, {{correct}} bien ({{available}} disponibles)",
+    "reviews": "Revisar tus partidas de la semana: {{done}} de {{total}}",
+    "reviewsNone": "Revisar tus partidas de la semana: aún no hay partidas analizadas esta semana",
+    "analyses": "Contar tu análisis en {{target}} momentos (texto o audio): llevas {{done}}",
+    "thinkingTitle": "Cómo estás pensando",
+    "thinkingOpponent_one": "Miraste al rival en el {{pct}} % de tu {{count}} análisis de esta semana.",
+    "thinkingOpponent_other": "Miraste al rival en el {{pct}} % de tus {{count}} análisis de esta semana.",
+    "thinkingReply": "Viste la respuesta que te castigó en el {{pct}} %.",
+    "thinkingCandidates": "Nombraste {{n}} candidatas de media.",
+    "start": "Entrenar hoy (el foco va primero)",
+    "reviewCta": "Revisar partidas",
+    "descriptive": "Solo descriptivo: muestra si el error baja en tus partidas, no por qué."
   }
 }

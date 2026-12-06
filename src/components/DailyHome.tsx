@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { fetchDailyOverview, startDailySession, syncRecentGames, type DailyOverview } from "../api/dailyClient";
 import { WeeklyProgress } from "./WeeklyProgress";
+import { CoachWeekPlan } from "./CoachWeekPlan";
 
 /** Compact entry point shown on the home page: one button, no decisions. */
 export function DailyHero() {
@@ -58,6 +59,7 @@ export function DailyHome() {
         </> : <button type="button" className="btn primary" disabled={busy} onClick={() => void start()} data-testid="daily-start">{active ? t("home.resume") : t("home.start")}</button>}
       </div>
     </section>
+    <CoachWeekPlan onStart={() => void start()} busy={busy} />
     {!overview.bank.available && <p className="muted small" data-testid="bank-missing">{t("home.bankMissing")}</p>}
     {overview.bank.source === "fixture" && <p className="muted small">{t("home.bankFixture")}</p>}
     <section className="card">

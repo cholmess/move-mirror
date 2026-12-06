@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Chess } from "chess.js";
 import { PlayBoard } from "./PlayBoard";
 import { DrillExplanation, FactsSummary } from "./DrillExplanation";
+import { ThinkAloudInput, ThinkAloudReview } from "./ThinkAloud";
 import {
   answerReviewMoment, explainReviewMoment, fetchGameReview, fetchReviewGames,
   type GameReview as GameReviewData, type ReviewGameRow,
@@ -45,6 +46,8 @@ export function GameReview() {
   const [tryUci, setTryUci] = useState<string | null>(null);
   const [skipTry, setSkipTry] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [thought, setThought] = useState("");
+  const [thoughtSource, setThoughtSource] = useState<"text" | "voice">("text");
   useEffect(() => {
     fetchGameReview(gameId).then(d => { setData(d); const first = d.moments.findIndex(m => !m.answered); setIndex(first === -1 ? 0 : first); }).catch(() => setData(null));
   }, [gameId]);
@@ -55,9 +58,9 @@ export function GameReview() {
   const trySan = tryUci ? (() => { try { return new Chess(moment.fen).move({ from: tryUci.slice(0, 2), to: tryUci.slice(2, 4), promotion: tryUci[4] })?.san ?? null; } catch { return null; } })() : null;
   async function answer(cause: string) {
     setBusy(true);
-    try { setData(await answerReviewMoment(gameId, index, { tryUci, cause })); } finally { setBusy(false); }
+    try { setData(await answerReviewMoment(gameId, index, { tryUci, cause, thought: thought.trim() || null, thoughtSource })); } finally { setBusy(false); }
   }
-  function goNext() { setIndex(i => i + 1); setTryUci(null); setSkipTry(false); }
+  function goNext() { setIndex(i => i + 1); setTryUci(null); setSkipTry(false); setThought(""); setThoughtSource("text"); }
   const isLast = index === data.moments.length - 1;
   const a = moment.answer;
   return <div className="page" data-testid="game-review">
@@ -77,6 +80,7 @@ export function GameReview() {
             <button type="button" className="btn ghost" onClick={() => setSkipTry(true)}>{t("review.skipTry")}</button>
           </> : <>
             {trySan && <p className="mono">{t("review.tried", { move: trySan })}</p>}
+            <ThinkAloudInput value={thought} onChange={setThought} onSourceChange={setThoughtSource} disabled={busy} />
             <p className="daily-prompt">{t("review.askCause")}</p>
             <div className="cause-choices" role="group" aria-label={t("review.askCause")}>
               {CAUSES.map(c => <button key={c} type="button" className="btn" disabled={busy} onClick={() => void answer(c)} data-testid={`cause-${c}`}>{t(`review.causes.${c}`)}</button>)}
@@ -89,6 +93,7 @@ export function GameReview() {
           {a.facts.punish?.firstSan && <p>{t("review.punish", { move: a.facts.punish.firstSan })}</p>}
           {a.facts.best && <p className="mono">{t("review.best", { line: a.facts.best.san.slice(0, 5).join(" ") })}</p>}
           <FactsSummary facts={a.facts} />
+          {a.thought && <ThinkAloudReview key={`think-${index}`} gameId={gameId} index={index} thought={a.thought} source={a.thoughtSource} read={a.thoughtRead} coach={a.coach} />}
           <DrillExplanation key={index} showFacts={false} load={() => explainReviewMoment(gameId, index, i18n.language)} />
           {isLast ? <div className="card"><h2>{t("review.done")}</h2><p className="muted">{t("review.doneHint")}</p><Link className="btn primary" to="/daily">{t("session.backHome")}</Link></div>
             : <button type="button" className="btn primary" onClick={goNext} data-testid="review-next">{t("review.nextMoment")}</button>}

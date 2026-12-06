@@ -51,9 +51,26 @@ export interface ReviewGameRow {
   id: string; startedAt: string; rating: number | null; opponent: string | null; opponentRating: number | null; color: "white" | "black";
   outcome: "win" | "loss" | "draw"; control: string; analysed: boolean; moments: number; reviewed: boolean; started: boolean;
 }
+export interface ThoughtRead { mentionsOpponent: boolean; sawReply: boolean | null; candidates: string[]; words: number }
+export interface CoachAssessment { consideredOpponent: boolean; sawPunishingReply: boolean; candidatesNamed: number; hadPlan: boolean }
+export interface CoachFeedback { status: string; text: string | null; assessment: CoachAssessment | null; locale: string; explanationId?: string | null }
 export interface ReviewMoment {
   index: number; fen: string; moveNumber: number; color: "white" | "black"; patternId: string; answered: boolean;
-  answer: null | { cause: string; trySan: string | null; tryStatus: string | null; facts: ExplainFacts };
+  answer: null | { cause: string; trySan: string | null; tryStatus: string | null; facts: ExplainFacts;
+    thought: string | null; thoughtSource: "text" | "voice" | null; thoughtRead: ThoughtRead | null; coach: CoachFeedback | null };
+}
+export interface ThinkingStats { analyses: number; voice: number; consideredOpponentPct: number | null; sawReplyPct: number | null; avgCandidates: number | null }
+export interface RateWindow { games: number; decisions: number; errors: number; per100: number | null }
+export interface WeeklyPlan {
+  version: string; week: string;
+  focus: null | { patternId: string; setAt: string; why: { errors: number; decisions: number; per100: number | null } };
+  progress: null | { recent: RateWindow; baseline: RateWindow; verdict: "better" | "same" | "worse" | "not_enough";
+    history: Array<{ week: string; decisions: number; errors: number; per100: number | null }> };
+  commitments: { trainingDays: { done: number; target: number }; focusDrills: { done: number; correct: number };
+    reviews: { done: number; total: number }; analyses: { done: number; target: number } };
+  thinking: { week: ThinkingStats; before: ThinkingStats };
+  rules: { recentDays: number; baselineDays: number; minRecentDecisions: number; minBaselineDecisions: number };
+  drills: { total: number; due: number; fresh: number }; exampleGameId: string | null;
 }
 export interface GameReview { game: ReviewGameRow; analysed: boolean; completedAt: string | null; moments: ReviewMoment[] }
 export interface MoveResult { status: "continue" | "correct" | "failed" | "unverified"; replySan?: string | null; item: DrillItem }
@@ -77,5 +94,7 @@ export const finishDailySession = (id: string) => request<DailySession>(`/sessio
 export const explainDrill = (id: string, index: number, locale: string) => request<ExplainResult>(`/session/${id}/explain`, { index, locale });
 export const fetchReviewGames = () => request<{ games: ReviewGameRow[] }>("/reviews");
 export const fetchGameReview = (gameId: string) => request<GameReview>(`/reviews/${gameId}`);
-export const answerReviewMoment = (gameId: string, index: number, body: { tryUci: string | null; cause: string }) => request<GameReview>(`/reviews/${gameId}/${index}`, body);
+export const answerReviewMoment = (gameId: string, index: number, body: { tryUci: string | null; cause: string; thought?: string | null; thoughtSource?: "text" | "voice" }) => request<GameReview>(`/reviews/${gameId}/${index}`, body);
+export const coachReviewMoment = (gameId: string, index: number, locale: string) => request<{ read: ThoughtRead; coach: CoachFeedback }>(`/reviews/${gameId}/${index}/coach`, { locale });
+export const fetchWeeklyPlan = () => request<WeeklyPlan>("/plan");
 export const explainReviewMoment = (gameId: string, index: number, locale: string) => request<ExplainResult>(`/reviews/${gameId}/${index}/explain`, { locale });

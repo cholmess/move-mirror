@@ -183,5 +183,60 @@
     "byControl": "Nach Bedenkzeit",
     "noCause": "Noch keine Nachbesprechungen.",
     "descriptive": "Nur beschreibend: zeigt, was sich geändert hat, nicht warum."
+  },
+  "think": {
+    "ask": "Deine Analyse: Was hast du in diesem Moment der Partie gedacht?",
+    "hint": "Schreib oder diktiere es in deinen Worten, bevor du die Engine siehst: welche Züge du angeschaut hast, was du vorhattest und was dein Gegner tun konnte. Freiwillig.",
+    "placeholder": "Z. B.: Ich wollte f7 mit der Dame angreifen. Ich habe nicht geprüft, was der Springer schlagen kann…",
+    "dictate": "Diktieren",
+    "stop": "Stopp",
+    "listening": "Ich höre zu… sprich ganz normal. Felder kannst du wie „ef drei“ sagen.",
+    "micError": {
+      "denied": "Der Browser hat das Mikrofon nicht erlaubt.",
+      "failed": "Diktieren ist nicht verfügbar. Du kannst es eintippen."
+    },
+    "voicePrivacy": "Das Diktieren nutzt die Spracherkennung deines Browsers. MoveMirror speichert nur den Text, nie das Audio.",
+    "yours": "Deine Analyse",
+    "dictated": "diktiert",
+    "check": {
+      "opponent": "Du hast geprüft, was der Gegner tun kann (Schachs, Schlagzüge, Drohungen)",
+      "reply": "Du hast die Antwort genannt, die dich bestraft hat",
+      "candidates_one": "Du hast {{count}} Kandidatenzug genannt",
+      "candidates_other": "Du hast {{count}} Kandidatenzüge genannt"
+    },
+    "coachTitle": "Was der Coach zu deinem Denken sagt",
+    "coachAsk": "Was sagt der Coach zu meiner Analyse?"
+  },
+  "plan": {
+    "title": "Dein Wochenplan",
+    "noFocus": "Aus den letzten 4 Wochen gibt es noch nicht genug analysierte Fehler für einen Schwerpunkt. Spiel und hol deine Partien: Der Plan erscheint nach 3 Fehlern derselben Art.",
+    "focus": "Schwerpunkt dieser Woche: {{name}}",
+    "why": "Gewählt, weil es dein häufigster Fehler der letzten 4 Wochen ist: {{errors}}-mal ({{per100}} pro 100 Züge). Er bleibt die ganze Woche.",
+    "checkTitle": "Wird es weniger?",
+    "verdict": {
+      "better": "Besser.",
+      "same": "Wie vorher.",
+      "worse": "Schlechter als vorher.",
+      "not_enough": "Noch zu früh."
+    },
+    "compare": "Letzte 7 Tage: {{recent}} pro 100 Züge, gegenüber {{baseline}} in den 4 Wochen davor.",
+    "notEnough": "Mehr Partien nötig: {{recent}} von {{needRecent}} Zügen in den letzten 7 Tagen und {{baseline}} von {{needBaseline}} in den 4 Wochen davor.",
+    "historyCaption": "Dieser Fehler pro 100 Züge, nach Woche",
+    "per100": "/100",
+    "decimal": ",",
+    "commitTitle": "Deine Vorsätze",
+    "trainingDays": "An {{target}} Tagen trainieren: bisher {{done}}",
+    "focusDrills": "Übungen zum Schwerpunkt aus deinen Stellungen: {{done}} gemacht, {{correct}} richtig ({{available}} verfügbar)",
+    "reviews": "Partien dieser Woche durchgehen: {{done}} von {{total}}",
+    "reviewsNone": "Partien dieser Woche durchgehen: noch keine analysierten Partien diese Woche",
+    "analyses": "Bei {{target}} Momenten deine Analyse geben (Text oder Sprache): bisher {{done}}",
+    "thinkingTitle": "Wie du denkst",
+    "thinkingOpponent_one": "Du hast in {{pct}} % deiner {{count}} Analyse diese Woche auf den Gegner geschaut.",
+    "thinkingOpponent_other": "Du hast in {{pct}} % deiner {{count}} Analysen diese Woche auf den Gegner geschaut.",
+    "thinkingReply": "Die bestrafende Antwort hast du in {{pct}} % gesehen.",
+    "thinkingCandidates": "Im Schnitt hast du {{n}} Kandidaten genannt.",
+    "start": "Heute trainieren (Schwerpunkt zuerst)",
+    "reviewCta": "Partien durchgehen",
+    "descriptive": "Nur beschreibend: zeigt, ob der Fehler in deinen Partien seltener wird, nicht warum."
   }
 }

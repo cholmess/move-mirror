@@ -106,7 +106,7 @@
     "privacy": {
       "summary": "Privacy: what we store and how to delete it",
       "stored": "We store your display name, your Chess.com and Lichess usernames, the public games we import and what you do in the app (sessions, exercises, ratings and any problems you report).",
-      "claude": "To write explanations we send Claude (Anthropic) the position, the moves and your rating range, never your name or usernames.",
+      "claude": "To write explanations we send Claude (Anthropic) the position, the moves and your rating range, never your name or usernames. If you ask the coach about your own analysis, we also send the text you typed or dictated. Dictation audio is handled by your browser and we never store it.",
       "where": "The data lives on a server in Germany. Only the person running the pilot sees it, and only to improve MoveMirror.",
       "delete": "If you want everything deleted, ask the person who invited you: it is removed from the server at once and from backups within 60 days."
     }

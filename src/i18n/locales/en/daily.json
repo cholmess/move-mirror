@@ -183,5 +183,60 @@
     "byControl": "By time control",
     "noCause": "No reviews yet.",
     "descriptive": "Descriptive only: it shows what changed, not what caused it."
+  },
+  "think": {
+    "ask": "Your analysis: what were you thinking at this moment of the game?",
+    "hint": "Type or dictate it in your own words, before you see the engine: which moves you looked at, what you wanted to do and what your opponent could do. Optional.",
+    "placeholder": "E.g. I wanted to attack f7 with the queen. I didn't check what the knight could take…",
+    "dictate": "Dictate",
+    "stop": "Stop",
+    "listening": "Listening… speak normally. You can say squares like \"eff three\".",
+    "micError": {
+      "denied": "The browser did not allow the microphone.",
+      "failed": "Dictation is not available. You can type instead."
+    },
+    "voicePrivacy": "Dictation uses your browser's speech recognition. MoveMirror keeps only the text, never the audio.",
+    "yours": "Your analysis",
+    "dictated": "dictated",
+    "check": {
+      "opponent": "You looked at what the opponent could do (checks, captures, threats)",
+      "reply": "You named the reply that punished you",
+      "candidates_one": "You named {{count}} candidate move",
+      "candidates_other": "You named {{count}} candidate moves"
+    },
+    "coachTitle": "What the coach says about your thinking",
+    "coachAsk": "What does the coach think of my analysis?"
+  },
+  "plan": {
+    "title": "Your plan for the week",
+    "noFocus": "There are not enough analysed mistakes from the last 4 weeks to pick a focus yet. Play and fetch your games: the plan appears after 3 mistakes of the same kind.",
+    "focus": "This week's focus: {{name}}",
+    "why": "Chosen because it is your most repeated mistake in the last 4 weeks: {{errors}} times ({{per100}} per 100 moves). It stays for the whole week.",
+    "checkTitle": "Is it going down?",
+    "verdict": {
+      "better": "Improving.",
+      "same": "Same as before.",
+      "worse": "Worse than before.",
+      "not_enough": "Too early to tell."
+    },
+    "compare": "Last 7 days: {{recent}} per 100 moves, against {{baseline}} in the 4 weeks before.",
+    "notEnough": "More games needed: {{recent}} of {{needRecent}} moves in the last 7 days and {{baseline}} of {{needBaseline}} in the 4 weeks before.",
+    "historyCaption": "This mistake per 100 moves, by week",
+    "per100": "/100",
+    "decimal": ".",
+    "commitTitle": "Your commitments",
+    "trainingDays": "Train on {{target}} days: {{done}} so far",
+    "focusDrills": "Focus drills from your own positions: {{done}} done, {{correct}} right ({{available}} available)",
+    "reviews": "Review this week's games: {{done}} of {{total}}",
+    "reviewsNone": "Review this week's games: no analysed games this week yet",
+    "analyses": "Give your own analysis on {{target}} moments (text or voice): {{done}} so far",
+    "thinkingTitle": "How you are thinking",
+    "thinkingOpponent_one": "You looked at the opponent in {{pct}}% of your {{count}} analysis this week.",
+    "thinkingOpponent_other": "You looked at the opponent in {{pct}}% of your {{count}} analyses this week.",
+    "thinkingReply": "You saw the punishing reply in {{pct}}%.",
+    "thinkingCandidates": "You named {{n}} candidates on average.",
+    "start": "Train today (focus first)",
+    "reviewCta": "Review games",
+    "descriptive": "Descriptive only: it shows whether the mistake goes down in your games, not why."
   }
 }
