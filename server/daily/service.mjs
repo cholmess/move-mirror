@@ -236,7 +236,9 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
       ...(planCheck ? { plan: { decisionCorrect: correct, reasoningCorrect: planCheck.reasoningCorrect, results: planCheck.results, confidence: item.plan?.confidence ?? null } } : {}) };
     s.log.push({ kind: "answer", at: new Date(now()).toISOString(), sessionId: session.id, cardId: card.id, source: card.source,
       cardKind: card.kind, patternId: card.patternId, strategyTheme: card.strategyTheme ?? null, correct, revealed, grade, elapsedMs,
-      ...(planCheck ? { reasoningCorrect: planCheck.reasoningCorrect, confidence: item.plan?.confidence ?? null } : {}) });
+      // Provenance for the coach brain: how often this position was seen before, and whether the board questions were answered.
+      priorReps: card.state?.reps ?? 0,
+      ...(planCheck ? { reasoningCorrect: planCheck.reasoningCorrect, planAnswered: planCheck.unanswered === 0, confidence: item.plan?.confidence ?? null } : {}) });
     if (s.log.length > MAX_LOG) s.log = s.log.slice(-MAX_LOG);
   }
 

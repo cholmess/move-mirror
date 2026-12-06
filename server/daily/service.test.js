@@ -199,7 +199,7 @@ describe("strategic positions in the daily loop", () => {
     expect(calls[0].plan).toMatchObject({ plan: "Llevar el alfil a g5", confidence: 3 });
     expect(explained.llm.text).toBe("Bien.");
     const log = createDailyStore(root).read().log.at(-1);
-    expect(log).toMatchObject({ cardKind: "find-plan", reasoningCorrect: false, confidence: 3 });
+    expect(log).toMatchObject({ cardKind: "find-plan", reasoningCorrect: false, planAnswered: true, priorReps: 0, confidence: 3 });
   });
 
   it("turns stored strategic find-move cards into plan cards", () => {
@@ -219,7 +219,7 @@ describe("one coach brain", () => {
     const patterns = { decisionRows: () => [ROW, QUIET], personalGames: () => [GAME], schedule: () => {}, summary: () => summary };
     const plan = makeService({ patterns, patternIds: ["piece-loss"] }).plan();
     expect(plan.focus.patternId).toBe("piece-loss");
-    expect(plan.brain).toMatchObject({ version: "coach-brain-v1", focusSource: "curriculum", tactical: { action: "diagnose", hypothesis: { category: "reply_search" } } });
+    expect(plan.brain).toMatchObject({ version: "coach-brain-v2", focusSource: "curriculum", tactical: { action: "diagnose", hypothesis: { category: "reply_search" } } });
   });
 });
 

@@ -247,7 +247,7 @@
       "curriculum": "Aus deinem Trainingsplan: {{action}}.",
       "hypothesis": "Arbeitshypothese: {{statement}}",
       "strategy": {
-        "candidate": "Vorerst ein Verdacht: er kommt aus deinen Partien, deine Antworten bei „Finde den Plan“ bestätigen ihn.",
+        "candidate": "Vorerst ein Verdacht: er kommt aus deinen Partien, deine Antworten bei „Finde den Plan“ auf neuen Stellungen bestätigen ihn.",
         "tentative": "Deine Antworten klären es noch nicht: Brettlesung richtig in {{right}} von {{total}}.",
         "supported": "Durch deine Antworten bestätigt: Brettlesung nur in {{right}} von {{total}} richtig.",
         "contradicted": "Deine Antworten zeigen, dass du dieses Thema verstehst ({{right}} von {{total}}); der Trainer geht weiter."
@@ -298,7 +298,8 @@
       "rightMoveWrongReason": "Der Zug war gut, aber die Brettlesung nicht: die Karte kommt früher wieder.",
       "rightReasonWrongMove": "Du hast die Stellung gut gelesen, aber der Zug folgte dieser Idee nicht.",
       "neither": "Diesmal weder Lesung noch Zug: schau dir die grünen Felder an.",
-      "wrongMove": "Der Zug war nicht der beste."
+      "wrongMove": "Der Zug war nicht der beste.",
+      "rightMoveNoReading": "Guter Zug. Einige Brettfragen blieben offen, daher wissen wir nicht, ob die Lesung auch stimmte."
     },
     "assess": {
       "matches": "Trainer: dein Plan ist die Idee der Engine.",

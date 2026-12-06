@@ -247,7 +247,7 @@
       "curriculum": "From your training plan: {{action}}.",
       "hypothesis": "Working hypothesis: {{statement}}",
       "strategy": {
-        "candidate": "For now a suspicion: it comes from your games, and your find-the-plan answers will confirm it.",
+        "candidate": "For now a suspicion: it comes from your games, and your find-the-plan answers on new positions will confirm it.",
         "tentative": "Your answers do not settle it yet: board reading right in {{right}} of {{total}}.",
         "supported": "Confirmed by your answers: board reading right in only {{right}} of {{total}}.",
         "contradicted": "Your answers say you understand this theme ({{right}} of {{total}}); the coach moves on."
@@ -298,7 +298,8 @@
       "rightMoveWrongReason": "The move was good, but the board reading was off: it comes back sooner to settle it.",
       "rightReasonWrongMove": "You read the position well, but the move did not follow that idea.",
       "neither": "Neither the reading nor the move this time: look at the green squares.",
-      "wrongMove": "The move was not the best."
+      "wrongMove": "The move was not the best.",
+      "rightMoveNoReading": "Good move. Some board questions were left blank, so we cannot tell whether the reading was good too."
     },
     "assess": {
       "matches": "Coach: your plan is the engine's idea.",
