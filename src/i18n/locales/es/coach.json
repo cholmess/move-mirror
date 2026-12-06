@@ -14,7 +14,7 @@
   "startSession": "Continuar sesión de coach",
   "continueSession": "Reanudar sesión",
   "moreModules": "Más módulos",
-  "engineRequired": "El servicio de coach requiere el motor local (npm run dev).",
+  "engineRequired": "El entrenador no puede analizar en este momento. Vuelve a intentarlo en unos minutos.",
   "backToday": "Volver a Hoy",
   "phaseLabel": "Fase: {{phase}}",
   "continue": "Continuar",
@@ -135,7 +135,11 @@
       "lowEvidence": "Aún se construye evidencia independiente para este patrón."
     },
     "curriculum": {
-      "slot": { "primary": "Foco principal", "support": "Apoyo", "maintenance": "Mantenimiento" },
+      "slot": {
+        "primary": "Foco principal",
+        "support": "Apoyo",
+        "maintenance": "Mantenimiento"
+      },
       "action": {
         "diagnose": "Recoger evidencia discriminante antes de atribuir una causa.",
         "reteach": "Cambiar la explicación y volver a enseñar antes de repetir la prueba.",

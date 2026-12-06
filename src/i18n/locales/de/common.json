@@ -109,7 +109,16 @@
       "claude": "Für die Erklärungen schicken wir Claude (Anthropic) die Stellung, die Züge und deinen Rating-Bereich, nie deinen Namen oder deine Benutzernamen. Wenn du den Coach nach deiner Analyse fragst, schicken wir auch den Text, den du geschrieben oder diktiert hast. Das Audio beim Diktieren verarbeitet dein Browser, wir speichern es nie.",
       "where": "Die Daten liegen auf einem Server in Deutschland. Nur wer den Pilot leitet, sieht sie, und nur um MoveMirror zu verbessern.",
       "delete": "Wenn du alles gelöscht haben willst, sag es der Person, die dich eingeladen hat: Es wird sofort vom Server gelöscht und innerhalb von 60 Tagen aus den Backups."
-    }
+    },
+    "stepsTitle": "So starten wir",
+    "step1": "Deine Konten",
+    "step1b": "Wo du spielst und wie wir dich nennen.",
+    "step2": "Analyse",
+    "step2b": "Wir prüfen deine Partien mit der Engine.",
+    "step3": "Deine erste Erkenntnis",
+    "step3b": "Was sich wiederholt, und drei deiner Stellungen.",
+    "optional": "freiwillig",
+    "accountsHint": "Eines der beiden Konten reicht."
   },
   "reportProblem": {
     "cta": "Problem melden",
@@ -119,5 +128,54 @@
     "sending": "Wird gesendet…",
     "thanks": "Danke, wir lesen es.",
     "failed": "Senden hat nicht geklappt. Versuch es gleich noch einmal."
+  },
+  "landing": {
+    "tag": "Privater Pilot",
+    "headline1": "Hör auf, nur mehr Partien zu spielen.",
+    "headline2": "Fang an, besser zu spielen.",
+    "sub": "Dein persönlicher Schachtrainer. Gebaut aus deinen Partien, deinen Schwächen und deiner Denkweise.",
+    "cta": "Ich habe eine Einladung",
+    "ctaHow": "So funktioniert es",
+    "inviteHelp": "Öffne den persönlichen Link, den du bekommen hast: Er meldet dich direkt an, ohne Passwort.",
+    "boardCaption": "Beispiel einer Stellung aus deinen Partien",
+    "cardLabel": "Was sich in deinen Partien wiederholt",
+    "cardTitle": "Du lässt Figuren stehen, ohne die Antwort zu prüfen",
+    "cardStat": "14-mal in 11 Partien",
+    "cardHyp": "Hypothese: Nach dem Zug prüfst du nicht, was der Gegner der gezogenen Figur antun kann.",
+    "cardNext": "3 deiner Stellungen bereit, um es zu prüfen",
+    "howTitle": "So funktioniert es",
+    "steps": [
+      {
+        "t": "Verbinde deine Konten",
+        "b": "Chess.com oder Lichess. Wir holen deine Partien der letzten drei Monate; du lädst nichts hoch."
+      },
+      {
+        "t": "Finde, was sich wiederholt",
+        "b": "Eine Engine prüft jede Entscheidung. Wir zeigen nur Fehler, die in mehreren Partien vorkommen, mit Zahlen."
+      },
+      {
+        "t": "Trainiere mit deinen Stellungen",
+        "b": "Etwa 20 Minuten am Tag. Vor der Lösung fragt es, was du siehst und was dein Gegner will."
+      }
+    ],
+    "diffTitle": "Was es anders macht",
+    "diffs": [
+      {
+        "no": "Zufällige Aufgaben",
+        "yes": "Die Stellungen, in denen du danebenlagst"
+      },
+      {
+        "no": "Nur der beste Zug",
+        "yes": "Wie du vor dem Zug gedacht hast"
+      },
+      {
+        "no": "Erfundene Diagnosen",
+        "yes": "Hypothesen, die deine Antworten prüfen"
+      }
+    ],
+    "closeTitle": "Zehn Spieler. Acht Wochen. Deine Partien.",
+    "closeBody": "Der Pilot ist nur auf Einladung. Wenn du deinen Link bekommen hast, öffne ihn und in wenigen Minuten siehst du, was ich als Erstes in deinem Spiel gefunden habe.",
+    "footer": "MoveMirror · privater Pilot",
+    "privacy": "Deine Partien und Antworten gehören nur dir. Du kannst sie jederzeit löschen."
   }
 }

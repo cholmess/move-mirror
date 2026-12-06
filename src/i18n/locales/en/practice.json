@@ -58,7 +58,7 @@
     "improve": "Compare this move with yours and step forward to see the reference line’s replies."
   },
   "verificationErrors": {
-    "engine_unavailable": "The engine is unavailable. Start the app with npm run dev and check that Stockfish is installed.",
+    "engine_unavailable": "Analysis is not available right now. Try again in a few minutes.",
     "network_error": "Could not connect to the evaluation service. Check that the app is running with its engine.",
     "http_error": "The evaluation service returned an error. You can retry the same move.",
     "aborted": "The evaluation was interrupted. You can retry the same move.",

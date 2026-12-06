@@ -14,7 +14,7 @@
   "startSession": "Coach-Sitzung fortsetzen",
   "continueSession": "Sitzung fortsetzen",
   "moreModules": "Weitere Module",
-  "engineRequired": "Coach-Service benötigt die lokale Engine (npm run dev).",
+  "engineRequired": "Der Trainer kann gerade nicht analysieren. Versuche es in ein paar Minuten erneut.",
   "backToday": "Zurück zu Heute",
   "phaseLabel": "Schritt: {{phase}}",
   "continue": "Weiter",
@@ -135,7 +135,11 @@
       "lowEvidence": "Unabhängige Evidenz für dieses Muster wird noch aufgebaut."
     },
     "curriculum": {
-      "slot": { "primary": "Hauptfokus", "support": "Unterstützung", "maintenance": "Erhaltung" },
+      "slot": {
+        "primary": "Hauptfokus",
+        "support": "Unterstützung",
+        "maintenance": "Erhaltung"
+      },
       "action": {
         "diagnose": "Trennscharfe Evidenz sammeln, bevor eine Ursache zugeschrieben wird.",
         "reteach": "Die Erklärung ändern und neu vermitteln, bevor erneut geprüft wird.",

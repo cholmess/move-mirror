@@ -58,7 +58,7 @@
     "improve": "Vergleiche diesen Zug mit deinem und gehe weiter, um die Antworten der Referenzvariante zu sehen."
   },
   "verificationErrors": {
-    "engine_unavailable": "Die Engine ist nicht verfügbar. Starte die App mit npm run dev und prüfe, ob Stockfish installiert ist.",
+    "engine_unavailable": "Die Analyse ist gerade nicht verfügbar. Versuche es in ein paar Minuten erneut.",
     "network_error": "Keine Verbindung zum Bewertungsdienst. Prüfe, ob die App zusammen mit ihrer Engine läuft.",
     "http_error": "Der Bewertungsdienst hat einen Fehler zurückgegeben. Du kannst denselben Zug erneut prüfen.",
     "aborted": "Die Bewertung wurde unterbrochen. Du kannst denselben Zug erneut prüfen.",

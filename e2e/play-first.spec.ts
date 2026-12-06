@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("move-mirror-locale-v1", "es"));
 });
 test("home offers playing instead of a compulsory teaching sequence", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/practice");
   await expect(page.getByTestId("practice-home")).toBeVisible();
   await page.getByRole("link", { name: "Practicar mis errores" }).click();
   await expect(page.getByTestId("direct-practice")).toBeVisible();

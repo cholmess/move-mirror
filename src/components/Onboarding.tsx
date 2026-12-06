@@ -4,6 +4,8 @@ import { fetchJobs, updateIdentity } from "../api/gamesClient";
 import { startOnboardingImport } from "../api/sessionClient";
 import { fetchPatterns } from "../api/patternsClient";
 import type { ImportJob } from "../types/games";
+import { BrandMark } from "./BrandMark";
+import { LanguageSelector } from "./LanguageSelector";
 
 const TERMINAL = new Set(["completed", "completed_with_errors", "failed", "cancelled", "awaiting_review"]);
 const PACES = ["blitz", "rapid", "classical"] as const;
@@ -66,32 +68,45 @@ export function Onboarding({ displayName: initialName, onDone }: { displayName: 
   // The first stop after onboarding is the first finding from the player's own games.
   const goToDaily = () => { window.history.replaceState(null, "", "/first"); onDone(); };
 
+  const step = jobIds === null ? 1 : 2;
   return (
-    <main className="container">
-      <section className="card onboarding" data-testid="pilot-onboarding">
+    <main className="onboard">
+      <header className="landing-top"><span className="landing-brand"><BrandMark /> MoveMirror</span><LanguageSelector compact /></header>
+      <div className="onboard-grid">
+      <aside className="onboard-aside">
         <h1>{t("pilot.welcomeTitle")}</h1>
         <p className="muted">{t("pilot.welcomeBody")}</p>
+        <h2 className="onboard-steps-title">{t("pilot.stepsTitle")}</h2>
+        <ol className="onboard-steps">
+          {[1, 2, 3].map((n) => <li key={n} className={n === step ? "current" : n < step ? "done" : ""} aria-current={n === step ? "step" : undefined}>
+            <span className="onboard-step-n" aria-hidden="true">{n < step ? "✓" : n}</span>
+            <span><strong>{t(`pilot.step${n}`)}</strong><span className="muted small">{t(`pilot.step${n}b`)}</span></span>
+          </li>)}
+        </ol>
+      </aside>
+      <section className="card onboarding onboard-card" data-testid="pilot-onboarding">
         {jobIds === null ? (
-          <form onSubmit={submit} className="stack">
-            <label>{t("pilot.displayName")}
-              <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} required maxLength={60} />
+          <form onSubmit={submit} className="form-grid">
+            <label className="field field-wide" htmlFor="ob-name"><span>{t("pilot.displayName")}</span>
+              <input id="ob-name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required maxLength={60} />
             </label>
-            <label>{t("pilot.chessCom")}
-              <input value={chessCom} onChange={(e) => setChessCom(e.target.value)} autoComplete="off" maxLength={60} />
+            <label className="field" htmlFor="ob-chesscom"><span>{t("pilot.chessCom")}</span>
+              <input id="ob-chesscom" value={chessCom} onChange={(e) => setChessCom(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={60} />
             </label>
-            <label>{t("pilot.lichess")}
-              <input value={lichess} onChange={(e) => setLichess(e.target.value)} autoComplete="off" maxLength={60} />
+            <label className="field" htmlFor="ob-lichess"><span>{t("pilot.lichess")}</span>
+              <input id="ob-lichess" value={lichess} onChange={(e) => setLichess(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={60} />
             </label>
-            <label>{t("pilot.rating")}
-              <input type="number" min={100} max={3500} step={50} value={rating} onChange={(e) => setRating(e.target.value)} />
+            <p className="muted small field-wide field-note">{t("pilot.accountsHint")}</p>
+            <label className="field" htmlFor="ob-rating"><span>{t("pilot.rating")} <em className="muted">({t("pilot.optional")})</em></span>
+              <input id="ob-rating" type="number" inputMode="numeric" min={100} max={3500} step={50} value={rating} onChange={(e) => setRating(e.target.value)} />
             </label>
-            <label>{t("pilot.pace")}
-              <select value={pace} onChange={(e) => setPace(e.target.value as (typeof PACES)[number])}>
+            <label className="field" htmlFor="ob-pace"><span>{t("pilot.pace")}</span>
+              <select id="ob-pace" value={pace} onChange={(e) => setPace(e.target.value as (typeof PACES)[number])}>
                 {PACES.map((p) => <option key={p} value={p}>{t(`pilot.paces.${p}`)}</option>)}
               </select>
             </label>
-            <p className="muted small">{t("pilot.policyHint")}</p>
-            <details className="small" data-testid="onboarding-privacy">
+            <p className="muted small field-wide">{t("pilot.policyHint")}</p>
+            <details className="small field-wide" data-testid="onboarding-privacy">
               <summary>{t("pilot.privacy.summary")}</summary>
               <ul className="muted">
                 <li>{t("pilot.privacy.stored")}</li>
@@ -100,8 +115,8 @@ export function Onboarding({ displayName: initialName, onDone }: { displayName: 
                 <li>{t("pilot.privacy.delete")}</li>
               </ul>
             </details>
-            {error && <p className="error" role="alert">{error}</p>}
-            <button className="btn primary" type="submit" disabled={busy}>{t("pilot.start")}</button>
+            {error && <p className="error field-wide" role="alert">{error}</p>}
+            <button className="btn primary field-wide onboard-submit" type="submit" disabled={busy}>{t("pilot.start")}</button>
           </form>
         ) : (
           <div aria-live="polite">
@@ -129,6 +144,7 @@ export function Onboarding({ displayName: initialName, onDone }: { displayName: 
           </div>
         )}
       </section>
+      </div>
     </main>
   );
 }

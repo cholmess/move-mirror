@@ -4,9 +4,9 @@ import type { UiLocale } from "./helpers/i18n";
 const locales: UiLocale[] = ["es", "en", "de"];
 
 const navHome: Record<UiLocale, RegExp> = {
-  es: /^Practicar$/i,
-  en: /^Practice$/i,
-  de: /^Üben$/i,
+  es: /^Hoy$/i,
+  en: /^Today$/i,
+  de: /^Heute$/i,
 };
 
 const forbiddenEnum = /verified_best|verified_acceptable|exposure_unknown|cohort_frozen/;
