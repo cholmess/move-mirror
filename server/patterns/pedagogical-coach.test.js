@@ -1,23 +1,39 @@
 import { describe, expect, it, vi } from "vitest";
-import { fallbackPedagogy } from "../../shared/patterns/pedagogy.js";
-import { createOpenAIPedagogicalCoach } from "./pedagogical-coach.mjs";
+import { fallbackPedagogy, PEDAGOGY_JSON_SCHEMA } from "../../shared/patterns/pedagogy.js";
+import { createClaudePedagogicalCoach } from "./pedagogical-coach.mjs";
 
-describe("OpenAI pedagogical coach adapter", () => {
-  it("is disabled unless flag, key and model are all present", () => {
-    expect(createOpenAIPedagogicalCoach({ enabled: false, apiKey: "x", model: "m" }).status().configured).toBe(false);
-    expect(createOpenAIPedagogicalCoach({ enabled: true, apiKey: null, model: "m" }).status().configured).toBe(false);
+function fakeClient(response) {
+  const create = vi.fn(async () => response);
+  return { create, factory: () => ({ beta: { messages: { create } } }) };
+}
+
+describe("Claude pedagogical coach adapter", () => {
+  it("is off when disabled", async () => {
+    const coach = createClaudePedagogicalCoach({ enabled: false, model: "m" });
+    expect(coach.status()).toMatchObject({ configured: false, provider: "anthropic" });
+    await expect(coach.generate({ facts: [] })).rejects.toThrow("coach_llm_unavailable");
   });
-  it("makes one bounded structured request and returns reported usage", async () => {
+
+  it("makes one structured request without game ids and returns usage", async () => {
     const output = fallbackPedagogy({ intervention: "search", evidenceIds: ["a", "b"] });
-    const fetchImpl = vi.fn(async (_url, request) => ({ ok: true, json: async () => ({ output_text: JSON.stringify(output), usage: { input_tokens: 10, output_tokens: 20, total_tokens: 30 } }), request }));
-    const coach = createOpenAIPedagogicalCoach({ enabled: true, apiKey: "secret", model: "test-model", fetchImpl });
-    const result = await coach.generate({ facts: [{ evidenceId: "a" }, { evidenceId: "b" }] });
-    expect(fetchImpl).toHaveBeenCalledTimes(1);
-    const [, request] = fetchImpl.mock.calls[0];
-    const body = JSON.parse(request.body);
-    expect(body).toMatchObject({ model: "test-model", max_output_tokens: 900, text: { format: { type: "json_schema", strict: true } } });
-    expect(request.headers.Authorization).toBe("Bearer secret");
-    expect(body.input).not.toContain("gameId");
-    expect(result.meta.usage.totalTokens).toBe(30);
+    output.alternativeHypotheses = [...output.alternativeHypotheses, ...output.alternativeHypotheses, ...output.alternativeHypotheses];
+    const { create, factory } = fakeClient({ model: "claude-x", stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(output) }], usage: { input_tokens: 10, output_tokens: 20 } });
+    const coach = createClaudePedagogicalCoach({ enabled: true, model: "claude-x", clientFactory: factory });
+    const result = await coach.generate({ facts: [{ evidenceId: "a", gameId: "secret-game" }, { evidenceId: "b" }] });
+    expect(create).toHaveBeenCalledTimes(1);
+    const [body] = create.mock.calls[0];
+    expect(body).toMatchObject({ model: "claude-x", output_config: { effort: "low", format: { type: "json_schema" } } });
+    expect(JSON.stringify(body.output_config.format.schema)).not.toContain("maxItems");
+    expect(JSON.stringify(PEDAGOGY_JSON_SCHEMA)).toContain("maxItems");
+    expect(body.messages[0].content).not.toContain("secret-game");
+    expect(result.output.alternativeHypotheses.length).toBeLessThanOrEqual(2);
+    expect(result.meta).toMatchObject({ provider: "anthropic", model: "claude-x", usage: { inputTokens: 10, outputTokens: 20, totalTokens: 30 } });
+  });
+
+  it("fails on refusal or bad JSON so the caller falls back to rules", async () => {
+    const refused = createClaudePedagogicalCoach({ enabled: true, model: "m", clientFactory: fakeClient({ stop_reason: "refusal", content: [], usage: {} }).factory });
+    await expect(refused.generate({ facts: [] })).rejects.toThrow("coach_llm_refused");
+    const bad = createClaudePedagogicalCoach({ enabled: true, model: "m", clientFactory: fakeClient({ stop_reason: "end_turn", content: [{ type: "text", text: "{" }], usage: {} }).factory });
+    await expect(bad.generate({ facts: [] })).rejects.toThrow("coach_llm_invalid_json");
   });
 });
