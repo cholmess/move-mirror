@@ -36,8 +36,13 @@ describe("socratic find-the-plan questions", () => {
     const qs = planQuestions({ fen: START, theme: "development" });
     const right = checkPlanAnswers(qs, { undeveloped: "g1" });
     expect(right.results[0].correct).toBe(true);
-    const wrong = checkPlanAnswers(qs, { undeveloped: "e2" });
+    const all = (over) => ({ ...Object.fromEntries(qs.filter(q => q.accepted).map(q => [q.id, q.accepted[0]])), ...over });
+    expect(checkPlanAnswers(qs, all({})).reasoningCorrect).toBe(true);
+    const wrong = checkPlanAnswers(qs, all({ undeveloped: "e2" }));
     expect(wrong.reasoningCorrect).toBe(false);
+    // A blank question shows nothing: the reading is unknown, not wrong.
+    const blank = checkPlanAnswers(qs, { undeveloped: "g1" });
+    if (qs.filter(q => q.accepted).length > 1) expect(blank).toMatchObject({ reasoningCorrect: null, unanswered: 1 });
     expect(checkPlanAnswers([{ id: "plan", kind: "text", accepted: null }], {}).reasoningCorrect).toBeNull();
     expect(planGrade("easy", { correct: true, reasoningCorrect: false })).toBe("hard");
     expect(planGrade("easy", { correct: true, reasoningCorrect: true })).toBe("easy");
