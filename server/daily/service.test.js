@@ -164,9 +164,50 @@ describe("strategic positions in the daily loop", () => {
       strategySummary: () => ({ focus: "king-safety", themes: [{ id: "king-safety", errors: 4, per100: 2.1, practicePositions: 4 }] }) });
     const plan = service.plan();
     expect(plan.strategy).toMatchObject({ themeId: "king-safety", errors: 4 });
-    expect(plan.commitments.strategyDrills).toEqual({ done: 0, correct: 0 });
+    expect(plan.commitments.strategyDrills).toEqual({ done: 0, correct: 0, readings: 0, readingsCorrect: 0 });
     const session = service.startSession();
     expect(session.stats.newStrategy).toBe(1);
     expect(Object.values(createDailyStore(root).read().plans)[0]).toMatchObject({ strategyTheme: "king-safety" });
+  });
+  it("asks about the position before the move, then grades decision and reasoning apart", async () => {
+    const MID = "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 14";
+    const strategyRow = { gameId: "g1", ply: 27, moveNumber: 14, fen: MID, moveUci: "g2g4", referenceUci: "c1g5", referencePv: ["c1g5"], loss: 90, patternId: null, strategyTheme: "piece-activity" };
+    const calls = [];
+    const explain = { explain: async () => ({ status: "disabled", text: null }), coachPlan: async (args) => { calls.push(args); return { status: "ok", text: "Bien." }; } };
+    const service = makeService({ patternIds: ["piece-loss"], strategyRows: () => [strategyRow], explain,
+      strategySummary: () => ({ focus: "piece-activity", themes: [{ id: "piece-activity", errors: 4, per100: 2.1, practicePositions: 4 }] }) });
+    let session = service.startSession(); let guard = 0;
+    while (session.current && !session.current.plan && guard++ < 20) { await service.reveal(session.id); session = service.next(session.id); }
+    const item = session.current;
+    expect(item.kind).toBe("find-plan");
+    expect(item.limitMs).toBe(300_000);
+    expect(item.plan.questions.map(q => q.id)).toContain("plan");
+    expect(item.plan.questions.every(q => q.accepted === undefined)).toBe(true);
+    await expect(service.move(session.id, "c1g5")).rejects.toThrow("plan_first");
+    // Wrong board answers on purpose: the right move then counts as "hard", not "easy".
+    const answers = Object.fromEntries(item.plan.questions.map(q => [q.id, q.kind === "square" ? "h8" : q.kind === "text" ? "Llevar el alfil a g5" : q.options[0]]));
+    answers.confidence = "3";
+    const planned = service.submitPlan(session.id, { answers });
+    expect(planned.item.plan.answered).toBe(true);
+    clock += 20_000;
+    const result = await service.move(session.id, "c1g5");
+    expect(result.item.feedback.plan).toMatchObject({ decisionCorrect: true, reasoningCorrect: false, confidence: 3 });
+    expect(result.item.feedback.grade).toBe("hard");
+    expect(result.item.plan.questions.find(q => q.kind === "square").accepted.length).toBeGreaterThan(0);
+    const explained = await service.explainItem(session.id, session.index, "es");
+    expect(explained.planFacts).toMatchObject({ theme: "piece-activity", side: "white", bestLine: ["Bg5"], decisionCorrect: true });
+    expect(calls[0].plan).toMatchObject({ plan: "Llevar el alfil a g5", confidence: 3 });
+    expect(explained.llm.text).toBe("Bien.");
+    const log = createDailyStore(root).read().log.at(-1);
+    expect(log).toMatchObject({ cardKind: "find-plan", reasoningCorrect: false, confidence: 3 });
+  });
+
+  it("turns stored strategic find-move cards into plan cards", () => {
+    const MID = "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 14";
+    const strategyRow = { gameId: "g1", ply: 27, moveNumber: 14, fen: MID, moveUci: "g2g4", referenceUci: "c1g5", referencePv: ["c1g5"], loss: 90, patternId: null, strategyTheme: "plan" };
+    const store = createDailyStore(root);
+    store.mutate(s => { s.cards.old = { id: "old", kind: "find-move", strategyTheme: "plan", fen: MID, solution: ["c1g5"], source: "own" }; });
+    makeService({ strategyRows: () => [strategyRow] }).startSession();
+    expect(createDailyStore(root).read().cards.old.kind).toBe("find-plan");
   });
 });

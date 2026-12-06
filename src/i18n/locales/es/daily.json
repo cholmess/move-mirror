@@ -241,6 +241,59 @@
     "descriptive": "Solo descriptivo: muestra si el error baja en tus partidas, no por qué.",
     "strategy": "Tema estratégico de la semana: {{name}}",
     "strategyDrills": "Posiciones de plan de ese tema: {{done}} hechas, {{correct}} bien",
-    "strategyCta": "Ver la lección"
+    "strategyCta": "Ver la lección",
+    "strategyReadings": "lectura del tablero bien en {{correct}} de {{done}}"
+  },
+  "socratic": {
+    "prompt": "De tu partida (jugada {{n}}). Antes de mover, lee la posición como lo haría tu coach.",
+    "promptMove": "Ahora juega la jugada que sigue tu plan.",
+    "intro": "No hay prisa: unos minutos para pensar. Las preguntas del tablero tienen respuestas comprobadas y a veces hay varias correctas.",
+    "q": {
+      "worst-piece": "¿Cuál es tu pieza peor colocada?",
+      "weak-square": "¿Qué casilla débil del rival podrías usar?",
+      "king-safe": "¿Tu rey está seguro?",
+      "king-target": "¿Hacia dónde debería ir tu rey?",
+      "undeveloped": "¿Qué pieza menor falta por desarrollar?",
+      "opponent-idea": "¿Qué quiere hacer el rival?",
+      "plan": "¿Cuál es tu plan?",
+      "confidence": "¿Qué tan seguro estás?"
+    },
+    "opt": {
+      "king-safe": {
+        "safe": "Seguro",
+        "attention": "Necesita atención"
+      },
+      "confidence": {
+        "1": "Poco",
+        "2": "Algo",
+        "3": "Mucho"
+      }
+    },
+    "ph": {
+      "opponent-idea": "Por ejemplo: quiere atacar mi rey con el caballo",
+      "plan": "Por ejemplo: llevar el alfil a una diagonal abierta y luego atacar el peón débil"
+    },
+    "tapBoard": "Toca una casilla en el tablero",
+    "picked": "Elegiste {{square}} (cambiar)",
+    "typeSquare": "o escríbela:",
+    "submit": "Listo, ahora muevo",
+    "needAnswers": "Responde las preguntas del tablero y escribe tu plan.",
+    "yourPlan": "Tu plan: {{plan}}",
+    "yours": "tu respuesta: {{answer}}",
+    "noAnswer": "sin respuesta",
+    "accepted": "valían: {{list}}",
+    "confidenceWas": "Tu seguridad: {{level}}",
+    "verdict": {
+      "both": "Buena jugada y buena lectura de la posición.",
+      "rightMoveWrongReason": "La jugada era buena, pero la lectura del tablero falló: vuelve antes para afianzarla.",
+      "rightReasonWrongMove": "Leíste bien la posición, pero la jugada no siguió esa idea.",
+      "neither": "Esta vez ni la lectura ni la jugada: mira las casillas en verde.",
+      "wrongMove": "La jugada no era la mejor."
+    },
+    "assess": {
+      "matches": "El coach: tu plan es la idea del motor.",
+      "alternative": "El coach: tu plan es distinto, pero válido en esta posición.",
+      "missed": "El coach: tu plan no encaja con lo que pide la posición."
+    }
   }
 }

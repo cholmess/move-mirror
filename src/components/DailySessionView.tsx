@@ -3,8 +3,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PlayBoard } from "./PlayBoard";
 import { DrillExplanation } from "./DrillExplanation";
+import { PlanQuestions, PlanResult } from "./PlanQuestions";
 import {
-  explainDrill, fetchDailySession, finishDailySession, nextDrill, revealDrill, submitDrillMove,
+  explainDrill, fetchDailySession, finishDailySession, nextDrill, revealDrill, submitDrillMove, submitDrillPlan,
   type DailySession, type DrillItem,
 } from "../api/dailyClient";
 
@@ -31,6 +32,11 @@ export function DailySessionView() {
   useEffect(() => { fetchDailySession(sessionId).then(setSession).catch(e => setError(e.message)); }, [sessionId]);
   const item = session?.current ?? null;
   const clock = useClock(item);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [activeQ, setActiveQ] = useState<string | null>(null);
+  useEffect(() => {
+    setAnswers({}); setActiveQ(item?.plan?.questions.find(q => q.kind === "square")?.id ?? null);
+  }, [item?.cardId, session?.index]);
 
   async function act(fn: () => Promise<{ item: DrillItem; status?: string; replySan?: string | null }>) {
     setBusy(true); setError(null);
@@ -56,7 +62,23 @@ export function DailySessionView() {
   }
 
   const fb = item.feedback;
-  const prompt = item.kind === "refutation"
+  const planning = Boolean(item.plan && item.status === "active" && !item.plan.answered);
+  const squareQs = item.plan?.questions.filter(q => q.kind === "square").map(q => q.id) ?? [];
+  // While planning, board taps answer the active square question, then move on to the next one still empty.
+  const pick = (square: string) => {
+    if (!activeQ) return;
+    const next = { ...answers, [activeQ]: square }; setAnswers(next);
+    setActiveQ(squareQs.find(id => id !== activeQ && !next[id]) ?? activeQ);
+  };
+  const marks: Record<string, string> = {};
+  if (planning) for (const id of squareQs) if (/^[a-h][1-8]$/.test(answers[id] ?? "")) marks[answers[id]] = id === activeQ ? "rgba(255,210,70,.6)" : "rgba(120,150,230,.45)";
+  if (fb?.plan) for (const r of fb.plan.results) if (squareQs.includes(r.id)) {
+    for (const a of r.accepted) marks[a] = "rgba(90,170,100,.45)";
+    if (r.given && !r.correct) marks[r.given] = "rgba(220,90,80,.5)";
+  }
+  const prompt = item.kind === "find-plan" || item.plan
+    ? planning || item.status !== "active" ? t("socratic.prompt", { n: item.moveNumber }) : t("socratic.promptMove")
+    : item.kind === "refutation"
     ? item.source === "own" ? t("session.refutationOwn", { n: item.moveNumber, move: item.candidateSan }) : t("session.refutationPrompt", { move: item.candidateSan })
     : item.source === "own" ? t("session.findPromptOwn", { n: item.moveNumber }) : t("session.findPrompt", { color: t(`colors.${item.solverColor}`) });
   const days = fb?.intervalDays ?? 0;
@@ -76,11 +98,15 @@ export function DailySessionView() {
       <div className="daily-board">
         <PlayBoard fen={item.status === "active" ? item.fen : fb?.startFen ?? item.fen} orientation={item.orientation} disabled={busy || item.status !== "active"}
           highlight={item.status === "active" ? item.lastMove ?? undefined : undefined}
+          pickSquare={planning ? pick : undefined} marks={Object.keys(marks).length ? marks : undefined}
           onMove={(from, to, promotion) => { void act(() => submitDrillMove(sessionId, `${from}${to}${promotion ?? ""}`)); return true; }} />
       </div>
       <div className="daily-panel">
         <p className="daily-prompt" data-testid="daily-prompt">{prompt}</p>
         {item.kind === "refutation" && item.status === "active" && <p className="muted small">{t("session.refutationHint")}</p>}
+        {planning && item.plan && <PlanQuestions questions={item.plan.questions} answers={answers} setAnswers={setAnswers}
+          active={activeQ} setActive={setActiveQ} busy={busy} onSubmit={() => void act(() => submitDrillPlan(sessionId, answers))} />}
+        {item.plan?.answered && item.status === "active" && item.plan.answers?.answers.plan && <p className="small muted" data-testid="plan-yours">{t("socratic.yourPlan", { plan: item.plan.answers.answers.plan })}</p>}
         {notice && <p className="status status-completed" aria-live="polite">{notice}</p>}
         {error && <p className="error">{error}</p>}
         {item.status === "active" && <button type="button" className="btn ghost" disabled={busy} onClick={() => void act(() => revealDrill(sessionId))}>{t("session.giveUp")}</button>}
@@ -89,10 +115,11 @@ export function DailySessionView() {
             {fb.unverified ? t("session.unverified") : fb.correct ? (fb.alternative ? t("session.correctAlt") : t("session.correct")) : fb.revealed ? t("session.revealed") : t("session.wrong")}
             {fb.grade && <> · {t(`session.grade.${fb.grade}`)}</>}
           </p>
+          {fb.plan && <PlanResult plan={fb.plan} />}
           {fb.playedSan && !fb.correct && <p>{t("session.yourMove", { move: fb.playedSan })}</p>}
           <p className="mono" data-testid="daily-solution">{t("session.solution", { line: fb.solutionSan.join(" ") })}</p>
           {fb.nextDue && <p className="muted small">{days < 1 ? t("session.nextDueToday") : t("session.nextDue", { count: days })}</p>}
-          <DrillExplanation key={item.cardId} load={() => explainDrill(sessionId, item.index, i18n.language)} />
+          <DrillExplanation key={item.cardId} showFacts={!item.plan} load={() => explainDrill(sessionId, item.index, i18n.language)} />
           {item.puzzleId && <p className="muted small">{t("session.puzzleCredit", { id: item.puzzleId })}</p>}
           <div className="btn-row">
             <button type="button" className="btn primary" disabled={busy} onClick={() => void advance()} data-testid="daily-next">{t("session.next")}</button>

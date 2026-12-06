@@ -450,6 +450,25 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
         const { usage, ...rest } = result;
         return { ...rest, explanationId };
       },
+      /** Socratic "find the plan" feedback: same cache-first rule and daily cap. */
+      async coachPlan(args) {
+        const full = { ...args, ratingRange: ratingRange() };
+        let result = explainService.cachedPlan(full);
+        if (!result) {
+          result = events.llmCallsToday() >= LLM_DAILY_LIMIT
+            ? { status: "daily_limit", text: null, assessment: null }
+            : await explainService.coachPlan(full);
+        }
+        const apiCall = !result.cached && API_STATUSES.has(result.status);
+        const explanationId = randomUUID();
+        record("explanation_shown", {
+          explanationId, kind: "find-plan", status: result.cached ? "cached" : result.status,
+          model: result.model ?? (apiCall ? explainService.model : null), apiCall,
+          inputTokens: result.usage?.inputTokens ?? 0, outputTokens: result.usage?.outputTokens ?? 0,
+        });
+        const { usage, ...rest } = result;
+        return { ...rest, explanationId };
+      },
       status: () => explainService.status(),
     };
     const strategyService = createStrategyService({ patterns: patternService, explain });

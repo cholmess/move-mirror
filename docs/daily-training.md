@@ -107,3 +107,12 @@ Rules `strategy-themes-v1` in `shared/strategy/themes.js`; pure read of the patt
 - **Explain the plan:** Claude (`strategy-plan-v1`, low effort, server-side fallback) words the strategic idea. Accepted only if every move and square comes from your move, the engine line or the listed pawn squares. Cached and counted in the daily LLM cap.
 - **Practice:** up to 10 positions per qualifying theme become "find the plan" cards (any engine-verified good move counts), 2 new per daily session, the week's strategic theme first. The weekly plan shows the strategic theme of the week and its drills.
 - Shallow engine budgets make small evaluation gaps noisy, which is why the lower bound is 0.6 pawns. Checked on the 800 critical positions from the Fase 2 data: of 276 positions in the 0.6-3 pawn band, 169 were strategic (57 piece activity, 19 pawn structure, 86 plan, a few of the rest).
+
+### Find the plan, Socratic style (`find-plan-v1`)
+
+Strategic cards are their own kind, `find-plan` (5 minutes, not 45 seconds). Before you may move (`plan_first` otherwise):
+- **Two board questions at most**, chosen from the theme and the board (`shared/strategy/socratic.js`): your worst-placed piece (the three least mobile pieces or any minor still at home all count), a weak square in the enemy camp (holes no enemy pawn can attack), is your king safe (enemy pieces hitting the king zone, pawn shelter), where your king should go in an endgame (any square towards the centre), which minor piece is undeveloped. Answers are checked with chess.js; several can be right.
+- **In your own words:** what your opponent wants and your plan, plus how sure you are (1-3).
+- **Decision and reasoning are graded apart.** The move is checked as before (engine-verified alternatives count). A right move with a wrong board reading is graded "hard", so the card comes back sooner. The log keeps `reasoningCorrect` and `confidence`; the weekly plan shows how often your board reading was right.
+- **Coach comment** (`find-plan-coach-v1`, structured output): Claude says whether your plan is the engine's idea, a sound alternative or misses the point, with one question to reuse. It gets the full position, the checked answers and the engine line; the text is kept only if every move and square it names is in those facts or among legal moves you wrote. Cached, counted in the daily LLM cap.
+- Strategic cards stored before this change are turned into `find-plan` cards on the next sync.

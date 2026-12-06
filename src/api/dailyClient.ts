@@ -4,7 +4,8 @@ export interface ExplainFacts {
     firstCaptureSquare: string | null; materialSwing: number; endsInMate: boolean; attackedAfter: Array<{ piece: string; square: string }> };
   best: null | { san: string[]; firstSan: string | null; materialSwing: number; endsInMate: boolean };
 }
-export interface ExplainResult { facts: ExplainFacts; llm: { status: string; text: string | null; model?: string; explanationId?: string } }
+export interface PlanAssessment { planMatchesEngine: boolean; alternativeValid: boolean; consideredOpponent: boolean }
+export interface ExplainResult { facts: ExplainFacts | null; planFacts?: unknown; llm: { status: string; text: string | null; model?: string; explanationId?: string; assessment?: PlanAssessment | null } }
 
 /** Pilot feedback on one shown explanation ("helped" / "didn't help" + an optional one-line comment). */
 export async function sendExplanationFeedback(explanationId: string, helpful: boolean, comment: string) {
@@ -25,12 +26,18 @@ export async function sendProblemReport(text: string, page: string) {
 export interface DrillFeedback {
   correct: boolean; revealed: boolean; alternative?: boolean; unverified?: boolean; grade: "again" | "hard" | "good" | "easy" | null;
   elapsedMs?: number; limitMs?: number; nextDue?: string; intervalDays?: number; solutionSan: string[]; startFen: string; playedSan: string | null;
+  plan?: { decisionCorrect: boolean; reasoningCorrect: boolean | null; confidence: number | null;
+    results: Array<{ id: PlanQuestionId; given: string | null; accepted: string[]; correct: boolean }> };
 }
+export type PlanQuestionId = "worst-piece" | "weak-square" | "king-safe" | "king-target" | "undeveloped" | "opponent-idea" | "plan" | "confidence";
+export interface PlanQuestion { id: PlanQuestionId; kind: "square" | "choice" | "text"; options: string[] | null; accepted?: string[] }
+export interface DrillPlan { questions: PlanQuestion[]; answered: boolean; answers: null | { answers: Record<string, string>; confidence: number | null; at: string } }
 export interface DrillItem {
-  index: number; cardId: string; kind: "refutation" | "find-move"; source: "own" | "puzzle"; patternId: string | null; openingId?: string | null; contextId?: string | null; strategyTheme?: string | null; themes: string[];
+  index: number; cardId: string; kind: "refutation" | "find-move" | "find-plan"; source: "own" | "puzzle"; patternId: string | null; openingId?: string | null; contextId?: string | null; strategyTheme?: string | null; themes: string[];
   rating: number | null; gameId: string | null; moveNumber: number | null; puzzleId: string | null; fen: string;
   orientation: "white" | "black"; solverColor: "white" | "black"; candidateSan: string | null; lastMove: { from: string; to: string } | null;
   step: number; steps: number; limitMs: number; servedAt: string; status: "active" | "correct" | "failed"; feedback: DrillFeedback | null; reviews: number;
+  plan?: DrillPlan | null;
 }
 export interface DailySession {
   id: string; date: string; startedAt: string; finishedAt: string | null; minutes: number; total: number; index: number;
@@ -67,7 +74,7 @@ export interface WeeklyPlan {
   progress: null | { recent: RateWindow; baseline: RateWindow; verdict: "better" | "same" | "worse" | "not_enough";
     history: Array<{ week: string; decisions: number; errors: number; per100: number | null }> };
   commitments: { trainingDays: { done: number; target: number }; focusDrills: { done: number; correct: number };
-    reviews: { done: number; total: number }; analyses: { done: number; target: number }; strategyDrills?: { done: number; correct: number } };
+    reviews: { done: number; total: number }; analyses: { done: number; target: number }; strategyDrills?: { done: number; correct: number; readings?: number; readingsCorrect?: number } };
   strategy?: { themeId: string; errors: number; per100: number | null; practicePositions: number } | null;
   thinking: { week: ThinkingStats; before: ThinkingStats };
   rules: { recentDays: number; baselineDays: number; minRecentDecisions: number; minBaselineDecisions: number };
@@ -89,6 +96,7 @@ export const syncRecentGames = () => request<{ jobs: Array<{ source: string; use
 export const startDailySession = () => request<DailySession>("/session", {});
 export const fetchDailySession = (id: string) => request<DailySession>(`/session/${id}`);
 export const submitDrillMove = (id: string, moveUci: string) => request<MoveResult>(`/session/${id}/move`, { moveUci });
+export const submitDrillPlan = (id: string, answers: Record<string, string>) => request<{ status: string; item: DrillItem }>(`/session/${id}/plan`, { answers });
 export const revealDrill = (id: string) => request<MoveResult>(`/session/${id}/reveal`, {});
 export const nextDrill = (id: string) => request<DailySession>(`/session/${id}/next`, {});
 export const finishDailySession = (id: string) => request<DailySession>(`/session/${id}/finish`, {});

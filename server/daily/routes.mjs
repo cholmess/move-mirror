@@ -1,5 +1,5 @@
 const SAFE_ERRORS = ["session_not_found", "item_not_active", "item_not_answered", "illegal_move", "invalid_request", "game_not_found",
-  "moment_not_found", "moment_not_answered", "no_thought", "sync_unavailable"];
+  "moment_not_found", "moment_not_answered", "no_thought", "plan_first", "sync_unavailable"];
 
 export function createDailyRouter(service) {
   return async function handle(req, res) {
@@ -19,12 +19,13 @@ export function createDailyRouter(service) {
       if (p === "/api/daily/plan" && req.method === "GET") return respond(200, service.plan());
       if (p === "/api/daily/sync" && req.method === "POST") return respond(202, await service.sync());
       if (p === "/api/daily/session" && req.method === "POST") return respond(201, service.startSession());
-      const s = p.match(/^\/api\/daily\/session\/([A-Za-z0-9-]+)(?:\/(move|reveal|next|finish|explain))?$/);
+      const s = p.match(/^\/api\/daily\/session\/([A-Za-z0-9-]+)(?:\/(move|plan|reveal|next|finish|explain))?$/);
       if (s) {
         if (!s[2] && req.method === "GET") return respond(200, service.sessionView(s[1]));
         if (req.method === "POST") {
           const input = await body();
           if (s[2] === "move") return respond(200, await service.move(s[1], String(input.moveUci ?? "")));
+          if (s[2] === "plan") return respond(200, service.submitPlan(s[1], input));
           if (s[2] === "reveal") return respond(200, service.reveal(s[1]));
           if (s[2] === "next") return respond(200, service.next(s[1]));
           if (s[2] === "finish") return respond(200, service.finish(s[1]));

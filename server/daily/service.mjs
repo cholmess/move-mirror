@@ -15,15 +15,19 @@ import { gradeAnswer, newCardState, scheduleCard } from "../../shared/daily/srs.
 import { buildDailySession, latestRating, SESSION_DEFAULTS } from "../../shared/daily/session.js";
 import { weeklyMetrics, streakDays, controlLabel, localDay } from "../../shared/daily/metrics.js";
 import { buildFacts } from "../../shared/daily/explain.js";
-import { normalizeThought, readThought, THOUGHT_SOURCES } from "../../shared/daily/thinking.js";
+import { normalizeThought, readThought, namedCandidates, THOUGHT_SOURCES } from "../../shared/daily/thinking.js";
 import { buildWeeklyPlan } from "../../shared/daily/plan.js";
 import { isoWeek } from "../../shared/daily/metrics.js";
+import { planQuestions, checkPlanAnswers, planGrade, CONFIDENCE } from "../../shared/strategy/socratic.js";
+import { positionFacts, lineSan } from "../../shared/strategy/themes.js";
 
 export const REVIEW_CAUSES = ["not_seen", "seen_misjudged", "time_pressure", "no_plan", "other"];
 const ACCEPTED = new Set(["verified_best", "verified_acceptable"]);
 const MAX_LOG = 20_000;
 // The week's focus pattern counts this many times more when ordering new own mistakes and puzzles.
 const FOCUS_WEIGHT = 3;
+const isPlanCard = (card) => Boolean(card?.strategyTheme);
+const clip = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) || null : null);
 
 export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, patternIds = [], syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, strategyRows = null, strategySummary = null, now = () => Date.now() }) {
   let bank = null;
@@ -73,7 +77,12 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const fresh = [...fromPatterns, ...fromOpenings, ...fromContexts, ...fromStrategy];
     const known = store.read().cards;
     const missing = fresh.filter(c => !known[c.id]);
-    if (missing.length) store.mutate(s => { for (const c of missing) s.cards[c.id] = c; });
+    // Strategic cards stored before "find-plan" existed were plain "find-move" cards: they become plan cards.
+    const upgrade = Object.values(known).filter(c => c.strategyTheme && c.kind === "find-move").map(c => c.id);
+    if (missing.length || upgrade.length) store.mutate(s => {
+      for (const c of missing) s.cards[c.id] = c;
+      for (const id of upgrade) s.cards[id] = { ...s.cards[id], kind: "find-plan" };
+    });
     return new Set(fresh.map(c => c.id));
   }
 
@@ -135,7 +144,37 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
       gameId: card.gameId ?? null, moveNumber: card.moveNumber ?? null, puzzleId: card.puzzleId ?? null,
       fen: currentFen(card, item.step), orientation: view.orientation, solverColor: view.solverColor, candidateSan: view.candidateSan,
       lastMove: item.step === 0 ? view.lastMove : item.lastReply ?? null, step: item.step, steps: view.steps, limitMs: LIMIT_MS[card.kind],
-      servedAt: item.servedAt, status: item.status, feedback: item.feedback ?? null, reviews: card.state?.reps ?? 0 };
+      servedAt: item.servedAt, status: item.status, feedback: item.feedback ?? null, reviews: card.state?.reps ?? 0,
+      plan: isPlanCard(card) ? planDto(card, item) : null };
+  }
+
+  /** Questions for a plan card. Accepted answers stay hidden until the move is made. */
+  function planDto(card, item) {
+    const questions = planQuestions({ fen: card.fen, theme: card.strategyTheme });
+    const done = ["correct", "failed"].includes(item.status);
+    return { questions: questions.map(q => ({ id: q.id, kind: q.kind, options: q.options ?? null, ...(done && q.accepted ? { accepted: q.accepted } : {}) })),
+      answered: Boolean(item.plan), answers: item.plan ?? null };
+  }
+
+  /** Stores the player's answers about the position before they move. */
+  function submitPlan(id, input) {
+    return store.mutate(s => {
+      const live = s.sessions.find(x => x.id === id); if (!live) throw new Error("session_not_found");
+      const it = live.items[live.index]; if (!it || it.status !== "active") throw new Error("item_not_active");
+      const card = s.cards[it.cardId]; if (!isPlanCard(card)) throw new Error("invalid_request");
+      const questions = planQuestions({ fen: card.fen, theme: card.strategyTheme });
+      const raw = input?.answers && typeof input.answers === "object" ? input.answers : {};
+      const answers = {};
+      for (const q of questions) {
+        const v = raw[q.id]; if (v === undefined || v === null || v === "") continue;
+        if (q.kind === "square" && /^[a-h][1-8]$/.test(String(v))) answers[q.id] = String(v);
+        if (q.kind === "choice" && q.options.includes(String(v))) answers[q.id] = String(v);
+        if (q.kind === "text") answers[q.id] = clip(String(v), 600);
+      }
+      const confidence = CONFIDENCE.includes(Number(answers.confidence)) ? Number(answers.confidence) : null;
+      it.plan = { answers, confidence, at: new Date(now()).toISOString() };
+      return { status: "planned", item: itemDto(live, live.index) };
+    });
   }
 
   function sessionView(id) {
@@ -150,16 +189,21 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
 
   function finishItem(s, session, item, card, { correct, revealed = false, alternative = false }) {
     const elapsedMs = now() - Date.parse(item.servedAt);
-    const grade = gradeAnswer({ correct, revealed, elapsedMs, limitMs: LIMIT_MS[card.kind] });
+    // Plan cards: the move is the decision; the answers about the position are the reasoning. Both are kept.
+    const planCheck = isPlanCard(card) ? checkPlanAnswers(planQuestions({ fen: card.fen, theme: card.strategyTheme }), item.plan?.answers ?? {}) : null;
+    const baseGrade = gradeAnswer({ correct, revealed, elapsedMs, limitMs: LIMIT_MS[card.kind] ?? LIMIT_MS["find-move"] });
+    const grade = planCheck ? planGrade(baseGrade, { correct, reasoningCorrect: planCheck.reasoningCorrect }) : baseGrade;
     const nextState = scheduleCard(card.state ?? newCardState(now()), grade, now());
     s.cards[card.id] = { ...card, state: nextState };
     const view = presentCard(card);
     const line = describeLine(view.fen, card.solution);
     item.status = correct ? "correct" : "failed";
     item.feedback = { correct, revealed, alternative, grade, elapsedMs, limitMs: LIMIT_MS[card.kind], nextDue: nextState.due,
-      intervalDays: nextState.intervalDays, solutionSan: line.san, startFen: view.fen, playedSan: item.playedSan ?? null };
+      intervalDays: nextState.intervalDays, solutionSan: line.san, startFen: view.fen, playedSan: item.playedSan ?? null,
+      ...(planCheck ? { plan: { decisionCorrect: correct, reasoningCorrect: planCheck.reasoningCorrect, results: planCheck.results, confidence: item.plan?.confidence ?? null } } : {}) };
     s.log.push({ kind: "answer", at: new Date(now()).toISOString(), sessionId: session.id, cardId: card.id, source: card.source,
-      cardKind: card.kind, patternId: card.patternId, strategyTheme: card.strategyTheme ?? null, correct, revealed, grade, elapsedMs });
+      cardKind: card.kind, patternId: card.patternId, strategyTheme: card.strategyTheme ?? null, correct, revealed, grade, elapsedMs,
+      ...(planCheck ? { reasoningCorrect: planCheck.reasoningCorrect, confidence: item.plan?.confidence ?? null } : {}) });
     if (s.log.length > MAX_LOG) s.log = s.log.slice(-MAX_LOG);
   }
 
@@ -168,6 +212,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const item = session.items[session.index];
     if (!item || item.status !== "active") throw new Error("item_not_active");
     const card = store.read().cards[item.cardId];
+    if (isPlanCard(card) && !item.plan) throw new Error("plan_first");
     const fen = currentFen(card, item.step);
     const probe = new Chess(fen); const played = applyUci(probe, String(moveUci ?? ""));
     if (!played) throw new Error("illegal_move");
@@ -231,6 +276,19 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const session = findSession(id); const item = session.items[index];
     if (!item || !["correct", "failed"].includes(item.status)) throw new Error("item_not_answered");
     const card = store.read().cards[item.cardId];
+    if (isPlanCard(card)) {
+      const questions = planQuestions({ fen: card.fen, theme: card.strategyTheme });
+      const check = checkPlanAnswers(questions, item.plan?.answers ?? {});
+      const facts = { theme: card.strategyTheme, side: new Chess(card.fen).turn() === "w" ? "white" : "black",
+        bestLine: lineSan(card.fen, card.context?.bestPv?.length ? card.context.bestPv : card.solution),
+        playedSan: item.playedSan ?? null, gameSan: lineSan(card.fen, card.context?.playedUci ? [card.context.playedUci] : [])[0] ?? null,
+        position: positionFacts(card.fen), checks: check.results.map(r => ({ id: r.id, correct: r.correct, given: r.given, accepted: r.accepted })),
+        decisionCorrect: item.status === "correct" };
+      const plan = { opponentIdea: item.plan?.answers?.["opponent-idea"] ?? null, plan: item.plan?.answers?.plan ?? null, confidence: item.plan?.confidence ?? null };
+      const candidates = namedCandidates(plan.plan ?? "", card.fen);
+      const llm = explain.coachPlan ? await explain.coachPlan({ facts, plan, candidates, locale }) : { status: "unavailable", text: null };
+      return { facts: null, planFacts: facts, llm };
+    }
     let facts;
     if (card.kind === "refutation") facts = buildFacts({ fen: card.fen, candidateUci: card.candidateUci, punishUci: card.solution, bestUci: card.context?.bestPv ?? [] });
     else if (card.source === "own") facts = buildFacts({ fen: card.fen, candidateUci: card.context?.playedUci, punishUci: card.context?.replyUci ? [card.context.replyUci] : [], bestUci: card.context?.bestPv?.length ? card.context.bestPv : card.solution });
@@ -341,7 +399,9 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const themeRow = strategy?.themes?.find(t => t.id === themeId) ?? null;
     value.strategy = themeId ? { themeId, errors: themeRow?.errors ?? 0, per100: themeRow?.per100 ?? null, practicePositions: themeRow?.practicePositions ?? 0 } : null;
     const strategyAnswers = state.log.filter(e => e.kind === "answer" && isoWeek(e.at) === week && e.strategyTheme && e.strategyTheme === themeId);
-    value.commitments.strategyDrills = { done: strategyAnswers.length, correct: strategyAnswers.filter(e => e.correct).length };
+    value.commitments.strategyDrills = { done: strategyAnswers.length, correct: strategyAnswers.filter(e => e.correct).length,
+      // Plan cards also record whether the board reading was right, apart from the move.
+      readings: strategyAnswers.filter(e => typeof e.reasoningCorrect === "boolean").length, readingsCorrect: strategyAnswers.filter(e => e.reasoningCorrect === true).length };
     // Lock the focus for the whole week so the drills and the check do not move under the player's feet.
     if ((value.focus && state.plans?.[week]?.patternId !== value.focus.patternId) || (themeId && lockedTheme !== themeId)) {
       store.mutate(s => {
@@ -382,5 +442,5 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     return { jobs };
   }
 
-  return { overview, startSession, sessionView, move, reveal, next, finish, explainItem, reviewList, reviewGame, answerMoment, explainMoment, coachMoment, plan, weekly, sync };
+  return { overview, startSession, sessionView, submitPlan, move, reveal, next, finish, explainItem, reviewList, reviewGame, answerMoment, explainMoment, coachMoment, plan, weekly, sync };
 }

@@ -32,7 +32,9 @@ export function DrillExplanation({ load, showFacts = true }: { load: () => Promi
   if (state === "loading") return <p className="muted small" aria-live="polite">{t("explain.loading")}</p>;
   if (state === "error" || !result) return <p className="muted small">{t("explain.status.unavailable")}</p>;
   return <div className="card drill-explain" data-testid="drill-explanation">
-    {showFacts && <><h3 className="small muted">{t("explain.template")}</h3><FactsSummary facts={result.facts} /></>}
+    {showFacts && result.facts && <><h3 className="small muted">{t("explain.template")}</h3><FactsSummary facts={result.facts} /></>}
+    {result.llm.assessment && <p className="small" data-testid="plan-assessment">{result.llm.assessment.planMatchesEngine ? t("socratic.assess.matches")
+      : result.llm.assessment.alternativeValid ? t("socratic.assess.alternative") : t("socratic.assess.missed")}</p>}
     {result.llm.text
       ? <><h3 className="small muted">{t("explain.ai")}</h3><p data-testid="ai-explanation">{result.llm.text}</p></>
       : <p className="muted small">{t(`explain.status.${result.llm.status}`, { defaultValue: t("explain.status.unavailable") })}</p>}
