@@ -67,7 +67,8 @@
     "empty": "Nothing to train yet: import games or install the puzzle bank.",
     "loading": "Preparing your session…",
     "openingBadge": "Opening: {{name}}",
-    "contextBadge": "Where you lose points: {{name}}"
+    "contextBadge": "Where you lose points: {{name}}",
+    "strategyBadge": "Strategy"
   },
   "colors": {
     "white": "White",
@@ -237,6 +238,9 @@
     "thinkingCandidates": "You named {{n}} candidates on average.",
     "start": "Train today (focus first)",
     "reviewCta": "Review games",
-    "descriptive": "Descriptive only: it shows whether the mistake goes down in your games, not why."
+    "descriptive": "Descriptive only: it shows whether the mistake goes down in your games, not why.",
+    "strategy": "Strategic theme of the week: {{name}}",
+    "strategyDrills": "Plan positions for that theme: {{done}} done, {{correct}} right",
+    "strategyCta": "See the lesson"
   }
 }

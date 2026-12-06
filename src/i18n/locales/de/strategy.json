@@ -1,0 +1,117 @@
+{
+  "title": "Strategisches Spiel",
+  "lede": "Nicht nur Fehler vermeiden, sondern Pläne wählen lernen. Hier sind die ruhigen Züge aus deinen Partien, bei denen es einen besseren Plan gab, nach Thema geordnet, mit einer kurzen Lektion und deinen eigenen Beispielen.",
+  "summary": "Wir haben {{quiet}} ruhige Züge aus {{games}} Partien geprüft. Bei {{errors}} gab es einen klar besseren Plan ({{per100}} pro 100).",
+  "notEnough": "Mit weniger als {{need}} analysierten ruhigen Zügen wählen wir noch kein Hauptthema. Die Lektionen helfen trotzdem.",
+  "focus": "Dein strategisches Hauptthema: {{name}}",
+  "focusBadge": "dein Thema",
+  "method": "Ein Zug zählt als strategisch, wenn nichts Taktisches passiert ist (keine Schlagzüge, Schachs oder Matts in deinem Zug, dem Zug der Engine oder der Antwort) und die Engine einen anderen Zug um {{min}} bis {{max}} Bauern bevorzugte. Das Thema ergibt sich aus dem Vergleich des Bretts nach deinem Zug und nach dem Zug der Engine. Es beschreibt, was sich geändert hat, nicht warum du ihn gewählt hast.",
+  "practise_one": "{{count}} Planstellung im heutigen Training üben",
+  "practise_other": "{{count}} Planstellungen im heutigen Training üben",
+  "failed": "Die strategische Analyse konnte nicht geladen werden.",
+  "lesson": {
+    "principles": "Prinzipien",
+    "questions": "Frag dich am Brett"
+  },
+  "example": {
+    "title": "Beispiel {{n}} von {{total}} aus deinen Partien",
+    "where": "Zug {{n}} dieser Partie",
+    "cost": "hat dich {{pawns}} Bauern gekostet",
+    "played": "Du hast {{move}} gespielt.",
+    "better": "Plan der Engine:",
+    "ask": "Erklär mir den Plan",
+    "loading": "Denke über den Plan nach…",
+    "coach": "Die strategische Idee",
+    "prev": "Zurück",
+    "next": "Weiter"
+  },
+  "fact": {
+    "shelter": "Dein König hatte danach {{played}} schützende Bauern statt {{best}}.",
+    "holes": "Dein Zug hat Felder hinterlassen, die kein eigener Bauer mehr decken kann: {{list}}.",
+    "isolated": "Dein Zug hat isolierte Bauern auf {{list}} hinterlassen.",
+    "mobility": "Deine Figuren hatten {{played}} mögliche Züge statt {{best}}."
+  },
+  "theme": {
+    "evidence_one": "{{count}}-mal in {{games}} Partien ({{per100}} pro 100 ruhige Züge).",
+    "evidence_other": "{{count}}-mal in {{games}} Partien ({{per100}} pro 100 ruhige Züge).",
+    "none": "Keine Beispiele in deinen analysierten Partien.",
+    "development": {
+      "name": "Entwicklung und Rochade",
+      "idea": "In der Eröffnung sollte jeder Zug eine neue Figur ins Spiel bringen oder den König sichern. Dieselbe Figur zweimal ziehen oder Randbauern vorschieben bringt dich in Entwicklungsrückstand.",
+      "principles": [
+        "Entwickle Springer und Läufer vor Dame und Türmen.",
+        "Rochiere früh, besonders wenn sich das Zentrum öffnen kann.",
+        "Zieh nicht dieselbe Figur zweimal ohne konkreten Grund."
+      ],
+      "questions": [
+        "Welche meiner Figuren spielt noch nicht mit?",
+        "Ist mein König sicher, wenn sich das Zentrum öffnet?"
+      ]
+    },
+    "king-safety": {
+      "name": "Königssicherheit",
+      "idea": "Die Bauern vor deinem rochierten König sind sein Schild. Jeder Vorstoß schafft schwache Felder, die der Gegner später nutzen kann, auch wenn heute nichts passiert.",
+      "principles": [
+        "Schieb die Rochadebauern nicht ohne konkreten Grund vor.",
+        "Wenn der Gegner mehr Figuren nahe deinem König hat, verteidige zuerst.",
+        "Rochiere, bevor du am Flügel aktiv wirst."
+      ],
+      "questions": [
+        "Welche Felder nahe meinem König werden nach diesem Zug schwach?",
+        "Wie viele gegnerische Figuren können meinen König erreichen?"
+      ]
+    },
+    "pawn-structure": {
+      "name": "Bauernstruktur",
+      "idea": "Bauern gehen nie zurück. Ein Bauernzug ändert für immer, welche Felder du kontrollierst, und hinterlässt Löcher, in denen sich eine gegnerische Figur festsetzen kann.",
+      "principles": [
+        "Schau vor einem Bauernzug, welche Felder er nicht mehr deckt.",
+        "Vermeide isolierte und Doppelbauern, außer du bekommst etwas dafür.",
+        "Ein Feld, das kein Bauer angreifen kann, ist ein toller Posten für einen gegnerischen Springer."
+      ],
+      "questions": [
+        "Welches Feld ist nicht mehr gedeckt, wenn ich diesen Bauern ziehe?",
+        "Kann der Gegner dort dauerhaft eine Figur hinstellen?"
+      ]
+    },
+    "piece-activity": {
+      "name": "Figurenaktivität",
+      "idea": "Eine Figur ist so viel wert wie das, was sie tut. Steht sie mit wenig Zügen, auf der Grundreihe oder am Rand, ist sie aus dem Spiel, auch ohne Materialverlust.",
+      "principles": [
+        "Such deine am schlechtesten stehende Figur und verbessere sie.",
+        "Ein Springer am Rand kontrolliert nur halb so viele Felder.",
+        "Türme gehören auf offene Linien, Läufer auf lange Diagonalen."
+      ],
+      "questions": [
+        "Welche ist meine schlechteste Figur und wohin will sie?",
+        "Gibt dieser Zug meinen Figuren mehr Felder oder weniger?"
+      ]
+    },
+    "endgame-king": {
+      "name": "Der König im Endspiel",
+      "idea": "Im Endspiel ist der König eine starke Figur. Ihn ins Zentrum zu den Bauern zu bringen, ist meist mehr wert als jeder Bauernzug.",
+      "principles": [
+        "Mit wenig Figuren: König aktivieren, ab ins Zentrum.",
+        "Frag dich vor Bauernzügen im Endspiel, ob der König zuerst ankommt.",
+        "Ein aktiver König deckt deine Bauern und greift die des Gegners an."
+      ],
+      "questions": [
+        "Steht mein König weiter vom Zentrum weg als der gegnerische?",
+        "Welche Bauern kann mein König in drei Zügen angreifen?"
+      ]
+    },
+    "plan": {
+      "name": "Plan und Stellungsverbesserung",
+      "idea": "Ohne Taktik lautet die Frage, was du erreichen willst. Ein Zug, der nichts verbessert, schenkt dem Gegner Zeit, seine Stellung zu verbessern.",
+      "principles": [
+        "Such ein Ziel: eine gegnerische Schwäche, eine offene Linie oder ein starkes Feld.",
+        "Verbessere deine schlechteste Figur, bevor du das Spiel öffnest.",
+        "Denk auch an den Plan des Gegners und stör ihn (Prophylaxe)."
+      ],
+      "questions": [
+        "Was will mein Gegner in den nächsten Zügen tun?",
+        "Bringt dieser Zug meine Figuren näher an mein Ziel?"
+      ]
+    }
+  }
+}

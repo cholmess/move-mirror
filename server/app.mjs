@@ -49,6 +49,8 @@ import { createOpeningsService, createOpeningsStore } from "./openings/service.m
 import { createOpeningsRouter } from "./openings/routes.mjs";
 import { createContextsService } from "./contexts/service.mjs";
 import { createContextsRouter } from "./contexts/routes.mjs";
+import { createStrategyService } from "./strategy/service.mjs";
+import { createStrategyRouter } from "./strategy/routes.mjs";
 import { createExplainService, DEFAULT_RATING_RANGE, ratingRangeAround } from "./explain/service.mjs";
 import { createImportService } from "./games/import-service.mjs";
 import { createUserRegistry, LOCAL_USER_ID, isValidUserId } from "./auth/users.mjs";
@@ -429,8 +431,29 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
         const { usage, ...rest } = result;
         return { ...rest, explanationId };
       },
+      /** Strategic plan explanations: same cache-first rule and daily cap. */
+      async explainStrategy(args) {
+        const full = { ...args, ratingRange: ratingRange() };
+        let result = explainService.cachedStrategy(full);
+        if (!result) {
+          result = events.llmCallsToday() >= LLM_DAILY_LIMIT
+            ? { status: "daily_limit", text: null }
+            : await explainService.explainStrategy(full);
+        }
+        const apiCall = !result.cached && API_STATUSES.has(result.status);
+        const explanationId = randomUUID();
+        record("explanation_shown", {
+          explanationId, kind: "strategy", status: result.cached ? "cached" : result.status,
+          model: result.model ?? (apiCall ? explainService.model : null), apiCall,
+          inputTokens: result.usage?.inputTokens ?? 0, outputTokens: result.usage?.outputTokens ?? 0,
+        });
+        const { usage, ...rest } = result;
+        return { ...rest, explanationId };
+      },
       status: () => explainService.status(),
     };
+    const strategyService = createStrategyService({ patterns: patternService, explain });
+    const handleStrategy = createStrategyRouter(strategyService);
 
     const dailyService = createDailyService({
       store: createDailyStore(paths.daily),
@@ -444,6 +467,8 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       autoSync: AUTO_SYNC_HOURS > 0,
       openingRows: () => openingsService.drillRows(),
       contextRows: () => contextsService.drillRows(),
+      strategyRows: () => strategyService.drillRows(),
+      strategySummary: () => strategyService.summary(),
     });
     const trackedDaily = {
       ...dailyService,
@@ -473,7 +498,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
 
     return {
       userId, paths, gamesStore, patternService, openingsService, dailyService, importService, validationService, startOnboardingImport, onboardingDone: () => onboardingBackground, lastSyncAt, ratingRange, events, record, explain,
-      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleOpenings, handleContexts, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
+      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleOpenings, handleContexts, handleStrategy, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
     };
   }
 
@@ -551,6 +576,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     if (url.startsWith("/api/patterns") && (await h.handlePatterns(req, res))) return true;
     if (url.startsWith("/api/openings") && (await h.handleOpenings(req, res))) return true;
     if (url.startsWith("/api/contexts") && (await h.handleContexts(req, res))) return true;
+    if (url.startsWith("/api/strategy") && (await h.handleStrategy(req, res))) return true;
     if (url.startsWith("/api/defense") && (await h.handleDefense(req, res))) return true;
     if (url.startsWith("/api/sparring") && (await h.handleSparring(req, res))) return true;
     if (url.startsWith("/api/validation") && (await h.handleValidation(req, res))) return true;

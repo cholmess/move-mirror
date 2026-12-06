@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
 import { verifyExplanation } from "../../shared/daily/explain.js";
 import { verifyThinkingFeedback } from "../../shared/daily/thinking.js";
+import { verifyStrategyText } from "../../shared/strategy/themes.js";
 
 export const EXPLAIN_PROMPT_VERSION = "grounded-explain-v2";
 export const DEFAULT_EXPLAIN_MODEL = "claude-sonnet-5-5";
@@ -56,6 +57,21 @@ const THINKING_SCHEMA = {
   required: ["considered_opponent", "saw_punishing_reply", "candidates_named", "had_plan", "feedback"],
   additionalProperties: false,
 };
+
+export const STRATEGY_PROMPT_VERSION = "strategy-plan-v1";
+
+// Strategic explanation of one quiet moment. Byte-stable; facts and language travel in the user turn.
+const STRATEGY_SYSTEM = `You are a chess coach teaching an adult club player to play more strategically.
+You receive JSON facts about one quiet moment of their own game: the move they played, the engine's better line,
+a strategic theme, and board facts computed with a rules library (isolated and doubled pawns, piece mobility,
+pawn shelter in front of the king) after each of the two moves.
+Explain in 3-4 short sentences: the strategic idea behind the better line (what it improves or prepares), what the
+played move gave up in terms of the theme, and one general principle or question the player can reuse in similar
+positions. Rules:
+- Mention ONLY moves listed in the facts, written exactly in the given SAN, and only squares that appear in those moves
+  or in the listed pawn squares. No other moves or squares.
+- No engine numbers, no centipawns, no evaluations like +0.8.
+- Match depth and vocabulary to the player's rating range. Plain language, no headings, no lists.`;
 
 /** A sane [low, high] rating range, or the default one. */
 export function normalizeRatingRange(range) {
@@ -184,5 +200,44 @@ export function createExplainService({ cacheFile, enabled = process.env.MOVE_MIR
     }
   }
 
-  return { explain, cached, coachThinking, cachedThinking, model, status: () => unavailable ?? "ready" };
+  function strategyKey({ facts, locale = "es", ratingRange }) {
+    return createHash("sha256").update(JSON.stringify([STRATEGY_PROMPT_VERSION, model, facts, LANG[locale] ?? LANG.en, normalizeRatingRange(ratingRange)])).digest("hex");
+  }
+  function cachedStrategy(args) {
+    const hit = cache[strategyKey(args)];
+    return hit ? { status: "ok", text: hit.text, model: hit.model, cached: true } : null;
+  }
+  /** Strategic plan explanation, verified so it only names moves and squares from the facts. */
+  async function explainStrategy({ facts, locale = "es", ratingRange }) {
+    const language = LANG[locale] ?? LANG.en;
+    const range = normalizeRatingRange(ratingRange);
+    const key = strategyKey({ facts, locale, ratingRange: range });
+    if (cache[key]) return { status: "ok", text: cache[key].text, model: cache[key].model, cached: true };
+    const api = getClient();
+    if (!api) return { status: unavailable ?? "unavailable", text: null };
+    try {
+      const response = await api.beta.messages.create({
+        model, max_tokens: 4000,
+        betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+        output_config: { effort: "low" },
+        system: STRATEGY_SYSTEM,
+        messages: [{ role: "user", content: `Answer in ${language}. Player rating range: ${range[0]}-${range[1]}.\nFacts:\n${JSON.stringify(facts)}` }],
+      });
+      const usage = usageOf(response);
+      if (response.stop_reason === "refusal") return { status: "refused", text: null, model: response.model, usage };
+      const text = response.content.filter(b => b.type === "text").map(b => b.text).join(" ").trim();
+      const check = verifyStrategyText(text, facts);
+      if (!check.ok) return { status: "rejected", text: null, reason: check.reason, model: response.model, usage };
+      cache[key] = { text, model: response.model, at: new Date().toISOString() }; persist();
+      return { status: "ok", text, model: response.model, cached: false, usage };
+    } catch (error) {
+      if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) { unavailable = "no_credentials"; return { status: unavailable, text: null }; }
+      if (error instanceof Anthropic.RateLimitError) return { status: "rate_limited", text: null };
+      if (error instanceof Anthropic.APIError) return { status: "api_error", text: null };
+      if (/api[_ ]?key|auth/i.test(String(error?.message))) { unavailable = "no_credentials"; return { status: unavailable, text: null }; }
+      return { status: "unavailable", text: null };
+    }
+  }
+
+  return { explain, cached, coachThinking, cachedThinking, explainStrategy, cachedStrategy, model, status: () => unavailable ?? "ready" };
 }

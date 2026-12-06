@@ -66,6 +66,18 @@ export function cardFromContextRow(row) {
     id: cardId(["own-find", row.fen]), kind: "find-move", fen: row.fen, candidateUci: null, solution: [row.referenceUci], allowEngineAlternatives: true };
 }
 
+/**
+ * "Find the plan" card for a quiet strategic inaccuracy (see shared/strategy). Any engine-verified good move counts,
+ * since quiet positions usually have several. Same id as other "find-move" cards for that position.
+ */
+export function cardFromStrategyRow(row) {
+  if (!row?.fen || !row.moveUci || !row.referenceUci || row.referenceUci === row.moveUci || !row.strategyTheme) return null;
+  return { source: "own", patternId: row.patternId ?? null, strategyTheme: row.strategyTheme,
+    gameId: row.gameId, moveNumber: row.moveNumber, origin: row.exerciseId ?? null,
+    context: { playedUci: row.moveUci, replyUci: row.replyUci ?? null, bestPv: row.referencePv ?? [row.referenceUci] },
+    id: cardId(["own-find", row.fen]), kind: "find-move", fen: row.fen, candidateUci: null, solution: [row.referenceUci], allowEngineAlternatives: true };
+}
+
 /** One card per Lichess puzzle. Two thirds are framed as refutation drills (the core weakness). */
 export function cardFromPuzzle(p) {
   const id = cardId(["puzzle", p.id]);

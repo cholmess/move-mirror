@@ -67,7 +67,8 @@
     "empty": "Todavía no hay nada que entrenar: importa partidas o instala el banco de puzzles.",
     "loading": "Preparando tu sesión…",
     "openingBadge": "Apertura: {{name}}",
-    "contextBadge": "Dónde pierdes puntos: {{name}}"
+    "contextBadge": "Dónde pierdes puntos: {{name}}",
+    "strategyBadge": "Estrategia"
   },
   "colors": {
     "white": "blancas",
@@ -237,6 +238,9 @@
     "thinkingCandidates": "Nombraste {{n}} candidatas de media.",
     "start": "Entrenar hoy (el foco va primero)",
     "reviewCta": "Revisar partidas",
-    "descriptive": "Solo descriptivo: muestra si el error baja en tus partidas, no por qué."
+    "descriptive": "Solo descriptivo: muestra si el error baja en tus partidas, no por qué.",
+    "strategy": "Tema estratégico de la semana: {{name}}",
+    "strategyDrills": "Posiciones de plan de ese tema: {{done}} hechas, {{correct}} bien",
+    "strategyCta": "Ver la lección"
   }
 }

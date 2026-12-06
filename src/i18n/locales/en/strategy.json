@@ -1,0 +1,117 @@
+{
+  "title": "Strategic play",
+  "lede": "Beyond avoiding mistakes, learning to choose plans. Here are the quiet moves from your games where there was a better plan, grouped by theme, with a short lesson and your own examples.",
+  "summary": "We checked {{quiet}} quiet moves from {{games}} games. In {{errors}} there was a clearly better plan ({{per100}} per 100).",
+  "notEnough": "With fewer than {{need}} analysed quiet moves we don't pick a main theme yet. The lessons still apply.",
+  "focus": "Your main strategic theme: {{name}}",
+  "focusBadge": "your theme",
+  "method": "A move counts as strategic when nothing tactical happened (no captures, checks or mates in your move, the engine's move or the reply) and the engine preferred another move by {{min}} to {{max}} pawns. The theme comes from comparing the board after your move and after the engine's move. It describes what changed, not why you chose it.",
+  "practise_one": "Practise {{count}} plan position in today's training",
+  "practise_other": "Practise {{count}} plan positions in today's training",
+  "failed": "Could not load the strategic analysis.",
+  "lesson": {
+    "principles": "Principles",
+    "questions": "Ask yourself at the board"
+  },
+  "example": {
+    "title": "Example {{n}} of {{total}} from your games",
+    "where": "Move {{n}} of this game",
+    "cost": "cost you {{pawns}} pawns",
+    "played": "You played {{move}}.",
+    "better": "Engine plan:",
+    "ask": "Explain the plan",
+    "loading": "Thinking about the plan…",
+    "coach": "The strategic idea",
+    "prev": "Previous",
+    "next": "Next"
+  },
+  "fact": {
+    "shelter": "Your king was left with {{played}} shelter pawns instead of {{best}}.",
+    "holes": "Your move left squares no pawn of yours can defend again: {{list}}.",
+    "isolated": "Your move left isolated pawns on {{list}}.",
+    "mobility": "Your pieces had {{played}} moves available instead of {{best}}."
+  },
+  "theme": {
+    "evidence_one": "{{count}} time in {{games}} games ({{per100}} per 100 quiet moves).",
+    "evidence_other": "{{count}} times in {{games}} games ({{per100}} per 100 quiet moves).",
+    "none": "No examples in your analysed games.",
+    "development": {
+      "name": "Development and castling",
+      "idea": "In the opening each move should bring out a new piece or make the king safe. Moving the same piece twice or pushing wing pawns leaves you behind in development.",
+      "principles": [
+        "Bring out knights and bishops before the queen and rooks.",
+        "Castle early, especially if the centre can open.",
+        "Don't move the same piece twice without a concrete reason."
+      ],
+      "questions": [
+        "Which of my pieces is not playing yet?",
+        "Is my king safe if the centre opens?"
+      ]
+    },
+    "king-safety": {
+      "name": "King safety",
+      "idea": "The pawns in front of your castled king are its shield. Every advance creates weak squares the opponent can use later, even if nothing happens today.",
+      "principles": [
+        "Don't push the castling pawns without a concrete reason.",
+        "If the opponent has more pieces near your king, defend first.",
+        "Castle before starting action on the wing."
+      ],
+      "questions": [
+        "Which squares near my king become weak after this move?",
+        "How many enemy pieces can reach my king?"
+      ]
+    },
+    "pawn-structure": {
+      "name": "Pawn structure",
+      "idea": "Pawns never go back. A pawn move changes for good which squares you control and leaves holes where the opponent can settle a piece.",
+      "principles": [
+        "Before pushing a pawn, look at which squares it stops defending.",
+        "Avoid isolated and doubled pawns unless you get something for them.",
+        "A square no pawn can attack is a great post for an enemy knight."
+      ],
+      "questions": [
+        "Which square stops being defended if I move this pawn?",
+        "Can the opponent put a piece there for good?"
+      ]
+    },
+    "piece-activity": {
+      "name": "Piece activity",
+      "idea": "A piece is worth what it does. Putting it where it has few moves, on the back rank or on the rim, takes it out of the game even if no material is lost.",
+      "principles": [
+        "Find your worst-placed piece and improve it.",
+        "A knight on the rim controls half as many squares.",
+        "Rooks go to open files; bishops to long diagonals."
+      ],
+      "questions": [
+        "Which is my worst piece and where does it want to go?",
+        "Does this move give my pieces more squares or fewer?"
+      ]
+    },
+    "endgame-king": {
+      "name": "The king in the endgame",
+      "idea": "In the endgame the king is a strong piece. Bringing it to the centre, towards the pawns, is usually worth more than any pawn move.",
+      "principles": [
+        "With few pieces left, activate the king: to the centre.",
+        "Before pushing pawns in the endgame, ask whether the king gets there first.",
+        "An active king defends your pawns and attacks the opponent's."
+      ],
+      "questions": [
+        "Is my king further from the centre than the opponent's?",
+        "Which pawns can my king attack in three moves?"
+      ]
+    },
+    "plan": {
+      "name": "Planning and improving the position",
+      "idea": "When there are no tactics, the question is what you want to achieve. A move that improves nothing gives the opponent time to improve their position.",
+      "principles": [
+        "Find a target: an enemy weakness, an open file or a strong square.",
+        "Improve your worst piece before opening the game.",
+        "Think about the opponent's plan too and get in its way (prophylaxis)."
+      ],
+      "questions": [
+        "What does my opponent want to do in the next few moves?",
+        "Does this move bring my pieces closer to my target?"
+      ]
+    }
+  }
+}

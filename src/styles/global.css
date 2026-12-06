@@ -1066,3 +1066,9 @@ select {
 .coach-plan-history th, .coach-plan-history td { padding: .2rem .5rem; text-align: right; border-bottom: 1px solid var(--border, #ddd); }
 .coach-plan-history th[scope="row"] { text-align: left; }
 @media (max-width: 560px) { .coach-plan-history { display: block; overflow-x: auto; } }
+
+/* Strategic play */
+.strategy-example { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: 1rem; align-items: start; margin: .5rem 0; }
+.strategy-board { max-width: 320px; }
+.strategy-focus { border-color: var(--accent, #3ccf91); }
+@media (max-width: 700px) { .strategy-example { grid-template-columns: 1fr; } .strategy-board { max-width: none; } }
