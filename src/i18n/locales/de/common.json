@@ -95,7 +95,7 @@
       "failed": "fehlgeschlagen",
       "cancelled": "abgebrochen"
     },
-    "continue": "Training starten",
+    "continue": "Ansehen, was ich gefunden habe",
     "continueAnyway": "Ohne Warten weiter",
     "analysisFirst": "Deine ersten Partien werden analysiert …",
     "analysisReady_one": "{{count}} Partie ist analysiert: Du kannst mit dem Training beginnen.",

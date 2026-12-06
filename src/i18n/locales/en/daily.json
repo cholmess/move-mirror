@@ -305,5 +305,37 @@
       "alternative": "Coach: your plan is different, but sound in this position.",
       "missed": "Coach: your plan does not fit what the position asks for."
     }
+  },
+  "first": {
+    "title": "Your first finding",
+    "loading": "Looking at your games…",
+    "headline_one": "I analysed {{count}} of your games and found something that repeats.",
+    "headline_other": "I analysed {{count}} of your games and found something that repeats.",
+    "evidence": "It happened {{errors}} times, in {{games}} different games.",
+    "share": "That is {{share}}% of your costly mistakes.",
+    "whyTitle": "Why it matters",
+    "why": "A mistake that repeats across different games is not bad luck: it is a habit. Habits change with practice on your own positions.",
+    "hypothesisTitle": "What I suspect",
+    "hypothesis": {
+      "reply_search": "In {{direct}} of {{withReply}} of those mistakes, your opponent captured the very piece you had just moved, or gave check. You do not necessarily lack tactics: I want to check whether the problem is looking at what your opponent can do to the piece you move before you let go of it.",
+      "consequence_evaluation": "In {{elsewhere}} of {{withReply}} of those mistakes, the punishment did not hit the piece you moved but something your move left undefended. I want to check whether the problem is looking at what you leave behind when you move.",
+      "insufficient_evidence": "I do not know yet why it happens: the examples do not point clearly to one cause. The positions below will help me find out."
+    },
+    "caveat": "This is a hypothesis, not a diagnosis. We will test it with your answers and your next games.",
+    "planTitle": "What we do now",
+    "plan_one": "I prepared {{count}} position from your own games. Let's find out together.",
+    "plan_other": "I prepared {{count}} positions from your own games. Let's find out together.",
+    "start": "Start (about 5 minutes)",
+    "again": "Do the positions again",
+    "skip": "Not now",
+    "error": "I could not prepare the positions. Try again in a moment.",
+    "notEnough": "So far I have analysed {{analyzed}} of your games. I need at least {{min}} to tell you something about your play without making it up.",
+    "noPattern": "I analysed {{analyzed}} games and found no mistake that repeats enough to claim it. That is good news, and it also means I will not invent one.",
+    "stillAnalysing": "The analysis is still running; this page updates by itself.",
+    "toDaily": "Go to today's training",
+    "after": "Your answers help me refine the hypothesis. Your daily training already puts this mistake first.",
+    "bannerTitle": "Your first finding.",
+    "banner": "What I found in your games, and three of your positions to start.",
+    "bannerCta": "See it"
   }
 }

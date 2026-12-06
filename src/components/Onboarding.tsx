@@ -63,7 +63,8 @@ export function Onboarding({ displayName: initialName, onDone }: { displayName: 
   const done = jobIds !== null && jobs.length === jobIds.length && jobs.every((job) => TERMINAL.has(job.status));
   const ready = (analysis?.analyzed ?? 0) > 0;
   const remaining = analysis ? Math.max(0, analysis.eligible - analysis.analyzed) : null;
-  const goToDaily = () => { window.history.replaceState(null, "", "/daily"); onDone(); };
+  // The first stop after onboarding is the first finding from the player's own games.
+  const goToDaily = () => { window.history.replaceState(null, "", "/first"); onDone(); };
 
   return (
     <main className="container">

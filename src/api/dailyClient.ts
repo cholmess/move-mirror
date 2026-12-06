@@ -40,13 +40,13 @@ export interface DrillItem {
   plan?: DrillPlan | null;
 }
 export interface DailySession {
-  id: string; date: string; startedAt: string; finishedAt: string | null; minutes: number; total: number; index: number;
+  id: string; kind?: "daily" | "first"; date: string; startedAt: string; finishedAt: string | null; minutes: number; total: number; index: number;
   answered: number; correct: number; elapsedMs: number; overTime: boolean; stats: { due: number; newOwn: number; newOpening?: number; newContext?: number; newPuzzles: number };
   current: DrillItem | null;
 }
 export interface DailyOverview {
   date: string; streak: number; dueCards: number; totalCards: number; bank: { available: boolean; count: number; source: string | null };
-  explain: string; session: DailySession | null; finishedToday: boolean; pendingReviews: number; analysis: { status: string; completedGames: number; totalGames: number }; lastSyncAt?: string | null; autoSync?: boolean;
+  explain: string; session: DailySession | null; finishedToday: boolean; first?: { sessionId: string } | null; pendingReviews: number; analysis: { status: string; completedGames: number; totalGames: number }; lastSyncAt?: string | null; autoSync?: boolean;
 }
 export interface WeekRow {
   week: string; games: number; decisions: number; pieceLoss: number; errors: number; pieceLossPer100: number | null; errorsPer100: number | null;
@@ -97,6 +97,15 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
 export const fetchDailyOverview = () => request<DailyOverview>("");
 export const fetchWeekly = () => request<Weekly>("/weekly");
 export const syncRecentGames = () => request<{ jobs: Array<{ source: string; username: string; status: string }> }>("/sync", {});
+export interface FirstFinding {
+  version: string; status: "ok" | "not_enough" | "no_pattern"; analyzedGames: number; decisions: number; rules: { minGames: number };
+  job?: { status: string } | null; first: null | { sessionId: string; patternId: string; startedAt: string };
+  pattern: { id: string; errors: number; games: number; opportunities: number | null; ratePer100: number | null; shareOfMistakes: number | null; fromCurriculum: boolean };
+  hypothesis: { category: "reply_search" | "consequence_evaluation" | "insufficient_evidence"; status: "tentative"; evidence: { withReply: number; direct: number; elsewhere: number } };
+  positions: Array<{ gameId: string; moveNumber: number | null; fen: string }>;
+}
+export const fetchFirstFinding = () => request<FirstFinding>("/first");
+export const startFirstSession = () => request<DailySession>("/first/session", {});
 export const startDailySession = () => request<DailySession>("/session", {});
 export const fetchDailySession = (id: string) => request<DailySession>(`/session/${id}`);
 export const submitDrillMove = (id: string, moveUci: string) => request<MoveResult>(`/session/${id}/move`, { moveUci });

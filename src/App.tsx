@@ -27,6 +27,7 @@ import { DailyHome } from "./components/DailyHome";
 import { DailySessionView } from "./components/DailySessionView";
 import { GameReview, ReviewList } from "./components/GameReview";
 import { PilotGate } from "./components/PilotGate";
+import { FirstFinding } from "./components/FirstFinding";
 
 export default function App() {
   return (
@@ -37,6 +38,7 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<PracticeHome />} />
+            <Route path="first" element={<FirstFinding />} />
             <Route path="daily" element={<DailyHome />} />
             <Route path="daily/session/:sessionId" element={<DailySessionView />} />
             <Route path="review" element={<ReviewList />} />

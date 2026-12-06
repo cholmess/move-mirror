@@ -305,5 +305,37 @@
       "alternative": "El coach: tu plan es distinto, pero válido en esta posición.",
       "missed": "El coach: tu plan no encaja con lo que pide la posición."
     }
+  },
+  "first": {
+    "title": "Tu primer hallazgo",
+    "loading": "Mirando tus partidas…",
+    "headline_one": "Analicé {{count}} de tus partidas y encontré algo que se repite.",
+    "headline_other": "Analicé {{count}} de tus partidas y encontré algo que se repite.",
+    "evidence": "Pasó {{errors}} veces, en {{games}} partidas distintas.",
+    "share": "Es el {{share}}% de tus errores que costaron caro.",
+    "whyTitle": "Por qué importa",
+    "why": "Un error que se repite en partidas distintas no es mala suerte: es un hábito. Los hábitos se pueden cambiar con práctica en tus propias posiciones.",
+    "hypothesisTitle": "Lo que sospecho",
+    "hypothesis": {
+      "reply_search": "En {{direct}} de {{withReply}} de esos errores, tu rival capturó justo la pieza que acababas de mover o te dio jaque. No necesariamente te falta táctica: quiero comprobar si el problema está en revisar qué puede hacerle el rival a la pieza que mueves antes de soltarla.",
+      "consequence_evaluation": "En {{elsewhere}} de {{withReply}} de esos errores, el castigo no fue contra la pieza que moviste, sino contra algo que tu jugada dejó sin defensa. Quiero comprobar si el problema está en mirar qué dejas atrás cuando mueves.",
+      "insufficient_evidence": "Todavía no sé por qué pasa: los ejemplos no apuntan claramente a una causa. Las posiciones de abajo me ayudarán a averiguarlo."
+    },
+    "caveat": "Es una hipótesis, no un diagnóstico. La iremos comprobando con tus respuestas y tus próximas partidas.",
+    "planTitle": "Qué haremos ahora",
+    "plan_one": "Preparé {{count}} posición de tus propias partidas. Vamos a descubrirlo juntos.",
+    "plan_other": "Preparé {{count}} posiciones de tus propias partidas. Vamos a descubrirlo juntos.",
+    "start": "Empezar (unos 5 minutos)",
+    "again": "Repetir las posiciones",
+    "skip": "Ahora no",
+    "error": "No pude preparar las posiciones. Prueba de nuevo en un momento.",
+    "notEnough": "Por ahora analicé {{analyzed}} de tus partidas. Necesito al menos {{min}} para decirte algo sobre tu juego sin inventarlo.",
+    "noPattern": "Analicé {{analyzed}} partidas y no encontré un error que se repita lo suficiente para afirmarlo. Es una buena noticia, y también significa que no voy a inventar uno.",
+    "stillAnalysing": "El análisis sigue en marcha; esta página se actualiza sola.",
+    "toDaily": "Ir al entrenamiento de hoy",
+    "after": "Con lo que respondiste sigo afinando la hipótesis. Tu entrenamiento diario ya prioriza este error.",
+    "bannerTitle": "Tu primer hallazgo.",
+    "banner": "Lo que encontré en tus partidas y tres posiciones tuyas para empezar.",
+    "bannerCta": "Verlo"
   }
 }

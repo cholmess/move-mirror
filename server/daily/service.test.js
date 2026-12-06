@@ -222,3 +222,25 @@ describe("one coach brain", () => {
     expect(plan.brain).toMatchObject({ version: "coach-brain-v1", focusSource: "curriculum", tactical: { action: "diagnose", hypothesis: { category: "reply_search" } } });
   });
 });
+
+describe("first session after onboarding", () => {
+  it("is honest with too few games, then builds a finding and a three-position session", async () => {
+    const thin = makeService();
+    expect(thin.firstFinding()).toMatchObject({ status: "not_enough" });
+    expect(() => thin.startFirstSession()).toThrow("first_not_ready");
+    const games = ["g1", "g2", "g3", "g4", "g5"];
+    const rows = games.map((gameId, i) => ({ ...ROW, gameId, loss: 900 - i, fen: ROW.fen.replace(" 2 3", ` ${i + 2} 3`) }));
+    const summary = { analyzedGames: 12, patterns: [{ id: "piece-loss", status: "recurrent", errors: 5, games: 5, opportunities: 30, ratePer100: 16.7 }], curriculum: [], job: { status: "completed" } };
+    const patterns = { decisionRows: () => rows, personalGames: () => [GAME], schedule: () => {}, summary: () => summary };
+    const service = makeService({ patterns });
+    const finding = service.firstFinding();
+    expect(finding).toMatchObject({ status: "ok", pattern: { id: "piece-loss" }, hypothesis: { category: "reply_search" }, first: null });
+    expect(finding.positionRows).toBeUndefined();
+    const session = service.startFirstSession();
+    expect(session).toMatchObject({ kind: "first", total: 3 });
+    expect(session.current).toMatchObject({ kind: "refutation", source: "own" });
+    expect(service.overview().first).toMatchObject({ sessionId: session.id, patternId: "piece-loss" });
+    for (let i = 0; i < 3; i++) { await service.reveal(session.id); service.next(session.id); }
+    expect(service.overview().finishedToday).toBe(false);
+  });
+});

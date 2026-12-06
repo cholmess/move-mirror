@@ -305,5 +305,37 @@
       "alternative": "Trainer: dein Plan ist anders, aber in dieser Stellung stichhaltig.",
       "missed": "Trainer: dein Plan passt nicht zu dem, was die Stellung verlangt."
     }
+  },
+  "first": {
+    "title": "Deine erste Erkenntnis",
+    "loading": "Ich schaue deine Partien an…",
+    "headline_one": "Ich habe {{count}} deiner Partien analysiert und etwas gefunden, das sich wiederholt.",
+    "headline_other": "Ich habe {{count}} deiner Partien analysiert und etwas gefunden, das sich wiederholt.",
+    "evidence": "Es ist {{errors}}-mal passiert, in {{games}} verschiedenen Partien.",
+    "share": "Das sind {{share}} % deiner teuren Fehler.",
+    "whyTitle": "Warum das wichtig ist",
+    "why": "Ein Fehler, der sich in verschiedenen Partien wiederholt, ist kein Pech, sondern eine Gewohnheit. Gewohnheiten ändern sich durch Übung an deinen eigenen Stellungen.",
+    "hypothesisTitle": "Was ich vermute",
+    "hypothesis": {
+      "reply_search": "Bei {{direct}} von {{withReply}} dieser Fehler schlug dein Gegner genau die Figur, die du gerade gezogen hattest, oder gab Schach. Dir fehlt nicht unbedingt Taktik: Ich möchte prüfen, ob das Problem darin liegt, vor dem Loslassen zu prüfen, was der Gegner der gezogenen Figur antun kann.",
+      "consequence_evaluation": "Bei {{elsewhere}} von {{withReply}} dieser Fehler traf die Strafe nicht die gezogene Figur, sondern etwas, das dein Zug ungedeckt ließ. Ich möchte prüfen, ob das Problem darin liegt, was du beim Ziehen zurücklässt.",
+      "insufficient_evidence": "Ich weiß noch nicht, warum es passiert: Die Beispiele zeigen nicht klar auf eine Ursache. Die Stellungen unten helfen mir, es herauszufinden."
+    },
+    "caveat": "Das ist eine Hypothese, keine Diagnose. Wir prüfen sie mit deinen Antworten und deinen nächsten Partien.",
+    "planTitle": "Was wir jetzt tun",
+    "plan_one": "Ich habe {{count}} Stellung aus deinen eigenen Partien vorbereitet. Finden wir es gemeinsam heraus.",
+    "plan_other": "Ich habe {{count}} Stellungen aus deinen eigenen Partien vorbereitet. Finden wir es gemeinsam heraus.",
+    "start": "Starten (etwa 5 Minuten)",
+    "again": "Stellungen wiederholen",
+    "skip": "Jetzt nicht",
+    "error": "Ich konnte die Stellungen nicht vorbereiten. Versuche es gleich noch einmal.",
+    "notEnough": "Bisher habe ich {{analyzed}} deiner Partien analysiert. Ich brauche mindestens {{min}}, um dir etwas über dein Spiel zu sagen, ohne es zu erfinden.",
+    "noPattern": "Ich habe {{analyzed}} Partien analysiert und keinen Fehler gefunden, der sich oft genug wiederholt, um es zu behaupten. Das ist eine gute Nachricht, und ich werde auch keinen erfinden.",
+    "stillAnalysing": "Die Analyse läuft noch; diese Seite aktualisiert sich selbst.",
+    "toDaily": "Zum heutigen Training",
+    "after": "Deine Antworten helfen mir, die Hypothese zu schärfen. Dein tägliches Training stellt diesen Fehler schon an die erste Stelle.",
+    "bannerTitle": "Deine erste Erkenntnis.",
+    "banner": "Was ich in deinen Partien gefunden habe, und drei deiner Stellungen zum Start.",
+    "bannerCta": "Ansehen"
   }
 }

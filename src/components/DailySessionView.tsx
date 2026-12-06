@@ -57,7 +57,7 @@ export function DailySessionView() {
     const minutes = Math.max(1, Math.round(((session.finishedAt ? Date.parse(session.finishedAt) : Date.now()) - Date.parse(session.startedAt)) / 60000));
     return <div className="page" data-testid="daily-summary"><h1>{t("session.summaryTitle")}</h1>
       <p className="lede">{session.total ? t("session.summary", { correct: session.correct, answered: session.answered, minutes }) : t("session.empty")}</p>
-      <p className="muted">{t("session.summaryHint")}</p>
+      <p className="muted">{session.kind === "first" ? t("first.after") : t("session.summaryHint")}</p>
       <Link className="btn primary" to="/daily">{t("session.backHome")}</Link></div>;
   }
 
