@@ -1,5 +1,5 @@
 const SAFE_ERRORS = ["session_not_found", "item_not_active", "item_not_answered", "illegal_move", "invalid_request", "game_not_found",
-  "moment_not_found", "moment_not_answered", "no_thought", "plan_first", "sync_unavailable"];
+  "moment_not_found", "moment_not_answered", "no_thought", "plan_first", "sync_unavailable", "first_not_ready"];
 
 export function createDailyRouter(service) {
   return async function handle(req, res) {
@@ -18,6 +18,8 @@ export function createDailyRouter(service) {
       if (p === "/api/daily/weekly" && req.method === "GET") return respond(200, service.weekly());
       if (p === "/api/daily/plan" && req.method === "GET") return respond(200, service.plan());
       if (p === "/api/daily/sync" && req.method === "POST") return respond(202, await service.sync());
+      if (p === "/api/daily/first" && req.method === "GET") return respond(200, service.firstFinding());
+      if (p === "/api/daily/first/session" && req.method === "POST") return respond(201, service.startFirstSession());
       if (p === "/api/daily/session" && req.method === "POST") return respond(201, service.startSession());
       const s = p.match(/^\/api\/daily\/session\/([A-Za-z0-9-]+)(?:\/(move|plan|reveal|next|finish|explain))?$/);
       if (s) {

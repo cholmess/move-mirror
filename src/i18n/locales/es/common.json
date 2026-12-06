@@ -95,7 +95,7 @@
       "failed": "falló",
       "cancelled": "cancelado"
     },
-    "continue": "Empezar a entrenar",
+    "continue": "Ver lo que encontré",
     "continueAnyway": "Seguir sin esperar",
     "analysisFirst": "Analizando tus primeras partidas…",
     "analysisReady_one": "Ya tienes {{count}} partida analizada: puedes empezar a entrenar.",

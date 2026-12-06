@@ -95,7 +95,7 @@
       "failed": "failed",
       "cancelled": "cancelled"
     },
-    "continue": "Start training",
+    "continue": "See what I found",
     "continueAnyway": "Continue without waiting",
     "analysisFirst": "Analysing your first games…",
     "analysisReady_one": "{{count}} game is analysed: you can start training.",

@@ -21,6 +21,7 @@ import { isoWeek } from "../../shared/daily/metrics.js";
 import { planQuestions, checkPlanAnswers, planGrade, CONFIDENCE } from "../../shared/strategy/socratic.js";
 import { positionFacts, lineSan } from "../../shared/strategy/themes.js";
 import { buildCoachBrain } from "../../shared/coach/brain.js";
+import { buildFirstFinding } from "../../shared/coach/first-finding.js";
 
 export const REVIEW_CAUSES = ["not_seen", "seen_misjudged", "time_pressure", "no_plan", "other"];
 const ACCEPTED = new Set(["verified_best", "verified_acceptable"]);
@@ -130,6 +131,32 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     return sessionView(session.id);
   }
 
+  // ---------- first session after onboarding ----------
+  function firstFinding() {
+    const finding = buildFirstFinding({ summary: patterns.summary(), rows: patterns.decisionRows(), preferred: brain().value.preferredFocus });
+    const { positionRows, ...value } = finding;
+    return { ...value, job: patterns.summary().job, first: store.read().first ?? null };
+  }
+
+  /** Three of the player's own positions for the finding, as a short session of its own. */
+  function startFirstSession() {
+    const finding = buildFirstFinding({ summary: patterns.summary(), rows: patterns.decisionRows(), preferred: brain().value.preferredFocus });
+    if (finding.status !== "ok" || !finding.positionRows.length) throw new Error("first_not_ready");
+    const prefer = finding.hypothesis.category === "reply_search" ? "refutation" : "find-move";
+    const cards = finding.positionRows.map(r => { const all = cardsFromRow(r); return all.find(c => c.kind === prefer) ?? all[0]; }).filter(Boolean);
+    if (!cards.length) throw new Error("first_not_ready");
+    const at = new Date(now()).toISOString();
+    const session = { id: randomUUID(), kind: "first", date: today(), startedAt: at, finishedAt: null, minutes: 10, index: 0, rating: latestRating(playerGames()),
+      items: cards.map(c => ({ cardId: c.id, step: 0, servedAt: null, status: "pending", moves: [] })), stats: { due: 0, newOwn: cards.length, newPuzzles: 0 } };
+    Object.assign(session.items[0], { servedAt: at, status: "active" });
+    store.mutate(s => {
+      for (const c of cards) if (!s.cards[c.id]) s.cards[c.id] = c;
+      s.sessions.push(session); s.sessions = s.sessions.slice(-120);
+      s.first = { sessionId: session.id, patternId: finding.pattern.id, hypothesis: finding.hypothesis.category, startedAt: at, version: finding.version };
+    });
+    return sessionView(session.id);
+  }
+
   function findSession(id) {
     const session = store.read().sessions.find(s => s.id === id);
     if (!session) throw new Error("session_not_found");
@@ -187,7 +214,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const session = findSession(id);
     const done = session.items.filter(i => ["correct", "failed"].includes(i.status));
     const elapsedMs = now() - Date.parse(session.startedAt);
-    return { id: session.id, date: session.date, startedAt: session.startedAt, finishedAt: session.finishedAt, minutes: session.minutes,
+    return { id: session.id, kind: session.kind ?? "daily", date: session.date, startedAt: session.startedAt, finishedAt: session.finishedAt, minutes: session.minutes,
       total: session.items.length, index: session.index, answered: done.length, correct: done.filter(i => i.status === "correct").length,
       elapsedMs, overTime: elapsedMs > session.minutes * 60_000, stats: session.stats,
       current: session.finishedAt ? null : itemDto(session, session.index) };
@@ -438,7 +465,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const pendingReviews = reviewList().filter(g => g.analysed && g.moments > 0 && !g.reviewed && now() - Date.parse(g.startedAt) < 7 * 86_400_000).length;
     return { date: today(), streak: streakDays(state.log, now()), dueCards: due, totalCards: Object.keys(state.cards).length,
       bank: { available: b.available, count: b.rows.length, source: b.source }, explain: explain.status(),
-      session: last ? sessionView(last.id) : null, finishedToday: todays.some(s => s.finishedAt), pendingReviews,
+      session: last ? sessionView(last.id) : null, finishedToday: todays.some(s => s.finishedAt && s.kind !== "first"), pendingReviews, first: state.first ?? null,
       analysis: patterns.summary().job, lastSyncAt: lastSyncAt(), autoSync };
   }
 
@@ -455,5 +482,5 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     return { jobs };
   }
 
-  return { overview, startSession, sessionView, submitPlan, move, reveal, next, finish, explainItem, reviewList, reviewGame, answerMoment, explainMoment, coachMoment, plan, weekly, sync };
+  return { overview, firstFinding, startFirstSession, startSession, sessionView, submitPlan, move, reveal, next, finish, explainItem, reviewList, reviewGame, answerMoment, explainMoment, coachMoment, plan, weekly, sync };
 }
