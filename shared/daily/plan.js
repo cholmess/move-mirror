@@ -43,7 +43,9 @@ export function focusProgress({ rows, games, patternId, now, rules = PLAN_RULES 
   let verdict = "not_enough";
   if (recent.decisions >= rules.minRecentDecisions && baseline.decisions >= rules.minBaselineDecisions) {
     const base = baseline.per100 ?? 0; const cur = recent.per100 ?? 0;
-    verdict = cur <= base * rules.betterRatio ? "better" : cur >= Math.max(base * rules.worseRatio, base + 0.5) ? "worse" : "same";
+    // With no errors before there is nothing to improve on: 0 → 0 is "same", not "better".
+    if (base === 0) verdict = cur >= 0.5 ? "worse" : "same";
+    else verdict = cur <= base * rules.betterRatio ? "better" : cur >= Math.max(base * rules.worseRatio, base + 0.5) ? "worse" : "same";
   }
   // Six ISO weeks of history, oldest first, so the trend is visible even when the verdict is not.
   const byWeek = new Map();

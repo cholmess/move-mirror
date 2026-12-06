@@ -152,3 +152,16 @@ describe("context drill cards", () => {
     expect(plan.newContext).toBe(2);
   });
 });
+
+describe("strategy reserve in the daily session", () => {
+  it("keeps room for strategic positions when due reviews fill the session", async () => {
+    const { buildDailySession } = await import("./session.js");
+    const now = Date.parse("2026-12-06T10:00:00Z");
+    const due = Array.from({ length: 40 }, (_, i) => ({ id: `d${i}`, source: "own", kind: "find-move", state: { due: "2026-12-01T00:00:00Z", reps: 1 } }));
+    const strategy = [1, 2, 3].map(i => ({ id: `s${i}`, source: "own", kind: "find-move", strategyTheme: "piece-activity" }));
+    const plan = buildDailySession({ cards: [...due, ...strategy], now, seed: "x" });
+    expect(plan.cardIds).toHaveLength(30);
+    expect(plan.cardIds.filter(id => id.startsWith("s"))).toHaveLength(2);
+    expect(plan.newStrategy).toBe(2);
+  });
+});

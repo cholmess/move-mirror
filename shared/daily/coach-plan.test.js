@@ -28,6 +28,15 @@ describe("own analysis (think aloud)", () => {
     expect(readThought("Nxh5 was possible but I missed it", FACTS, FEN).sawReply).toBe(true);
   });
 
+  it("does not count negated mentions", () => {
+    expect(readThought("Jugué Dh5, no miré qué podía comer el caballo de efe seis", FACTS, FEN)).toMatchObject({ mentionsOpponent: false, sawReply: false });
+    expect(readThought("No consideré al rival", FACTS, FEN).mentionsOpponent).toBe(false);
+    expect(readThought("I didn't check his threats", FACTS, FEN).mentionsOpponent).toBe(false);
+    expect(readThought("I didn’t see Nxh5", FACTS, FEN).sawReply).toBe(false);
+    expect(readThought("Ich habe nicht an den Gegner gedacht", FACTS, FEN).mentionsOpponent).toBe(false);
+    expect(readThought("No quería cambiar damas, pero vi que el rival amenazaba h5", FACTS, FEN)).toMatchObject({ mentionsOpponent: true, sawReply: true });
+  });
+
   it("accepts coach feedback only with verified moves or the player's own legal candidates", () => {
     expect(verifyThinkingFeedback("Pensaste en Nf3 y en Qh5, bien. Faltó mirar Nxh5.", FACTS, ["Nf3", "Qh5"]).ok).toBe(true);
     expect(verifyThinkingFeedback("Mejor era Bc4.", FACTS, []).ok).toBe(false);
@@ -66,6 +75,8 @@ describe("weekly coach plan", () => {
     expect(p.baseline.per100).toBe(20);
     expect(p.verdict).toBe("better");
     expect(p.history).toHaveLength(6);
+    const clean = rows.map(r => ({ ...r, patternId: null }));
+    expect(focusProgress({ rows: clean, games, patternId: "piece-loss", now }).verdict).toBe("same");
     const thin = focusProgress({ rows: rows.filter(r => r.gameId === "g0" || r.gameId === "g10"), games, patternId: "piece-loss", now });
     expect(thin.verdict).toBe("not_enough");
   });
