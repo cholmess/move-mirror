@@ -37,6 +37,17 @@ describe("personal pattern observations", () => {
     const fen = chess.fen(); expect(positionContext(fen).closed).toBe(true);
     expect(classifyDecision({ fen, moveUci: "a2a3" }, evaluation(fen, "a2a3", "f1b5", "a7a6")).patternId).toBe("closed-center");
   });
+  it("uses a smaller error threshold for strong players and records it", () => {
+    const chess = new Chess(); for (const move of ["e4", "e5", "Qh5", "Nc6"]) chess.move(move);
+    const fen = chess.fen(), played = "h5h7", reply = "h8h7";
+    const result = evaluation(fen, played, "h5f3", reply, 100);
+    const club = classifyDecision({ fen, moveUci: played }, result);
+    expect(club.patternId).toBeNull();
+    expect(club.lossThreshold).toBeUndefined();
+    const strong = classifyDecision({ fen, moveUci: played }, result, { lossThreshold: 80 });
+    expect(strong.patternId).toBe("piece-loss");
+    expect(strong.lossThreshold).toBe(80);
+  });
   it("separates low-material context from claims about endgame technique", () => {
     const fen = "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1";
     expect(classifyDecision({ fen, moveUci: "e2e3" }, evaluation(fen, "e2e3", "e1d2", "e8d7")).patternId).toBe("endgame-decisions");

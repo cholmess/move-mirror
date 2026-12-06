@@ -1,5 +1,8 @@
 import { classifyFromLayers } from "../shared/evaluation/pipeline.js";
-import { shouldEscalate, analysisIncomplete } from "../shared/evaluation/escalation.js";
+import { shouldEscalate, analysisIncomplete, inBand } from "../shared/evaluation/escalation.js";
+import { LEVEL_RULES } from "../shared/coach/level.js";
+
+export const STRATEGIC_ESCALATION = Object.freeze({ id: "strategic-strong-v1", band: LEVEL_RULES.deepBand });
 import {
   BUDGET_SHALLOW,
   BUDGET_DEEP,
@@ -28,13 +31,17 @@ export async function runEvaluation({
   cache,
   metrics,
   signal,
+  deepStrategic = false,
 }) {
   const t0 = Date.now();
   const engineSha256 = engine.engineSha256;
 
+  // Strong players (shared/coach/level.js) get quiet inaccuracies confirmed at the deep budget; their final
+  // result is cached apart so it never reuses a shallow-only verdict.
   const finalKeyInput = {
     ...baseKeyInput(fen, playedUci, engineSha256),
     budgetId: "final",
+    ...(deepStrategic ? { pipeline: `${EVAL_PIPELINE_VERSION}+${STRATEGIC_ESCALATION.id}` } : {}),
   };
   const cachedFinal = cache.getFinal(finalKeyInput);
   if (cachedFinal.entry) {
@@ -70,6 +77,9 @@ export async function runEvaluation({
     shallowIncomplete,
     referenceBestUci,
   });
+  if (!esc.escalate && deepStrategic && inBand(shallow.cpLoss, STRATEGIC_ESCALATION.band)) {
+    esc.escalate = true; esc.reason = "strategic_strong_player";
+  }
 
   let deep = null;
   let escalated = false;

@@ -19,6 +19,7 @@ import { EvalCache, sanitizeCacheDir } from "./cache.js";
 import { EvalMetrics } from "./metrics.js";
 import { EvaluationQueue } from "./queue.js";
 import { runEvaluation } from "./evaluator.mjs";
+import { gameLevel, playerLevel } from "../shared/coach/level.js";
 import { BUDGET_SHALLOW } from "../shared/evaluation/budgets.js";
 import { createStore } from "./transfer/store.mjs";
 import { createTransferRouter } from "./transfer/routes.mjs";
@@ -169,7 +170,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     };
   }
 
-  async function handleEvaluate(body, signal, owner = LOCAL_USER_ID, { priority = "normal" } = {}) {
+  async function handleEvaluate(body, signal, owner = LOCAL_USER_ID, { priority = "normal", deepStrategic = false } = {}) {
     const { fen, moveSan, moveUci, referenceBestUci } = body;
     if (!fen || typeof fen !== "string") return unverifiedPayload("invalid_fen");
     try {
@@ -185,7 +186,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     try {
       const result = await queue.enqueue(
         ({ signal: jobSignal, worker }) => engine.run(worker, (one) =>
-          runEvaluation({ fen, playedUci: uci, referenceBestUci: referenceBestUci ?? null, engine: one, cache, metrics, signal: jobSignal })),
+          runEvaluation({ fen, playedUci: uci, referenceBestUci: referenceBestUci ?? null, engine: one, cache, metrics, signal: jobSignal, deepStrategic })),
         { signal, owner, priority },
       );
       return { ...result, opponentReplySan: opponentReplySan(fen, uci, result.opponentReplyUci) };
@@ -283,11 +284,11 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     function cappedPedagogicalCoach(coach) {
       return {
         status: () => coach.status(),
-        async generate(packet) {
+        async generate(packet, options = {}) {
           if (events.llmCallsToday() >= LLM_DAILY_LIMIT) throw new Error("coach_llm_daily_limit");
           const explanationId = randomUUID();
           try {
-            const result = await coach.generate(packet);
+            const result = await coach.generate(packet, { ...options, ratingRange: ratingRange() });
             record("explanation_shown", { explanationId, kind: "pedagogy", status: "ok", model: result.meta?.model ?? null, apiCall: true,
               inputTokens: result.meta?.usage?.inputTokens ?? 0, outputTokens: result.meta?.usage?.outputTokens ?? 0 });
             return result;
@@ -409,9 +410,14 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     }
     let onboardingBackground = Promise.resolve();
 
+    /** The player's level: typed in onboarding, otherwise from their recent rated games (shared/coach/level.js). */
+    function levelNow() {
+      const games = patternService.personalGames().map((g) => ({ startedAt: g.timing?.startedAt ?? g.provenance?.firstImportedAt, level: gameLevel(g) }));
+      return playerLevel(games, gamesStore.readIdentity().approxRating ?? null);
+    }
     function ratingRange() {
-      const identity = gamesStore.readIdentity();
-      return identity.approxRating ? ratingRangeAround(identity.approxRating) : DEFAULT_RATING_RANGE;
+      const level = levelNow();
+      return level ? ratingRangeAround(level) : DEFAULT_RATING_RANGE;
     }
     /** Cache hits are free; anything else counts against the daily per-user cap before reaching Claude. */
     const API_STATUSES = new Set(["ok", "rejected", "refused", "api_error", "rate_limited"]);
@@ -498,6 +504,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
 
     const dailyService = createDailyService({
       store: createDailyStore(paths.daily),
+      approxRating: () => gamesStore.readIdentity().approxRating ?? null,
       patterns: patternService,
       puzzleBankFile,
       evaluate: (body) => evaluate(body, AbortSignal.timeout(JOB_TIMEOUT_MS)),

@@ -19,7 +19,7 @@ export function createPatternRouter(service) {
       if (match) {
         if (!match[2] && req.method === "GET") return respond(200, service.exerciseView(match[1]));
         if (req.method === "POST" && match[2] === "move") { const input = await body(); return respond(200, await service.submit(match[1], input.moveUci, input.prediction ?? null, input.reasoning ?? null)); }
-        if (req.method === "POST" && match[2] === "reflection") { await body(); return respond(200, await service.reflect(match[1])); }
+        if (req.method === "POST" && match[2] === "reflection") { const input = await body(); const locale = ["es", "en", "de"].includes(input?.locale) ? input.locale : "es"; return respond(200, await service.reflect(match[1], { locale })); }
         if (req.method === "POST" && ["hint", "solution"].includes(match[2])) return respond(200, service.reveal(match[1], match[2]));
         if (req.method === "POST" && match[2] === "next") return respond(200, service.advance(match[1]));
         if (req.method === "POST" && match[2] === "slot") return respond(200, service.advanceSlot(match[1]));

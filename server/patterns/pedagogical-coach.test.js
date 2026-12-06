@@ -30,6 +30,18 @@ describe("Claude pedagogical coach adapter", () => {
     expect(result.meta).toMatchObject({ provider: "anthropic", model: "claude-x", usage: { inputTokens: 10, outputTokens: 20, totalTokens: 30 } });
   });
 
+  it("writes in the player's language for their rating range, not a fixed 1350 in Spanish", async () => {
+    const output = fallbackPedagogy({ intervention: "search", evidenceIds: ["a", "b"] });
+    const { create, factory } = fakeClient({ model: "claude-x", stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(output) }], usage: {} });
+    const coach = createClaudePedagogicalCoach({ enabled: true, model: "claude-x", clientFactory: factory });
+    await coach.generate({ facts: [{ evidenceId: "a" }] }, { locale: "de", ratingRange: [1950, 2250] });
+    const [body] = create.mock.calls[0];
+    expect(body.system).not.toContain("1350");
+    expect(JSON.parse(body.messages[0].content)).toMatchObject({ language: "Deutsch", playerRatingRange: [1950, 2250] });
+    await coach.generate({ facts: [{ evidenceId: "a" }] });
+    expect(JSON.parse(create.mock.calls[1][0].messages[0].content)).toMatchObject({ language: "español", playerRatingRange: [1200, 1500] });
+  });
+
   it("fails on refusal or bad JSON so the caller falls back to rules", async () => {
     const refused = createClaudePedagogicalCoach({ enabled: true, model: "m", clientFactory: fakeClient({ stop_reason: "refusal", content: [], usage: {} }).factory });
     await expect(refused.generate({ facts: [] })).rejects.toThrow("coach_llm_refused");

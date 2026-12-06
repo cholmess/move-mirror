@@ -79,7 +79,7 @@ export interface PersonalExercise {
   curriculum?: CurriculumDecision | null;
   lesson?: PersonalLesson | null;
   diagnostic?: {
-    question: string; status: string; source: string | null; reflection: PedagogyReflection | null;
+    question: string; questionKey?: string; status: string; source: string | null; reflection: PedagogyReflection | null;
     llm: { enabled: boolean; configured: boolean; provider: string | null; model: string | null };
   } | null;
   feedback?: PersonalFeedback | null;
@@ -119,7 +119,7 @@ export const fetchPersonalExercise = (id: string) => request<PersonalExercise>(`
 export const requestPatternHint = (id: string) => request<{ assisted: true; patternId: string }>(`/practice/${id}/hint`, {});
 export const revealPatternSolution = (id: string) => request<{ referenceSan: string; referenceFen: string }>(`/practice/${id}/solution`, {});
 export const submitPersonalMove = (id: string, moveUci: string, prediction?: { replyUci: string | null }, reasoning?: Omit<PreFeedbackReasoning, "capturedAt">) => request<PersonalFeedback>(`/practice/${id}/move`, { moveUci, prediction, reasoning });
-export const submitPersonalReflection = (id: string) => request<PedagogyReflection>(`/practice/${id}/reflection`, {});
+export const submitPersonalReflection = (id: string, locale: string) => request<PedagogyReflection>(`/practice/${id}/reflection`, { locale });
 export const advancePersonalPractice = (id: string) => request<PersonalExercise>(`/practice/${id}/next`, {});
 export const retryPersonalDecision = (id: string) => request<PersonalExercise>(`/practice/${id}/retry`, {});
 export const startPersonalHoldout = (id: string) => request<PersonalExercise>(`/practice/${id}/holdout`, {});

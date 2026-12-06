@@ -81,6 +81,24 @@ describe("runEvaluation pipeline", () => {
     expect(engine.evaluatePair).toHaveBeenCalledTimes(1);
   });
 
+  it("confirms a quiet inaccuracy at the deep budget only for strong players", async () => {
+    const cache = new EvalCache(dir);
+    const metrics = new EvalMetrics(path.join(dir, "m-strong.json"));
+    const engine = mockEngine(80, 90);
+    const args = { fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", playedUci: "d2d4", referenceBestUci: null, engine, cache, metrics };
+
+    const club = await runEvaluation(args);
+    expect(club.evalEscalated).toBe(false);
+    expect(club.evalFinalBudgetId).toBe(BUDGET_SHALLOW.id);
+
+    // The strong player's verdict is cached apart, so it is not served the shallow-only result above.
+    const strong = await runEvaluation({ ...args, deepStrategic: true });
+    expect(strong.evalEscalated).toBe(true);
+    expect(strong.evalEscalationReason).toBe("strategic_strong_player");
+    expect(strong.evalFinalBudgetId).toBe(BUDGET_DEEP.id);
+    expect(strong.cpLoss).toBe(90);
+  });
+
   it("49 cp escalates and uses deep for final classification", async () => {
     const cache = new EvalCache(dir);
     const metrics = new EvalMetrics(path.join(dir, "m2.json"));

@@ -9,6 +9,8 @@ import { createExplainService } from "../explain/service.mjs";
 const FIXTURE = path.resolve(new URL("../../fixtures/puzzles/sample.csv", import.meta.url).pathname);
 const GAME = { id: "g1", archived: false, chess: { result: "0-1", movesUci: Array(20).fill("e2e4") },
   players: { white: { name: "me", rating: 1250 }, black: { name: "them", rating: 1260 }, playerResolution: { playerColor: "white" } },
+  // A Lichess game: its 1250 is level 1000, so puzzles aim at 1250 on the Lichess scale (shared/coach/level.js).
+  metadata: { site: "https://lichess.org/abcd1234" },
   timing: { startedAt: "2026-11-17T10:00:00.000Z", timeControl: { initialSeconds: 900, incrementSeconds: 10 } }, provenance: {} };
 const ROW = { gameId: "g1", ply: 5, moveNumber: 3, exerciseId: "e1", patternId: "piece-loss", loss: 900,
   fen: "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3", moveUci: "d1h5", replyUci: "f6h5", referenceUci: "g1f3", referencePv: ["g1f3", "b8c6"] };

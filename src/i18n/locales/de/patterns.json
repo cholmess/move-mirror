@@ -153,7 +153,11 @@
     "evaluationLabel": "Wie hast du die Stellung nach der erwarteten Antwort bewertet?",
     "decisionConfidenceLabel": "Wie sicher warst du dir bei deiner Entscheidung?",
     "selectConfidence": "Option auswählen",
-    "decisionConfidence": { "low": "Wenig sicher", "medium": "Ziemlich sicher", "high": "Sehr sicher" },
+    "decisionConfidence": {
+      "low": "Wenig sicher",
+      "medium": "Ziemlich sicher",
+      "high": "Sehr sicher"
+    },
     "capturedBeforeFeedback": "Deine Überlegung vor dem Feedback",
     "recordedConfidence": "Angegebene Sicherheit: {{value}}.",
     "submit": "Meine Überlegung analysieren",
@@ -162,14 +166,25 @@
     "rulesFallback": "Das pädagogische Modell ist nicht konfiguriert. Deine Antwort wird gespeichert und du erhältst eine regelbasierte Intervention.",
     "workingHypothesis": "Arbeitshypothese",
     "confidence": "Konfidenz: {{value}}. Das ist noch keine Diagnose.",
-    "confidenceValue": { "low": "niedrig", "medium": "mittel" },
+    "confidenceValue": {
+      "low": "niedrig",
+      "medium": "mittel"
+    },
     "contrastTitle": "Der Unterschied, den wir prüfen",
     "worksWhen": "Die Idee funktioniert, wenn:",
     "failsWhen": "Die Idee scheitert, wenn:",
     "nextTest": "Nächste Prüfung",
     "alternatives": "Andere weiterhin mögliche Erklärungen",
     "llmSource": "Aus strukturierter Evidenz zusammengefasst; Züge und Varianten stammen von der Engine.",
-    "ruleSource": "Vorläufige regelbasierte Intervention; es wurde keine Modellinferenz erstellt."
+    "ruleSource": "Vorläufige regelbasierte Intervention; es wurde keine Modellinferenz erstellt.",
+    "questions": {
+      "closed": "Welchen Bauernhebel wolltest du vorbereiten, welche Figur musste verbessert werden und welches Gegenspiel hast du vor der Entscheidung geprüft?",
+      "search": "Was wolltest du mit deinem Zug erreichen und welche Antworten des Gegners hast du vor der Entscheidung geprüft?",
+      "compare": "Warum hast du diese Antwort des Gegners erwartet und welche anderen Verteidigungen hast du verglichen?",
+      "evaluate": "Du hast eine starke Antwort gesehen. Wie hast du die Stellung am Ende dieser Variante bewertet und welches Ergebnis hieltest du für gut für dich?",
+      "reinforce": "Dein Zug war richtig. Welches Signal in der Stellung hat dich zu ihm geführt und welche Antwort des Gegners wolltest du entschärfen?",
+      "uncertain": "Was wolltest du erreichen, welche Antwort hast du vom Gegner erwartet und wie hast du die entstehende Stellung bewertet?"
+    }
   },
   "lesson": {
     "eyebrow": "Lektion aus deinen Partien",

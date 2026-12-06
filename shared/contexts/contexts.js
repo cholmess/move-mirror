@@ -2,7 +2,8 @@
  * Where the player loses points: their own analysed decisions grouped by the situation they were played in
  * (phase, clock, centre, kings, colour), each compared with the player's own error rate.
  *
- * Measure: the share of the player's decisions that lost at least LOSS_THRESHOLD centipawns (or missed a mate),
+ * Measure: the share of the player's decisions that lost at least LOSS_THRESHOLD centipawns (smaller for strong players,
+ * see shared/coach/level.js; the threshold used is stored on each row) or missed a mate,
  * the same "costly move" the pattern analysis uses. Contexts overlap (low clock usually means a late phase too),
  * so a weak spot describes where errors happen, not why.
  *
@@ -28,7 +29,7 @@ export const DIMENSIONS = [
 ];
 
 export function isError(row, rules = CONTEXT_RULES) {
-  return row.patternId === "missed-mate" || (Number.isFinite(row.loss) && row.loss >= rules.lossCp);
+  return row.patternId === "missed-mate" || (Number.isFinite(row.loss) && row.loss >= (row.lossThreshold ?? rules.lossCp));
 }
 
 /** Seconds from a "H:MM:SS(.s)" or "M:SS" clock. */

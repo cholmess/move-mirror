@@ -21,7 +21,8 @@ export function positionContext(fen) {
   return { closed: lockedPairs >= 2, endgame: material <= 26, inCheck: chess.inCheck(), lockedPairs };
 }
 /** Observable classifications; no attribution of a cognitive or strategic cause. */
-export function classifyDecision({ fen, moveUci }, result) {
+/** lossThreshold: centipawns that make a move an error for this player (shared/coach/level.js). */
+export function classifyDecision({ fen, moveUci }, result, { lossThreshold = LOSS_THRESHOLD } = {}) {
   if (!result?.verified || ["illegal", "unverified"].includes(result.status)
     || !result.engineVersion || !result.engineSha256 || result.evalCriterionVersion !== "engine-validated-v2") return null;
   const chess = new Chess(fen); const bestUci = result.best?.firstMoveUci;
@@ -44,7 +45,7 @@ export function classifyDecision({ fen, moveUci }, result) {
   if (context.endgame) opportunities.push("endgame-decisions");
   let patternId = null;
   if (missedMate) patternId = "missed-mate";
-  else if (loss >= LOSS_THRESHOLD) {
+  else if (loss >= lossThreshold) {
     if (reply?.captured && VALUE[reply.captured] >= 3) patternId = "piece-loss";
     else if (captureOpportunity && moveUci !== bestUci) patternId = "missed-capture";
     else if (reply && (reply.san.includes("+") || reply.san.includes("#"))) patternId = "forcing-reply";
@@ -52,6 +53,7 @@ export function classifyDecision({ fen, moveUci }, result) {
     else if (context.endgame) patternId = "endgame-decisions";
   }
   return { context, opportunities, patternId, loss: Number.isFinite(loss) ? loss : null,
+    ...(lossThreshold !== LOSS_THRESHOLD ? { lossThreshold } : {}),
     referenceUci: bestUci, referenceSan: bestMove.san, referencePv: result.best.pvUci ?? [bestUci],
     replyUci: result.opponentReplyUci ?? null, replySan: reply?.san ?? null,
     engineVersion: result.engineVersion, engineSha256: result.engineSha256, budget: result.evalFinalBudgetId };

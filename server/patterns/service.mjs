@@ -2,6 +2,7 @@ import { decisionCoaching } from "../../shared/patterns/decision-coaching.js";
 import {
   applyHypothesisEvidence,
   diagnosticQuestion,
+  diagnosticQuestionKey,
   fallbackPedagogy,
   PEDAGOGY_VERSION,
   validatePedagogyOutput,
@@ -13,7 +14,8 @@ import { composePersonalLesson } from "../../shared/patterns/lesson-composer.js"
 import { skillDefinitionFor } from "../../shared/patterns/skill-definitions.js";
 import { Chess } from "chess.js";
 import { randomUUID } from "node:crypto";
-import { PATTERN_VERSION, MAX_PERSONAL_GAMES, patternExists } from "../../shared/patterns/catalog.js";
+import { PATTERN_VERSION, MAX_PERSONAL_GAMES, LOSS_THRESHOLD, patternExists } from "../../shared/patterns/catalog.js";
+import { LEVEL_RULES, deepStrategicFor, gameLevel, lossThresholdFor, playerLevel } from "../../shared/coach/level.js";
 import { classifyDecision, hash, positionKey, playUci } from "../../shared/patterns/detect.js";
 import { buildPatternProfile } from "../../shared/patterns/profile.js";
 import { classifyPracticeEvidence } from "../../shared/patterns/evidence.js";
@@ -120,11 +122,29 @@ export function createPatternService({ store, gamesStore, evaluate, analyzerSign
   const reflectionTasks = new Map();
   function mutate(fn, changedKeys = []) { const state = store.read(); fn(state); store.write(state, changedKeys); return state; }
   function signature() { return analyzerSignature() ?? store.read().lastAnalyzerSignature ?? null; }
-  function key(game, sig = signature()) { return hash([PATTERN_VERSION, sig, game.fingerprint, game.players.playerResolution.playerColor]); }
+  /**
+   * Level calibration per game (shared/coach/level.js): the player's rating in that game, or their overall level
+   * for unrated games. Strong players get a smaller error threshold and deep confirmation of quiet inaccuracies.
+   * The default calibration leaves the analysis key unchanged, so existing analyses stay valid.
+   */
+  function calibrator(games) {
+    const fallback = playerLevel(games.map((g) => ({ startedAt: g.timing?.startedAt, level: gameLevel(g) })), gamesStore.readIdentity?.()?.approxRating ?? null);
+    return (game) => {
+      const level = gameLevel(game) ?? fallback;
+      return { level, lossThreshold: lossThresholdFor(level), deepStrategic: deepStrategicFor(level) };
+    };
+  }
+  function key(game, sig = signature(), cal = null) {
+    const parts = [PATTERN_VERSION, sig, game.fingerprint, game.players.playerResolution.playerColor];
+    if (cal && (cal.lossThreshold !== LOSS_THRESHOLD || cal.deepStrategic)) parts.push([LEVEL_RULES.id, cal.lossThreshold, cal.deepStrategic]);
+    return hash(parts);
+  }
   function rows() {
     const state = store.read(); const sig = signature();
-    return selectPersonalGames(gamesStore.listGames(), { policy: gamesStore.coachingPolicy }).flatMap(game => {
-      const analysis = state.analyses[key(game, sig)];
+    const games = selectPersonalGames(gamesStore.listGames(), { policy: gamesStore.coachingPolicy });
+    const calibrate = calibrator(games);
+    return games.flatMap(game => {
+      const analysis = state.analyses[key(game, sig, calibrate(game))];
       return analysis?.complete ? analysis.rows : [];
     });
   }
@@ -179,8 +199,10 @@ export function createPatternService({ store, gamesStore, evaluate, analyzerSign
     // Games come newest first. The recent ones are analysed at normal priority so a new user can start training
     // soon; the older backlog goes to the queue's low-priority lane, behind other users' normal jobs.
     const recentCutoff = Date.parse(now()) - RECENT_ANALYSIS_DAYS * 86_400_000;
-    const all = games.map((game, index) => ({ game, key: key(game, sig), decisions: gameDecisions(game),
-      priority: index < RECENT_ANALYSIS_GAMES && Date.parse(game.timing?.startedAt ?? "") >= recentCutoff ? "normal" : "low" }));
+    const calibrate = calibrator(games);
+    const all = games.map((game, index) => ({ game, cal: calibrate(game), decisions: gameDecisions(game),
+      priority: index < RECENT_ANALYSIS_GAMES && Date.parse(game.timing?.startedAt ?? "") >= recentCutoff ? "normal" : "low" }))
+      .map((entry) => ({ ...entry, key: key(entry.game, sig, entry.cal) }));
     mutate(s => { s.lastAnalyzerSignature = sig; s.job = { status: "running", error: null, totalGames: games.length,
       completedGames: 0, completedDecisions: 0, totalDecisions: all.reduce((n, g) => n + g.decisions.length, 0) }; });
     try {
@@ -190,10 +212,10 @@ export function createPatternService({ store, gamesStore, evaluate, analyzerSign
         if (!cached?.complete) {
           for (const decision of entry.decisions.slice(completed)) {
             if (controller.signal.aborted) throw new Error("cancelled");
-            const result = await evaluate({ fen: decision.fen, moveUci: decision.moveUci }, controller.signal, { priority: entry.priority });
+            const result = await evaluate({ fen: decision.fen, moveUci: decision.moveUci }, controller.signal, { priority: entry.priority, deepStrategic: entry.cal.deepStrategic });
             if (controller.signal.aborted) throw new Error("cancelled");
             if (analyzerSignature() !== sig) throw new Error("engine_changed");
-            const classified = classifyDecision(decision, result);
+            const classified = classifyDecision(decision, result, { lossThreshold: entry.cal.lossThreshold });
             if (!classified) throw new Error(result?.error === "engine_unavailable" ? "engine_unavailable" : "analysis_unverified");
             const record = { ...decision, ...classified, exerciseId: hash([entry.key, decision.ply]) };
             mutate(s => {
@@ -262,6 +284,7 @@ export function createPatternService({ store, gamesStore, evaluate, analyzerSign
       : null;
     const diagnostic = exercise.role !== "holdout" && attempt?.coaching ? {
       question: diagnosticQuestion(attempt.coaching.intervention, record.patternId),
+      questionKey: diagnosticQuestionKey(attempt.coaching.intervention, record.patternId),
       reflection: attempt.reflection?.result ?? null,
       status: attempt.reflection?.status ?? "available",
       source: attempt.reflection?.source ?? null,
@@ -538,7 +561,7 @@ export function createPatternService({ store, gamesStore, evaluate, analyzerSign
     return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim() : "";
   }
 
-  async function reflect(id) {
+  async function reflect(id, { locale = "es" } = {}) {
     const exercise = exerciseById(id);
     const attempt = reflectionAttempt(exercise);
     const answer = attempt.preFeedbackReasoning;
@@ -555,7 +578,7 @@ export function createPatternService({ store, gamesStore, evaluate, analyzerSign
       const live = reflectionAttempt(exerciseById(id));
       if (live.reflection?.status === "pending") {
         const packet = buildPedagogyPacket({ record: assertRecord(exercise), attempt: live, records: rows(), profile: summary().patterns.find((row) => row.id === live.patternId) });
-        return saveReflection(live, packet, fallbackPedagogy({ intervention: live.coaching.intervention, evidenceIds: fallbackEvidenceIds(packet), patternId: live.patternId }), "rules", { reason: "interrupted_request" });
+        return saveReflection(live, packet, fallbackPedagogy({ intervention: live.coaching.intervention, evidenceIds: fallbackEvidenceIds(packet), patternId: live.patternId, locale }), "rules", { reason: "interrupted_request" });
       }
       mutate((state) => {
         const target = [...state.attempts, ...(state.continuationAttempts ?? [])].find((row) => row.id === attempt.id);
@@ -565,14 +588,14 @@ export function createPatternService({ store, gamesStore, evaluate, analyzerSign
       let output; let source = "rules"; let meta = { reason: "llm_disabled" };
       if (pedagogicalCoach?.status?.().configured) {
         try {
-          const generated = await pedagogicalCoach.generate(packet);
+          const generated = await pedagogicalCoach.generate(packet, { locale });
           output = validatePedagogyOutput(generated.output, packet.facts);
           source = "llm"; meta = generated.meta;
         } catch {
           meta = { reason: "coach_llm_failed" };
         }
       }
-      output ??= fallbackPedagogy({ intervention: attempt.coaching.intervention, evidenceIds: fallbackEvidenceIds(packet), patternId: attempt.patternId });
+      output ??= fallbackPedagogy({ intervention: attempt.coaching.intervention, evidenceIds: fallbackEvidenceIds(packet), patternId: attempt.patternId, locale });
       return saveReflection(attempt, packet, output, source, meta);
     })().finally(() => reflectionTasks.delete(attempt.id));
     reflectionTasks.set(attempt.id, work);
