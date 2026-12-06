@@ -1,0 +1,58 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { fetchWeeklyPlan, type WeeklyPlan } from "../api/dailyClient";
+
+/** The coach's week: one focus, its drills, the commitments and whether the focus is going down in real games. */
+export function CoachWeekPlan({ onStart, busy }: { onStart: () => void; busy?: boolean }) {
+  const { t } = useTranslation("daily");
+  const [plan, setPlan] = useState<WeeklyPlan | null>(null);
+  useEffect(() => { fetchWeeklyPlan().then(setPlan).catch(() => setPlan(null)); }, []);
+  if (!plan) return null;
+  if (!plan.focus) return <section className="card coach-plan" data-testid="coach-plan">
+    <h2>{t("plan.title")}</h2>
+    <p className="muted">{t("plan.noFocus")}</p>
+  </section>;
+  const focusName = t(`patterns:catalog.${plan.focus.patternId}.title`);
+  const p = plan.progress; const c = plan.commitments; const th = plan.thinking.week;
+  const fmt = (v: number | null) => (v === null ? "—" : String(v).replace(".", t("plan.decimal")));
+  return <section className="card coach-plan" data-testid="coach-plan">
+    <h2>{t("plan.title")}</h2>
+    <p className="coach-plan-focus" data-testid="coach-plan-focus">{t("plan.focus", { name: focusName })}</p>
+    <p className="muted small">{t("plan.why", { errors: plan.focus.why.errors, per100: fmt(plan.focus.why.per100) })}</p>
+
+    {p && <div className="coach-plan-check" data-testid="coach-plan-verdict">
+      <h3>{t("plan.checkTitle")}</h3>
+      <p><strong>{t(`plan.verdict.${p.verdict}`)}</strong>{" "}
+        {p.verdict === "not_enough"
+          ? t("plan.notEnough", { recent: p.recent.decisions, needRecent: plan.rules.minRecentDecisions, baseline: p.baseline.decisions, needBaseline: plan.rules.minBaselineDecisions })
+          : t("plan.compare", { recent: fmt(p.recent.per100), baseline: fmt(p.baseline.per100) })}</p>
+      <table className="coach-plan-history small">
+        <caption className="muted small">{t("plan.historyCaption")}</caption>
+        <thead><tr><th scope="col">{t("progress.week")}</th>{p.history.map(h => <th key={h.week} scope="col">{h.week.slice(-3)}</th>)}</tr></thead>
+        <tbody><tr><th scope="row">{t("plan.per100")}</th>{p.history.map(h => <td key={h.week}>{h.decisions ? fmt(h.per100) : "—"}</td>)}</tr></tbody>
+      </table>
+    </div>}
+
+    <h3>{t("plan.commitTitle")}</h3>
+    <ul className="coach-plan-commitments">
+      <li>{c.trainingDays.done >= c.trainingDays.target ? "✓" : "○"} {t("plan.trainingDays", { done: c.trainingDays.done, target: c.trainingDays.target })}</li>
+      <li>{c.focusDrills.done > 0 ? "✓" : "○"} {t("plan.focusDrills", { done: c.focusDrills.done, correct: c.focusDrills.correct, available: plan.drills.total })}</li>
+      <li>{c.reviews.total > 0 && c.reviews.done >= c.reviews.total ? "✓" : "○"} {c.reviews.total ? t("plan.reviews", { done: c.reviews.done, total: c.reviews.total }) : t("plan.reviewsNone")}</li>
+      <li>{c.analyses.done >= c.analyses.target ? "✓" : "○"} {t("plan.analyses", { done: c.analyses.done, target: c.analyses.target })}</li>
+    </ul>
+
+    {th.analyses > 0 && <div data-testid="coach-plan-thinking">
+      <h3>{t("plan.thinkingTitle")}</h3>
+      <p className="small">{t("plan.thinkingOpponent", { pct: th.consideredOpponentPct ?? 0, count: th.analyses })}
+        {th.sawReplyPct !== null && <> {t("plan.thinkingReply", { pct: th.sawReplyPct })}</>}
+        {th.avgCandidates !== null && <> {t("plan.thinkingCandidates", { n: fmt(th.avgCandidates) })}</>}</p>
+    </div>}
+
+    <div className="btn-row">
+      <button type="button" className="btn primary" disabled={busy} onClick={onStart} data-testid="coach-plan-start">{t("plan.start")}</button>
+      <Link className="btn ghost" to="/review">{t("plan.reviewCta")}</Link>
+    </div>
+    <p className="muted small">{t("plan.descriptive")}</p>
+  </section>;
+}

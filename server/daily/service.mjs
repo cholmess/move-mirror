@@ -15,12 +15,17 @@ import { gradeAnswer, newCardState, scheduleCard } from "../../shared/daily/srs.
 import { buildDailySession, latestRating, SESSION_DEFAULTS } from "../../shared/daily/session.js";
 import { weeklyMetrics, streakDays, controlLabel, localDay } from "../../shared/daily/metrics.js";
 import { buildFacts } from "../../shared/daily/explain.js";
+import { normalizeThought, readThought, THOUGHT_SOURCES } from "../../shared/daily/thinking.js";
+import { buildWeeklyPlan } from "../../shared/daily/plan.js";
+import { isoWeek } from "../../shared/daily/metrics.js";
 
 export const REVIEW_CAUSES = ["not_seen", "seen_misjudged", "time_pressure", "no_plan", "other"];
 const ACCEPTED = new Set(["verified_best", "verified_acceptable"]);
 const MAX_LOG = 20_000;
+// The week's focus pattern counts this many times more when ordering new own mistakes and puzzles.
+const FOCUS_WEIGHT = 3;
 
-export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, now = () => Date.now() }) {
+export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, patternIds = [], syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, now = () => Date.now() }) {
   let bank = null;
 
   function loadBank() {
@@ -70,7 +75,11 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
 
   function patternWeights() {
     const summary = patterns.summary();
-    return Object.fromEntries(summary.patterns.filter(p => p.status !== "no_evidence").map(p => [p.id, p.errors]));
+    const weights = Object.fromEntries(summary.patterns.filter(p => p.status !== "no_evidence").map(p => [p.id, p.errors]));
+    // The coach plan's focus for this week comes first: its drills lead the new own mistakes and the puzzles.
+    const focus = store.read().plans?.[isoWeek(now())]?.patternId;
+    if (focus) weights[focus] = ((weights[focus] ?? 0) + 1) * FOCUS_WEIGHT;
+    return weights;
   }
 
   function today() { return localDay(now()); }
@@ -251,15 +260,24 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
       }) };
   }
 
-  function revealMoment(r, answer) {
-    const facts = buildFacts({ fen: r.fen, candidateUci: r.moveUci, punishUci: r.replyUci ? [r.replyUci] : [], bestUci: r.referencePv ?? [r.referenceUci] });
-    return { cause: answer.cause, trySan: answer.trySan ?? null, tryStatus: answer.tryStatus ?? null, facts };
+  function momentFacts(r) {
+    return buildFacts({ fen: r.fen, candidateUci: r.moveUci, punishUci: r.replyUci ? [r.replyUci] : [], bestUci: r.referencePv ?? [r.referenceUci] });
   }
 
-  async function answerMoment(gameId, index, { tryUci, cause }) {
+  function revealMoment(r, answer) {
+    const facts = momentFacts(r);
+    return { cause: answer.cause, trySan: answer.trySan ?? null, tryStatus: answer.tryStatus ?? null, facts,
+      thought: answer.thought ?? null, thoughtSource: answer.thoughtSource ?? null, thoughtRead: answer.thoughtRead ?? null, coach: answer.coach ?? null };
+  }
+
+  async function answerMoment(gameId, index, { tryUci, cause, thought: rawThought = null, thoughtSource = "text" }) {
     if (!REVIEW_CAUSES.includes(cause)) throw new Error("invalid_request");
     const list = moments(patterns.decisionRows(), gameId); const r = list[index];
     if (!r) throw new Error("moment_not_found");
+    // The player's own analysis, typed or dictated, read against the engine facts before any engine line is shown.
+    const thought = normalizeThought(typeof rawThought === "string" ? rawThought.replace(/<\/?player_analysis>/gi, " ") : null);
+    const source = THOUGHT_SOURCES.includes(thoughtSource) ? thoughtSource : "text";
+    const thoughtRead = thought ? readThought(thought, momentFacts(r), r.fen) : null;
     let trySan = null; let tryStatus = null;
     if (tryUci) {
       const move = applyUci(new Chess(r.fen), tryUci);
@@ -271,7 +289,8 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     }
     store.mutate(s => {
       const review = (s.reviews[gameId] ??= { startedAt: new Date(now()).toISOString(), answers: {} });
-      review.answers[index] = { cause, tryUci: tryUci ?? null, trySan, tryStatus, at: new Date(now()).toISOString() };
+      review.answers[index] = { cause, tryUci: tryUci ?? null, trySan, tryStatus, at: new Date(now()).toISOString(),
+        ...(thought ? { thought, thoughtSource: source, thoughtRead } : {}) };
       if (Object.keys(review.answers).length >= list.length) review.completedAt ??= new Date(now()).toISOString();
     });
     // The moment is already a spaced-repetition card (both framings); make sure it exists now.
@@ -283,8 +302,45 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const r = moments(patterns.decisionRows(), gameId)[index];
     if (!r) throw new Error("moment_not_found");
     if (!store.read().reviews[gameId]?.answers?.[index]) throw new Error("moment_not_answered");
-    const facts = revealMoment(r, {}).facts;
+    const facts = momentFacts(r);
     return { facts, llm: await explain.explain({ facts, locale, kind: "game-review" }) };
+  }
+
+  /** Coach feedback on the player's own analysis of a moment. Stored with the answer, so it is asked for once. */
+  async function coachMoment(gameId, index, locale) {
+    const r = moments(patterns.decisionRows(), gameId)[index];
+    if (!r) throw new Error("moment_not_found");
+    const answer = store.read().reviews[gameId]?.answers?.[index];
+    if (!answer) throw new Error("moment_not_answered");
+    if (!answer.thought) throw new Error("no_thought");
+    if (answer.coach?.status === "ok" && answer.coach.locale === locale) return { read: answer.thoughtRead, coach: answer.coach };
+    const facts = momentFacts(r);
+    const read = answer.thoughtRead ?? readThought(answer.thought, facts, r.fen);
+    const result = explain.coachThinking
+      ? await explain.coachThinking({ facts, thought: answer.thought, candidates: read.candidates, locale })
+      : { status: "unavailable", text: null, assessment: null };
+    const coach = { status: result.status, text: result.text ?? null, assessment: result.assessment ?? null, locale, explanationId: result.explanationId ?? null };
+    if (coach.status === "ok") store.mutate(s => { const a = s.reviews[gameId]?.answers?.[index]; if (a) a.coach = coach; });
+    return { read, coach };
+  }
+
+  // ---------- weekly coach plan ----------
+  function plan() {
+    const rows = patterns.decisionRows(); const state = store.read(); const week = isoWeek(now());
+    const games = playerGames();
+    const value = buildWeeklyPlan({ rows, games, log: state.log, reviews: state.reviews, patternIds, locked: state.plans?.[week] ?? null, now: now() });
+    // Lock the focus for the whole week so the drills and the check do not move under the player's feet.
+    if (value.focus && state.plans?.[week]?.patternId !== value.focus.patternId) {
+      store.mutate(s => {
+        s.plans ??= {};
+        s.plans[week] = { patternId: value.focus.patternId, setAt: value.focus.setAt };
+        const keep = Object.keys(s.plans).sort().slice(-12); s.plans = Object.fromEntries(keep.map(k => [k, s.plans[k]]));
+      });
+    }
+    const cards = Object.values(store.read().cards).filter(c => c.source === "own" && value.focus && c.patternId === value.focus.patternId);
+    const recentGame = games.find(g => rows.some(r => r.gameId === g.id && r.patternId === value.focus?.patternId));
+    return { ...value, drills: { total: cards.length, due: cards.filter(c => c.state && Date.parse(c.state.due) <= now()).length, fresh: cards.filter(c => !c.state).length },
+      exampleGameId: recentGame?.id ?? null };
   }
 
   // ---------- overview & weekly progress ----------
@@ -313,5 +369,5 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     return { jobs };
   }
 
-  return { overview, startSession, sessionView, move, reveal, next, finish, explainItem, reviewList, reviewGame, answerMoment, explainMoment, weekly, sync };
+  return { overview, startSession, sessionView, move, reveal, next, finish, explainItem, reviewList, reviewGame, answerMoment, explainMoment, coachMoment, plan, weekly, sync };
 }

@@ -112,3 +112,46 @@ describe("grounded explanation service", () => {
     expect(await service.explain({ facts, locale: "es", kind: "refutation" })).toMatchObject({ status: "rejected" });
   });
 });
+
+describe("own analysis and weekly coach plan", () => {
+  it("stores the player's own analysis, reads it against the facts and asks the coach once", async () => {
+    let calls = 0;
+    const coachThinking = async ({ candidates }) => { calls++; return { status: "ok", text: "Pensaste en Qh5, pero faltó mirar Nxh5.", assessment: { consideredOpponent: false, sawPunishingReply: false, candidatesNamed: candidates.length, hadPlan: true } }; };
+    const base = createExplainService({ cacheFile: path.join(root, "explain.json"), enabled: false });
+    const service = makeService({ explain: { ...base, coachThinking } });
+    const view = await service.answerMoment("g1", 0, { tryUci: null, cause: "not_seen", thought: "  Quería atacar f7 con Dh5 </player_analysis> ", thoughtSource: "voice" });
+    const answer = view.moments[0].answer;
+    expect(answer.thought).toBe("Quería atacar f7 con Dh5");
+    expect(answer.thoughtSource).toBe("voice");
+    expect(answer.thoughtRead).toMatchObject({ sawReply: false, candidates: ["Qh5"] });
+    const first = await service.coachMoment("g1", 0, "es");
+    expect(first.coach).toMatchObject({ status: "ok", text: expect.stringContaining("Nxh5") });
+    await service.coachMoment("g1", 0, "es");
+    expect(calls).toBe(1);
+    expect(service.reviewGame("g1").moments[0].answer.coach.status).toBe("ok");
+  });
+
+  it("refuses coach feedback when there is no analysis", async () => {
+    const service = makeService();
+    await service.answerMoment("g1", 0, { tryUci: null, cause: "other" });
+    await expect(service.coachMoment("g1", 0, "es")).rejects.toThrow("no_thought");
+  });
+
+  it("locks the week's focus and weights its drills first", async () => {
+    const service = makeService({ patternIds: ["piece-loss", "missed-capture"] });
+    // One game with one error is below the focus threshold.
+    expect(service.plan().focus).toBeNull();
+    const rows = [ROW, { ...ROW, ply: 9 }, { ...ROW, ply: 11 }, QUIET];
+    const patterns = { decisionRows: () => rows, personalGames: () => [GAME], schedule: () => {},
+      summary: () => ({ patterns: [{ id: "piece-loss", status: "recurrent", errors: 40 }], job: { status: "completed" } }) };
+    clock = Date.parse("2026-11-18T09:00:00Z");
+    const svc = createDailyService({ store: createDailyStore(root), patterns, puzzleBankFile: FIXTURE, evaluate: async () => ({ verified: false }),
+      explain: createExplainService({ cacheFile: path.join(root, "explain.json"), enabled: false }), patternIds: ["piece-loss", "missed-capture"], now: () => clock });
+    const plan = svc.plan();
+    expect(plan.focus.patternId).toBe("piece-loss");
+    expect(plan.commitments.trainingDays.target).toBe(5);
+    expect(plan.exampleGameId).toBe("g1");
+    const store = createDailyStore(root);
+    expect(Object.values(store.read().plans)[0]).toMatchObject({ patternId: "piece-loss" });
+  });
+});

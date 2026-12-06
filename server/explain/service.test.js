@@ -49,4 +49,21 @@ describe("explain service", () => {
     expect(ratingRangeAround(1420)).toEqual([1250, 1550]);
     expect(ratingRangeAround("x")).toEqual([1200, 1500]);
   });
+
+  it("coaches the player's own analysis with structured output and rejects unverified moves", async () => {
+    const json = (feedback) => JSON.stringify({ considered_opponent: false, saw_punishing_reply: false, candidates_named: 1, had_plan: true, feedback });
+    const fake = fakeClient(json("You thought about Qxb7, good. You missed Rb8."));
+    const svc = createExplainService({ cacheFile: path.join(mkdtempSync(path.join(tmpdir(), "mm-ex-")), "c.json"), enabled: true, clientFactory: fake.factory });
+    const out = await svc.coachThinking({ facts, thought: "I take on b7", candidates: ["Qxb7"], locale: "en", ratingRange: [1200, 1500] });
+    const req = fake.calls[0];
+    expect(req.output_config.format.type).toBe("json_schema");
+    expect(req.output_config.effort).toBe("low");
+    expect(req.fallbacks).toBe("default");
+    expect(req.messages[0].content).toContain("<player_analysis>\nI take on b7\n</player_analysis>");
+    expect(out).toMatchObject({ status: "ok", assessment: { sawPunishingReply: false, candidatesNamed: 1, hadPlan: true } });
+    expect(svc.cachedThinking({ facts, thought: "I take on b7", candidates: ["Qxb7"], locale: "en", ratingRange: [1200, 1500] })).toMatchObject({ cached: true });
+    const bad = fakeClient(json("Better was Bc4."));
+    const svc2 = createExplainService({ cacheFile: path.join(mkdtempSync(path.join(tmpdir(), "mm-ex-")), "c.json"), enabled: true, clientFactory: bad.factory });
+    expect(await svc2.coachThinking({ facts, thought: "x", candidates: [], locale: "en" })).toMatchObject({ status: "rejected", text: null });
+  });
 });

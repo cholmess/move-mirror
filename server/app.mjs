@@ -41,6 +41,7 @@ import { createPatternRouter } from "./patterns/routes.mjs";
 import { createOpenAIPedagogicalCoach } from "./patterns/pedagogical-coach.mjs";
 import { createCoachService } from "./coach/service.mjs";
 import { createCoachRouter } from "./coach/routes.mjs";
+import { PATTERNS } from "../shared/patterns/catalog.js";
 import { createDailyStore } from "./daily/store.mjs";
 import { createDailyService } from "./daily/service.mjs";
 import { createDailyRouter } from "./daily/routes.mjs";
@@ -409,6 +410,25 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
         const { usage, ...rest } = result;
         return { ...rest, explanationId };
       },
+      /** Coach feedback on the player's own analysis: same cache-first rule and daily cap as explanations. */
+      async coachThinking(args) {
+        const full = { ...args, ratingRange: ratingRange() };
+        let result = explainService.cachedThinking(full);
+        if (!result) {
+          result = events.llmCallsToday() >= LLM_DAILY_LIMIT
+            ? { status: "daily_limit", text: null, assessment: null }
+            : await explainService.coachThinking(full);
+        }
+        const apiCall = !result.cached && API_STATUSES.has(result.status);
+        const explanationId = randomUUID();
+        record("explanation_shown", {
+          explanationId, kind: "think-aloud", status: result.cached ? "cached" : result.status,
+          model: result.model ?? (apiCall ? explainService.model : null), apiCall,
+          inputTokens: result.usage?.inputTokens ?? 0, outputTokens: result.usage?.outputTokens ?? 0,
+        });
+        const { usage, ...rest } = result;
+        return { ...rest, explanationId };
+      },
       status: () => explainService.status(),
     };
 
@@ -418,6 +438,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       puzzleBankFile,
       evaluate: (body) => evaluate(body, AbortSignal.timeout(JOB_TIMEOUT_MS)),
       explain,
+      patternIds: PATTERNS.map((p) => p.id),
       syncRecent: (options) => syncRecentGames(options),
       lastSyncAt,
       autoSync: AUTO_SYNC_HOURS > 0,

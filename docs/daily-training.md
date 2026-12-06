@@ -79,3 +79,19 @@ Verified 15+10 games are now coaching eligible under their own policy, `rapid-15
 ## Evidence boundaries
 
 The daily domain stores its own state in `data/daily/` (`DAILY_DATA_DIR`). It never writes pattern mastery, practice exposures, transfer cohorts or the validation ledger. It reads the pattern analysis only.
+
+## Coach mode: weekly plan and your own analysis
+
+**Weekly plan** (top of `/daily`, `GET /api/daily/plan`, rules `weekly-coach-plan-v1` in `shared/daily/plan.js`):
+
+- **Focus.** The pattern with the most costly mistakes in your games of the last 28 days (at least 3). It is locked for the ISO week in `data/daily/state.json` (`plans`), so drills and the check don't move mid-week.
+- **Drills first.** The focus pattern's weight is tripled when today's session orders new own mistakes and puzzles, so its positions from your own games come first.
+- **Weekly check.** The focus mistake per 100 of your moves in the last 7 days against the 28 days before. "Improving" needs ≤ 0.8× the baseline, "worse" ≥ 1.2× (and +0.5), with at least 40 recent and 80 baseline moves; otherwise "too early to tell". Six weeks of history are shown as a table. Descriptive only.
+- **Commitments.** Train on 5 days, do focus drills, review the week's analysed games, give your own analysis on 3 moments.
+
+**Your own analysis** (`/review`, think-aloud `think-aloud-v1` in `shared/daily/thinking.js`):
+
+- Before the engine is shown, you can type or dictate what you were thinking. Dictation uses the browser's Web Speech API (Chrome, Edge, Safari; the mic button is hidden where it isn't available). Only the text is stored, never audio.
+- A deterministic reading runs with no AI: did you look at the opponent (checks, captures, threats, in es/en/de), did you name the actual punishing reply (SAN in English, Spanish or German piece letters, or its square, including spoken squares like "efe tres"), and which legal candidate moves you named.
+- "What does the coach think?" asks Claude (`think-aloud-coach-v1`, structured output, low effort, server-side fallback) for 2-4 sentences on the thinking process. The text is accepted only if every move and square it names is in the verified lines or among your own legal candidates. It counts toward `MOVE_MIRROR_LLM_DAILY_LIMIT` and is cached.
+- The weekly plan shows how you think over the week: share of analyses where you considered the opponent, share where you named the punishing reply, average candidates.
