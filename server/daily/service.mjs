@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import { randomUUID } from "node:crypto";
 import { Chess } from "chess.js";
-import { cardsFromRow, cardFromOpeningRow, cardFromContextRow, cardFromPuzzle, presentCard, checkStep, describeLine, applyUci, LIMIT_MS } from "../../shared/daily/cards.js";
+import { cardsFromRow, cardFromOpeningRow, cardFromContextRow, cardFromStrategyRow, cardFromPuzzle, presentCard, checkStep, describeLine, applyUci, LIMIT_MS } from "../../shared/daily/cards.js";
 import { expandPuzzle, parseCsvLine, keepPuzzle } from "../../shared/daily/puzzles.js";
 import { gradeAnswer, newCardState, scheduleCard } from "../../shared/daily/srs.js";
 import { buildDailySession, latestRating, SESSION_DEFAULTS } from "../../shared/daily/session.js";
@@ -25,7 +25,7 @@ const MAX_LOG = 20_000;
 // The week's focus pattern counts this many times more when ordering new own mistakes and puzzles.
 const FOCUS_WEIGHT = 3;
 
-export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, patternIds = [], syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, now = () => Date.now() }) {
+export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, patternIds = [], syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, strategyRows = null, strategySummary = null, now = () => Date.now() }) {
   let bank = null;
 
   function loadBank() {
@@ -66,7 +66,11 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     // Costly decisions from the player's weak contexts (see server/contexts), after pattern and opening cards.
     const fromContexts = (() => { try { return contextRows ? contextRows() : []; } catch { return []; } })()
       .map(cardFromContextRow).filter(c => c && !seen.has(c.id));
-    const fresh = [...fromPatterns, ...fromOpenings, ...fromContexts];
+    for (const c of fromContexts) seen.add(c.id);
+    // Quiet strategic positions from the player's strategic themes (see server/strategy), last.
+    const fromStrategy = (() => { try { return strategyRows ? strategyRows() : []; } catch { return []; } })()
+      .map(cardFromStrategyRow).filter(c => c && !seen.has(c.id));
+    const fresh = [...fromPatterns, ...fromOpenings, ...fromContexts, ...fromStrategy];
     const known = store.read().cards;
     const missing = fresh.filter(c => !known[c.id]);
     if (missing.length) store.mutate(s => { for (const c of missing) s.cards[c.id] = c; });
@@ -100,11 +104,12 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const rating = latestRating(playerGames());
     const target = rating ?? 1300;
     const pool = loadBank().rows.filter(p => !introduced.has(p.id) && Math.abs(p.rating - target) <= 400).slice(0, 4000).map(cardFromPuzzle);
-    const plan = buildDailySession({ cards, puzzles: pool, patternWeights: patternWeights(), rating, now: now(), seed: today(), options: { ...SESSION_DEFAULTS, ...options } });
+    const strategyFocus = store.read().plans?.[isoWeek(now())]?.strategyTheme ?? null;
+    const plan = buildDailySession({ cards, puzzles: pool, patternWeights: patternWeights(), rating, now: now(), seed: today(), options: { ...SESSION_DEFAULTS, strategyFocus, ...options } });
     const poolById = new Map(pool.map(c => [c.id, c]));
     const session = { id: randomUUID(), date: today(), startedAt: new Date(now()).toISOString(), finishedAt: null, minutes: plan.minutes,
       index: 0, rating, items: plan.cardIds.map(cardId => ({ cardId, step: 0, servedAt: null, status: "pending", moves: [] })),
-      stats: { due: plan.dueCount, newOwn: plan.newOwn, newOpening: plan.newOpening, newContext: plan.newContext, newPuzzles: plan.newPuzzles } };
+      stats: { due: plan.dueCount, newOwn: plan.newOwn, newOpening: plan.newOpening, newContext: plan.newContext, newStrategy: plan.newStrategy, newPuzzles: plan.newPuzzles } };
     if (session.items[0]) Object.assign(session.items[0], { servedAt: session.startedAt, status: "active" });
     store.mutate(s => { for (const id of plan.cardIds) if (poolById.has(id) && !s.cards[id]) s.cards[id] = poolById.get(id); s.sessions.push(session); s.sessions = s.sessions.slice(-120); });
     return sessionView(session.id);
@@ -126,7 +131,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const item = session.items[index]; if (!item) return null;
     const card = store.read().cards[item.cardId]; if (!card) return null;
     const view = presentCard(card);
-    return { index, cardId: card.id, kind: card.kind, source: card.source, patternId: card.patternId, openingId: card.openingId ?? null, contextId: card.contextId ?? null, themes: card.themes ?? [], rating: card.rating ?? null,
+    return { index, cardId: card.id, kind: card.kind, source: card.source, patternId: card.patternId, openingId: card.openingId ?? null, contextId: card.contextId ?? null, strategyTheme: card.strategyTheme ?? null, themes: card.themes ?? [], rating: card.rating ?? null,
       gameId: card.gameId ?? null, moveNumber: card.moveNumber ?? null, puzzleId: card.puzzleId ?? null,
       fen: currentFen(card, item.step), orientation: view.orientation, solverColor: view.solverColor, candidateSan: view.candidateSan,
       lastMove: item.step === 0 ? view.lastMove : item.lastReply ?? null, step: item.step, steps: view.steps, limitMs: LIMIT_MS[card.kind],
@@ -154,7 +159,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     item.feedback = { correct, revealed, alternative, grade, elapsedMs, limitMs: LIMIT_MS[card.kind], nextDue: nextState.due,
       intervalDays: nextState.intervalDays, solutionSan: line.san, startFen: view.fen, playedSan: item.playedSan ?? null };
     s.log.push({ kind: "answer", at: new Date(now()).toISOString(), sessionId: session.id, cardId: card.id, source: card.source,
-      cardKind: card.kind, patternId: card.patternId, correct, revealed, grade, elapsedMs });
+      cardKind: card.kind, patternId: card.patternId, strategyTheme: card.strategyTheme ?? null, correct, revealed, grade, elapsedMs });
     if (s.log.length > MAX_LOG) s.log = s.log.slice(-MAX_LOG);
   }
 
@@ -329,11 +334,19 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const rows = patterns.decisionRows(); const state = store.read(); const week = isoWeek(now());
     const games = playerGames();
     const value = buildWeeklyPlan({ rows, games, log: state.log, reviews: state.reviews, patternIds, locked: state.plans?.[week] ?? null, now: now() });
+    // The strategic theme of the week: the player's most repeated quiet inaccuracy, also locked for the week.
+    const strategy = (() => { try { return strategySummary ? strategySummary() : null; } catch { return null; } })();
+    const lockedTheme = state.plans?.[week]?.strategyTheme ?? null;
+    const themeId = lockedTheme ?? strategy?.focus ?? null;
+    const themeRow = strategy?.themes?.find(t => t.id === themeId) ?? null;
+    value.strategy = themeId ? { themeId, errors: themeRow?.errors ?? 0, per100: themeRow?.per100 ?? null, practicePositions: themeRow?.practicePositions ?? 0 } : null;
+    const strategyAnswers = state.log.filter(e => e.kind === "answer" && isoWeek(e.at) === week && e.strategyTheme && e.strategyTheme === themeId);
+    value.commitments.strategyDrills = { done: strategyAnswers.length, correct: strategyAnswers.filter(e => e.correct).length };
     // Lock the focus for the whole week so the drills and the check do not move under the player's feet.
-    if (value.focus && state.plans?.[week]?.patternId !== value.focus.patternId) {
+    if ((value.focus && state.plans?.[week]?.patternId !== value.focus.patternId) || (themeId && lockedTheme !== themeId)) {
       store.mutate(s => {
         s.plans ??= {};
-        s.plans[week] = { patternId: value.focus.patternId, setAt: value.focus.setAt };
+        s.plans[week] = { ...(s.plans[week] ?? {}), ...(value.focus ? { patternId: value.focus.patternId, setAt: value.focus.setAt } : {}), ...(themeId ? { strategyTheme: themeId } : {}) };
         const keep = Object.keys(s.plans).sort().slice(-12); s.plans = Object.fromEntries(keep.map(k => [k, s.plans[k]]));
       });
     }

@@ -6,6 +6,7 @@ import { CoachHome } from "./components/CoachHome";
 import { PracticeHome } from "./components/PracticeHome";
 import { PersonalPatterns } from "./components/PersonalPatterns";
 import { ContextsView } from "./components/ContextsView";
+import { StrategyView } from "./components/StrategyView";
 import { OpeningsView } from "./components/OpeningsView";
 import { PersonalPractice } from "./components/PersonalPractice";
 import { DirectPractice } from "./components/DirectPractice";
@@ -44,6 +45,7 @@ export default function App() {
             <Route path="patterns" element={<PersonalPatterns />} />
             <Route path="openings" element={<OpeningsView />} />
             <Route path="contexts" element={<ContextsView />} />
+            <Route path="strategy" element={<StrategyView />} />
             <Route path="practice/:exerciseId" element={<PersonalPractice />} />
             <Route path="coach/session/:sessionId?" element={<CoachSession />} />
             <Route path="dashboard" element={<Dashboard />} />

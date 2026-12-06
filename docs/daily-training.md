@@ -95,3 +95,15 @@ The daily domain stores its own state in `data/daily/` (`DAILY_DATA_DIR`). It ne
 - A deterministic reading runs with no AI: did you look at the opponent (checks, captures, threats, in es/en/de), did you name the actual punishing reply (SAN in English, Spanish or German piece letters, or its square, including spoken squares like "efe tres"), and which legal candidate moves you named.
 - "What does the coach think?" asks Claude (`think-aloud-coach-v1`, structured output, low effort, server-side fallback) for 2-4 sentences on the thinking process. The text is accepted only if every move and square it names is in the verified lines or among your own legal candidates. It counts toward `MOVE_MIRROR_LLM_DAILY_LIMIT` and is cached.
 - The weekly plan shows how you think over the week: share of analyses where you considered the opponent, share where you named the punishing reply, average candidates.
+
+## Strategic play (`/strategy`)
+
+Rules `strategy-themes-v1` in `shared/strategy/themes.js`; pure read of the pattern analysis, no extra engine runs.
+
+- **Strategic decision:** a quiet move (no capture, check, mate or promotion in your move or the engine's move, no capture of a piece or mate in the reply, no tactical pattern) from ply 8 on, where the engine preferred another move by 0.6 to 3 pawns.
+- **Theme**, from board facts after your move vs after the engine's move: `development` (opening, engine develops a minor piece or castles), `king-safety` (engine castles, or you pushed a pawn from your own side and lost shelter in front of your castled king), `endgame-king` (≤ 26 points of material, engine centralises the king), `pawn-structure` (your pawn move created isolated/doubled pawns or holes on your 3rd-4th ranks), `piece-activity` (≥ 4 fewer piece moves, or a piece to the back rank or a knight to the rim), otherwise `plan`.
+- **Main theme:** the theme with most cases (≥ 3) once 60 quiet moves are analysed; `plan`, the catch-all, only when no concrete theme qualifies.
+- **Lesson:** idea, three principles and two questions per theme (i18n `strategy.json`), up to 6 examples from your games with the engine line and checked facts (shelter pawns, new holes, new isolated pawns, piece moves).
+- **Explain the plan:** Claude (`strategy-plan-v1`, low effort, server-side fallback) words the strategic idea. Accepted only if every move and square comes from your move, the engine line or the listed pawn squares. Cached and counted in the daily LLM cap.
+- **Practice:** up to 10 positions per qualifying theme become "find the plan" cards (any engine-verified good move counts), 2 new per daily session, the week's strategic theme first. The weekly plan shows the strategic theme of the week and its drills.
+- Shallow engine budgets make small evaluation gaps noisy, which is why the lower bound is 0.6 pawns. Checked on the 800 critical positions from the Fase 2 data: of 276 positions in the 0.6-3 pawn band, 169 were strategic (57 piece activity, 19 pawn structure, 86 plan, a few of the rest).

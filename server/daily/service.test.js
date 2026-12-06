@@ -155,3 +155,18 @@ describe("own analysis and weekly coach plan", () => {
     expect(Object.values(store.read().plans)[0]).toMatchObject({ patternId: "piece-loss" });
   });
 });
+
+describe("strategic positions in the daily loop", () => {
+  it("adds find-the-plan cards and locks the week's strategic theme", () => {
+    const MID = "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 14";
+    const strategyRow = { gameId: "g1", ply: 27, moveNumber: 14, fen: MID, moveUci: "g2g4", referenceUci: "c1g5", referencePv: ["c1g5"], loss: 90, patternId: null, strategyTheme: "king-safety" };
+    const service = makeService({ patternIds: ["piece-loss"], strategyRows: () => [strategyRow],
+      strategySummary: () => ({ focus: "king-safety", themes: [{ id: "king-safety", errors: 4, per100: 2.1, practicePositions: 4 }] }) });
+    const plan = service.plan();
+    expect(plan.strategy).toMatchObject({ themeId: "king-safety", errors: 4 });
+    expect(plan.commitments.strategyDrills).toEqual({ done: 0, correct: 0 });
+    const session = service.startSession();
+    expect(session.stats.newStrategy).toBe(1);
+    expect(Object.values(createDailyStore(root).read().plans)[0]).toMatchObject({ strategyTheme: "king-safety" });
+  });
+});

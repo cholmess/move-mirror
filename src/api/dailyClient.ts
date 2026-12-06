@@ -27,7 +27,7 @@ export interface DrillFeedback {
   elapsedMs?: number; limitMs?: number; nextDue?: string; intervalDays?: number; solutionSan: string[]; startFen: string; playedSan: string | null;
 }
 export interface DrillItem {
-  index: number; cardId: string; kind: "refutation" | "find-move"; source: "own" | "puzzle"; patternId: string | null; openingId?: string | null; contextId?: string | null; themes: string[];
+  index: number; cardId: string; kind: "refutation" | "find-move"; source: "own" | "puzzle"; patternId: string | null; openingId?: string | null; contextId?: string | null; strategyTheme?: string | null; themes: string[];
   rating: number | null; gameId: string | null; moveNumber: number | null; puzzleId: string | null; fen: string;
   orientation: "white" | "black"; solverColor: "white" | "black"; candidateSan: string | null; lastMove: { from: string; to: string } | null;
   step: number; steps: number; limitMs: number; servedAt: string; status: "active" | "correct" | "failed"; feedback: DrillFeedback | null; reviews: number;
@@ -67,7 +67,8 @@ export interface WeeklyPlan {
   progress: null | { recent: RateWindow; baseline: RateWindow; verdict: "better" | "same" | "worse" | "not_enough";
     history: Array<{ week: string; decisions: number; errors: number; per100: number | null }> };
   commitments: { trainingDays: { done: number; target: number }; focusDrills: { done: number; correct: number };
-    reviews: { done: number; total: number }; analyses: { done: number; target: number } };
+    reviews: { done: number; total: number }; analyses: { done: number; target: number }; strategyDrills?: { done: number; correct: number } };
+  strategy?: { themeId: string; errors: number; per100: number | null; practicePositions: number } | null;
   thinking: { week: ThinkingStats; before: ThinkingStats };
   rules: { recentDays: number; baselineDays: number; minRecentDecisions: number; minBaselineDecisions: number };
   drills: { total: number; due: number; fresh: number }; exampleGameId: string | null;

@@ -1,0 +1,117 @@
+{
+  "title": "Juego estratégico",
+  "lede": "Además de evitar errores, aprender a elegir planes. Aquí están las jugadas tranquilas de tus partidas en las que había un plan mejor, agrupadas por tema, con una lección corta y ejemplos tuyos.",
+  "summary": "Revisamos {{quiet}} jugadas tranquilas de {{games}} partidas. En {{errors}} había un plan claramente mejor ({{per100}} por cada 100).",
+  "notEnough": "Con menos de {{need}} jugadas tranquilas analizadas todavía no elegimos un tema principal. Las lecciones sirven igual.",
+  "focus": "Tu tema estratégico principal: {{name}}",
+  "focusBadge": "tu tema",
+  "method": "Cuenta una jugada como estratégica cuando nada táctico pasó (sin capturas, jaques ni mates en tu jugada, la del motor o la respuesta del rival) y el motor prefería otra jugada por entre {{min}} y {{max}} peones. El tema sale de comparar el tablero después de tu jugada y después de la del motor. Describe qué cambió, no por qué la elegiste.",
+  "practise_one": "Practicar {{count}} posición de plan en el entrenamiento de hoy",
+  "practise_other": "Practicar {{count}} posiciones de plan en el entrenamiento de hoy",
+  "failed": "No se pudo cargar el análisis estratégico.",
+  "lesson": {
+    "principles": "Principios",
+    "questions": "Pregúntate en la partida"
+  },
+  "example": {
+    "title": "Ejemplo {{n}} de {{total}} de tus partidas",
+    "where": "Jugada {{n}} de esta partida",
+    "cost": "te costó {{pawns}} peones",
+    "played": "Jugaste {{move}}.",
+    "better": "Plan del motor:",
+    "ask": "Explícame el plan",
+    "loading": "Pensando el plan…",
+    "coach": "La idea estratégica",
+    "prev": "Anterior",
+    "next": "Siguiente"
+  },
+  "fact": {
+    "shelter": "Tu rey quedó con {{played}} peones de protección en vez de {{best}}.",
+    "holes": "Tu jugada dejó casillas que ningún peón tuyo puede volver a defender: {{list}}.",
+    "isolated": "Tu jugada dejó peones aislados en {{list}}.",
+    "mobility": "Tus piezas tenían {{played}} jugadas disponibles en vez de {{best}}."
+  },
+  "theme": {
+    "evidence_one": "{{count}} vez en {{games}} partidas ({{per100}} por cada 100 jugadas tranquilas).",
+    "evidence_other": "{{count}} veces en {{games}} partidas ({{per100}} por cada 100 jugadas tranquilas).",
+    "none": "Sin ejemplos en tus partidas analizadas.",
+    "development": {
+      "name": "Desarrollo y enroque",
+      "idea": "En la apertura cada jugada debería sacar una pieza nueva o poner el rey a salvo. Mover dos veces la misma pieza o empujar peones de flanco te deja atrás en desarrollo.",
+      "principles": [
+        "Saca caballos y alfiles antes que la dama y las torres.",
+        "Enroca pronto, sobre todo si el centro se puede abrir.",
+        "No muevas la misma pieza dos veces sin un motivo concreto."
+      ],
+      "questions": [
+        "¿Qué pieza mía todavía no juega?",
+        "¿Mi rey está seguro si se abre el centro?"
+      ]
+    },
+    "king-safety": {
+      "name": "Seguridad del rey",
+      "idea": "Los peones delante de tu rey enrocado son su escudo. Cada avance crea casillas débiles que el rival puede usar más tarde, aunque hoy no pase nada.",
+      "principles": [
+        "No avances los peones del enroque sin una razón concreta.",
+        "Si el rival tiene más piezas cerca de tu rey, primero defiende.",
+        "Enroca antes de empezar acciones en el flanco."
+      ],
+      "questions": [
+        "¿Qué casillas cerca de mi rey quedan débiles después de esta jugada?",
+        "¿Cuántas piezas del rival pueden llegar a mi rey?"
+      ]
+    },
+    "pawn-structure": {
+      "name": "Estructura de peones",
+      "idea": "Los peones no vuelven atrás. Un avance de peón cambia para siempre qué casillas controlas y deja huecos donde el rival puede instalar una pieza.",
+      "principles": [
+        "Antes de empujar un peón, mira qué casillas deja de defender.",
+        "Evita peones aislados y doblados salvo que ganes algo a cambio.",
+        "Una casilla que ningún peón puede atacar es un gran puesto para un caballo rival."
+      ],
+      "questions": [
+        "¿Qué casilla deja de estar defendida si muevo este peón?",
+        "¿Puede el rival poner una pieza ahí para siempre?"
+      ]
+    },
+    "piece-activity": {
+      "name": "Actividad de las piezas",
+      "idea": "Una pieza vale lo que hace. Ponerla donde tiene pocas jugadas, en la última fila o en el borde, la saca del juego aunque no se pierda material.",
+      "principles": [
+        "Busca la pieza peor colocada y mejórala.",
+        "Un caballo en el borde controla la mitad de casillas.",
+        "Las torres van a columnas abiertas; los alfiles, a diagonales largas."
+      ],
+      "questions": [
+        "¿Cuál es mi pieza peor colocada y adónde quiere ir?",
+        "¿Esta jugada le da más casillas a mis piezas o menos?"
+      ]
+    },
+    "endgame-king": {
+      "name": "El rey en el final",
+      "idea": "En el final el rey es una pieza fuerte. Llevarlo al centro, hacia los peones, suele valer más que cualquier jugada de peón.",
+      "principles": [
+        "Con pocas piezas, activa el rey: al centro.",
+        "Antes de empujar peones en el final, pregúntate si el rey llega primero.",
+        "El rey activo defiende tus peones y ataca los del rival."
+      ],
+      "questions": [
+        "¿Mi rey está más lejos del centro que el del rival?",
+        "¿Qué peones puede atacar mi rey en tres jugadas?"
+      ]
+    },
+    "plan": {
+      "name": "Plan y mejora de la posición",
+      "idea": "Cuando no hay táctica, la pregunta es qué quieres conseguir. Una jugada que no mejora nada le regala tiempo al rival para mejorar lo suyo.",
+      "principles": [
+        "Busca un objetivo: una debilidad del rival, una columna abierta o una casilla fuerte.",
+        "Mejora tu peor pieza antes de abrir el juego.",
+        "Piensa también en el plan del rival y estórbalo (profilaxis)."
+      ],
+      "questions": [
+        "¿Qué quiere hacer mi rival en las próximas jugadas?",
+        "¿Esta jugada acerca mis piezas a mi objetivo?"
+      ]
+    }
+  }
+}

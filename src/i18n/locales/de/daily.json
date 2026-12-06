@@ -67,7 +67,8 @@
     "empty": "Noch nichts zu trainieren: Importiere Partien oder installiere die Aufgabensammlung.",
     "loading": "Deine Einheit wird vorbereitet…",
     "openingBadge": "Eröffnung: {{name}}",
-    "contextBadge": "Wo du Punkte verlierst: {{name}}"
+    "contextBadge": "Wo du Punkte verlierst: {{name}}",
+    "strategyBadge": "Strategie"
   },
   "colors": {
     "white": "Weiß",
@@ -237,6 +238,9 @@
     "thinkingCandidates": "Im Schnitt hast du {{n}} Kandidaten genannt.",
     "start": "Heute trainieren (Schwerpunkt zuerst)",
     "reviewCta": "Partien durchgehen",
-    "descriptive": "Nur beschreibend: zeigt, ob der Fehler in deinen Partien seltener wird, nicht warum."
+    "descriptive": "Nur beschreibend: zeigt, ob der Fehler in deinen Partien seltener wird, nicht warum.",
+    "strategy": "Strategisches Thema der Woche: {{name}}",
+    "strategyDrills": "Planstellungen zu diesem Thema: {{done}} gemacht, {{correct}} richtig",
+    "strategyCta": "Zur Lektion"
   }
 }
