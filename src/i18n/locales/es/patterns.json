@@ -153,7 +153,11 @@
     "evaluationLabel": "¿Cómo evaluabas la posición después de la respuesta que esperabas?",
     "decisionConfidenceLabel": "¿Qué tan seguro estabas de tu decisión?",
     "selectConfidence": "Selecciona una opción",
-    "decisionConfidence": { "low": "Poco seguro", "medium": "Medianamente seguro", "high": "Muy seguro" },
+    "decisionConfidence": {
+      "low": "Poco seguro",
+      "medium": "Medianamente seguro",
+      "high": "Muy seguro"
+    },
     "capturedBeforeFeedback": "Tu razonamiento registrado antes del feedback",
     "recordedConfidence": "Seguridad declarada: {{value}}.",
     "submit": "Analizar mi razonamiento",
@@ -162,14 +166,25 @@
     "rulesFallback": "El modelo pedagógico no está configurado. Tu respuesta se conservará y recibirás una intervención basada en reglas.",
     "workingHypothesis": "Hipótesis de trabajo",
     "confidence": "Confianza: {{value}}. Todavía no es un diagnóstico.",
-    "confidenceValue": { "low": "baja", "medium": "media" },
+    "confidenceValue": {
+      "low": "baja",
+      "medium": "media"
+    },
     "contrastTitle": "La diferencia que vamos a comprobar",
     "worksWhen": "La idea funciona cuando:",
     "failsWhen": "La idea falla cuando:",
     "nextTest": "Siguiente comprobación",
     "alternatives": "Otras explicaciones todavía posibles",
     "llmSource": "Síntesis generada desde evidencia estructurada; las jugadas y variantes provienen del motor.",
-    "ruleSource": "Intervención provisional basada en reglas; no se hizo una inferencia del modelo."
+    "ruleSource": "Intervención provisional basada en reglas; no se hizo una inferencia del modelo.",
+    "questions": {
+      "closed": "¿Qué ruptura de peones querías preparar, qué pieza necesitaba mejorar y qué contrajuego del rival revisaste antes de decidir?",
+      "search": "¿Qué intentabas conseguir con tu jugada y qué respuestas del rival alcanzaste a revisar antes de decidir?",
+      "compare": "¿Por qué esperabas esa respuesta del rival y qué otras defensas llegaste a comparar?",
+      "evaluate": "Viste una respuesta fuerte. ¿Cómo evaluabas la posición al final de esa variante y qué consecuencia considerabas favorable para ti?",
+      "reinforce": "Tu jugada fue válida. ¿Qué señal de la posición te llevó a elegirla y qué respuesta rival estabas tratando de neutralizar?",
+      "uncertain": "¿Qué intentabas conseguir, qué respuesta esperabas del rival y cómo evaluabas la posición resultante?"
+    }
   },
   "lesson": {
     "eyebrow": "Lección creada desde tus partidas",

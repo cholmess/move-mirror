@@ -320,7 +320,7 @@ export function PersonalPractice() {
           {!holdout && feedback?.coaching && exercise.diagnostic && !reflection && (
             <section className="card" data-testid="pedagogy-reflection">
               <h2>{t("pedagogy.coachQuestion")}</h2>
-              <p>{exercise.diagnostic.question}</p>
+              <p>{exercise.diagnostic.questionKey ? t(`pedagogy.questions.${exercise.diagnostic.questionKey}`, { defaultValue: exercise.diagnostic.question }) : exercise.diagnostic.question}</p>
               {feedback.preFeedbackReasoning && <div className="callout" data-testid="captured-reasoning">
                 <p><strong>{t("pedagogy.capturedBeforeFeedback")}</strong></p>
                 <p>{feedback.preFeedbackReasoning.intention}</p>
@@ -328,7 +328,7 @@ export function PersonalPractice() {
                 <p className="muted">{t("pedagogy.recordedConfidence", { value: t(`pedagogy.decisionConfidence.${feedback.preFeedbackReasoning.confidence}`) })}</p>
               </div>}
               <button type="button" className="btn primary" data-testid="pedagogy-submit" disabled={busy || !feedback.preFeedbackReasoning} onClick={() => void action(async () => {
-                const result = await submitPersonalReflection(exercise.id);
+                const result = await submitPersonalReflection(exercise.id, i18n.language);
                 setExercise((current) => current ? { ...current, diagnostic: current.diagnostic ? { ...current.diagnostic, status: "completed", source: result.source, reflection: result } : null } : current);
               })}>{busy ? t("pedagogy.thinking") : t("pedagogy.submit")}</button>
               <p className="muted small">{exercise.diagnostic.llm.configured ? t("pedagogy.explicitCost") : t("pedagogy.rulesFallback")}</p>

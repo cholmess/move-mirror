@@ -153,7 +153,11 @@
     "evaluationLabel": "How did you evaluate the position after the reply you expected?",
     "decisionConfidenceLabel": "How confident were you in your decision?",
     "selectConfidence": "Select an option",
-    "decisionConfidence": { "low": "Not very confident", "medium": "Moderately confident", "high": "Very confident" },
+    "decisionConfidence": {
+      "low": "Not very confident",
+      "medium": "Moderately confident",
+      "high": "Very confident"
+    },
     "capturedBeforeFeedback": "Your reasoning recorded before feedback",
     "recordedConfidence": "Declared confidence: {{value}}.",
     "submit": "Analyse my reasoning",
@@ -162,14 +166,25 @@
     "rulesFallback": "The pedagogical model is not configured. Your answer will be saved and you will receive a rule-based intervention.",
     "workingHypothesis": "Working hypothesis",
     "confidence": "Confidence: {{value}}. This is not yet a diagnosis.",
-    "confidenceValue": { "low": "low", "medium": "medium" },
+    "confidenceValue": {
+      "low": "low",
+      "medium": "medium"
+    },
     "contrastTitle": "The difference we will test",
     "worksWhen": "The idea works when:",
     "failsWhen": "The idea fails when:",
     "nextTest": "Next check",
     "alternatives": "Other explanations that remain possible",
     "llmSource": "Synthesised from structured evidence; moves and variations come from the engine.",
-    "ruleSource": "Provisional rule-based intervention; no model inference was made."
+    "ruleSource": "Provisional rule-based intervention; no model inference was made.",
+    "questions": {
+      "closed": "Which pawn break did you want to prepare, which piece needed improving, and which counterplay of your opponent did you check before deciding?",
+      "search": "What were you trying to achieve with your move, and which replies of your opponent did you manage to check before deciding?",
+      "compare": "Why did you expect that reply from your opponent, and which other defences did you compare?",
+      "evaluate": "You saw a strong reply. How did you judge the position at the end of that line, and what outcome did you think was good for you?",
+      "reinforce": "Your move was sound. Which sign in the position made you choose it, and which reply of your opponent were you trying to neutralise?",
+      "uncertain": "What were you trying to achieve, which reply did you expect from your opponent, and how did you judge the resulting position?"
+    }
   },
   "lesson": {
     "eyebrow": "Lesson built from your games",

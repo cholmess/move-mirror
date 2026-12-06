@@ -103,6 +103,12 @@ export function validatePedagogyOutput(value, evidence) {
   return structuredClone(value);
 }
 
+/** Key of the diagnostic question, so the UI can show it in the player's language (patterns:pedagogy.questions). */
+export function diagnosticQuestionKey(intervention, patternId = null) {
+  if (patternId === "closed-center") return "closed";
+  return ["search", "compare", "evaluate", "reinforce"].includes(intervention) ? intervention : "uncertain";
+}
+
 export function diagnosticQuestion(intervention, patternId = null) {
   if (patternId === "closed-center") {
     return "¿Qué ruptura de peones querías preparar, qué pieza necesitaba mejorar y qué contrajuego del rival revisaste antes de decidir?";
@@ -114,35 +120,90 @@ export function diagnosticQuestion(intervention, patternId = null) {
   return "¿Qué intentabas conseguir, qué respuesta esperabas del rival y cómo evaluabas la posición resultante?";
 }
 
-export function fallbackPedagogy({ intervention, evidenceIds: ids, patternId = null }) {
+/** Rule-based diagnosis texts, used when Claude is off or fails. */
+const FALLBACK_TEXT = {
+  es: {
+    search: ["Comprobar si buscas activamente la respuesta más exigente del rival.", "Antes de decidir, enumera los jaques, capturas y amenazas disponibles para el rival en la posición resultante."],
+    compare: ["Comparar tu respuesta prevista con otras defensas legales y fuertes.", "Después de tu candidata, busca una segunda defensa rival antes de cerrar el cálculo."],
+    evaluate: ["Separar el cálculo de la evaluación de la posición final.", "Al terminar la variante, compara material, seguridad del rey y actividad antes de decidir."],
+    reinforce: ["Comprobar si el mismo criterio se mantiene en otra posición.", "Explica qué señal reconociste y vuelve a buscar la respuesta más exigente del rival."],
+    uncertain: ["Recoger evidencia verificable antes de atribuir una causa.", "Repite el proceso en otra posición y explica la variante que calculaste."],
+    alternative: "Las posiciones agrupadas podrían no compartir la misma causa.",
+    worksWhen: "La candidata resiste la respuesta más exigente que pudiste verificar.",
+    failsWhen: "La candidata depende de que el rival responda de una forma menos exigente.",
+    closed: {
+      objective: "Comprobar si construyes el plan desde la ruptura de peones, la peor pieza y el contrajuego rival.",
+      instruction: "Antes de elegir una jugada, nombra la ruptura que buscas, mejora la pieza que debe apoyarla y verifica la ruptura o amenaza inmediata del rival.",
+      alternatives: ["El plan puede no estar conectado con una ruptura viable y las piezas que deben apoyarla.", "Puede faltar reconocer qué rasgos del centro bloqueado determinan el plan."],
+      worksWhen: "La jugada mejora una pieza relevante o prepara una ruptura viable sin ceder contrajuego inmediato.",
+      failsWhen: "La jugada inicia actividad sin una ruptura concreta, deja una pieza fuera del plan o permite al rival abrir primero.",
+    },
+    statement: "La evidencia actual permite elegir qué comprobar, pero todavía no confirma por qué ocurrió el error.",
+    successSignal: "Reconoce la exigencia de la posición sin ver el nombre del patrón ni recibir pistas.",
+  },
+  en: {
+    search: ["Check whether you actively look for your opponent's most demanding reply.", "Before deciding, list the checks, captures and threats your opponent has in the resulting position."],
+    compare: ["Compare the reply you expect with other legal, strong defences.", "After your candidate, look for a second defence for your opponent before you stop calculating."],
+    evaluate: ["Keep the calculation apart from judging the final position.", "At the end of the line, compare material, king safety and activity before deciding."],
+    reinforce: ["Check whether the same idea holds in another position.", "Say which sign you noticed and look again for your opponent's most demanding reply."],
+    uncertain: ["Gather evidence you can check before naming a cause.", "Repeat the process in another position and explain the line you calculated."],
+    alternative: "The grouped positions may not share the same cause.",
+    worksWhen: "The candidate holds against the most demanding reply you could check.",
+    failsWhen: "The candidate relies on your opponent replying less precisely.",
+    closed: {
+      objective: "Check whether you build your plan from the pawn break, your worst piece and your opponent's counterplay.",
+      instruction: "Before choosing a move, name the break you want, improve the piece that must support it and check your opponent's immediate break or threat.",
+      alternatives: ["The plan may not be tied to a workable break and the pieces that must support it.", "You may not yet recognise which features of the locked centre decide the plan."],
+      worksWhen: "The move improves a relevant piece or prepares a workable break without giving immediate counterplay.",
+      failsWhen: "The move starts action without a concrete break, leaves a piece out of the plan or lets your opponent open first.",
+    },
+    statement: "The evidence so far shows what to check, but does not yet confirm why the mistake happened.",
+    successSignal: "Recognises what the position demands without seeing the pattern's name or getting hints.",
+  },
+  de: {
+    search: ["Prüfen, ob du aktiv nach der stärksten Antwort des Gegners suchst.", "Zähle vor der Entscheidung die Schachs, Schlagzüge und Drohungen auf, die der Gegner in der entstehenden Stellung hat."],
+    compare: ["Die erwartete Antwort mit anderen legalen, starken Verteidigungen vergleichen.", "Suche nach deinem Kandidatenzug eine zweite Verteidigung des Gegners, bevor du die Berechnung abschließt."],
+    evaluate: ["Die Berechnung von der Bewertung der Endstellung trennen.", "Vergleiche am Ende der Variante Material, Königssicherheit und Aktivität, bevor du entscheidest."],
+    reinforce: ["Prüfen, ob dieselbe Idee auch in einer anderen Stellung trägt.", "Sag, welches Signal du erkannt hast, und suche erneut die stärkste Antwort des Gegners."],
+    uncertain: ["Überprüfbare Belege sammeln, bevor eine Ursache benannt wird.", "Wiederhole den Ablauf in einer anderen Stellung und erkläre die Variante, die du berechnet hast."],
+    alternative: "Die zusammengefassten Stellungen haben vielleicht nicht dieselbe Ursache.",
+    worksWhen: "Der Kandidatenzug hält der stärksten Antwort stand, die du prüfen konntest.",
+    failsWhen: "Der Kandidatenzug setzt voraus, dass der Gegner weniger genau antwortet.",
+    closed: {
+      objective: "Prüfen, ob du deinen Plan vom Bauernhebel, deiner schlechtesten Figur und dem Gegenspiel des Gegners aus aufbaust.",
+      instruction: "Nenne vor der Zugwahl den Hebel, den du anstrebst, verbessere die Figur, die ihn stützen muss, und prüfe den sofortigen Hebel oder die Drohung des Gegners.",
+      alternatives: ["Der Plan ist vielleicht nicht mit einem tragfähigen Hebel und den stützenden Figuren verbunden.", "Vielleicht fehlt noch das Erkennen, welche Merkmale des geschlossenen Zentrums den Plan bestimmen."],
+      worksWhen: "Der Zug verbessert eine wichtige Figur oder bereitet einen tragfähigen Hebel vor, ohne sofortiges Gegenspiel zuzulassen.",
+      failsWhen: "Der Zug beginnt Aktivität ohne konkreten Hebel, lässt eine Figur außerhalb des Plans oder lässt den Gegner zuerst öffnen.",
+    },
+    statement: "Die bisherigen Belege zeigen, was zu prüfen ist, bestätigen aber noch nicht, warum der Fehler passiert ist.",
+    successSignal: "Erkennt, was die Stellung verlangt, ohne den Namen des Musters zu sehen oder Hinweise zu bekommen.",
+  },
+};
+const CATEGORY = { search: "reply_search", compare: "candidate_comparison", evaluate: "consequence_evaluation", reinforce: "insufficient_evidence", uncertain: "insufficient_evidence" };
+
+export function fallbackPedagogy({ intervention, evidenceIds: ids, patternId = null, locale = "es" }) {
+  const text = FALLBACK_TEXT[locale] ?? FALLBACK_TEXT.es;
   const first = ids[0];
   const contrast = ids.slice(0, 2);
   while (contrast.length < 2) contrast.push(first);
-  const byIntervention = {
-    search: ["reply_search", "Comprobar si buscas activamente la respuesta más exigente del rival.", "Antes de decidir, enumera los jaques, capturas y amenazas disponibles para el rival en la posición resultante."],
-    compare: ["candidate_comparison", "Comparar tu respuesta prevista con otras defensas legales y fuertes.", "Después de tu candidata, busca una segunda defensa rival antes de cerrar el cálculo."],
-    evaluate: ["consequence_evaluation", "Separar el cálculo de la evaluación de la posición final.", "Al terminar la variante, compara material, seguridad del rey y actividad antes de decidir."],
-    reinforce: ["insufficient_evidence", "Comprobar si el mismo criterio se mantiene en otra posición.", "Explica qué señal reconociste y vuelve a buscar la respuesta más exigente del rival."],
-    uncertain: ["insufficient_evidence", "Recoger evidencia verificable antes de atribuir una causa.", "Repite el proceso en otra posición y explica la variante que calculaste."],
-  };
-  let [category, objective, instruction] = byIntervention[intervention] ?? byIntervention.uncertain;
-  let alternatives = [{ category: "insufficient_evidence", statement: "Las posiciones agrupadas podrían no compartir la misma causa." }];
-  let worksWhen = "La candidata resiste la respuesta más exigente que pudiste verificar.";
-  let failsWhen = "La candidata depende de que el rival responda de una forma menos exigente.";
+  const kind = CATEGORY[intervention] ? intervention : "uncertain";
+  let category = CATEGORY[kind];
+  let [objective, instruction] = text[kind];
+  let alternatives = [{ category: "insufficient_evidence", statement: text.alternative }];
+  let worksWhen = text.worksWhen;
+  let failsWhen = text.failsWhen;
   if (patternId === "closed-center") {
-    objective = "Comprobar si construyes el plan desde la ruptura de peones, la peor pieza y el contrajuego rival.";
-    instruction = "Antes de elegir una jugada, nombra la ruptura que buscas, mejora la pieza que debe apoyarla y verifica la ruptura o amenaza inmediata del rival.";
+    ({ objective, instruction, worksWhen, failsWhen } = text.closed);
     alternatives = [
-      { category: "strategic_planning", statement: "El plan puede no estar conectado con una ruptura viable y las piezas que deben apoyarla." },
-      { category: "concept_recognition", statement: "Puede faltar reconocer qué rasgos del centro bloqueado determinan el plan." },
+      { category: "strategic_planning", statement: text.closed.alternatives[0] },
+      { category: "concept_recognition", statement: text.closed.alternatives[1] },
     ];
-    worksWhen = "La jugada mejora una pieza relevante o prepara una ruptura viable sin ceder contrajuego inmediato.";
-    failsWhen = "La jugada inicia actividad sin una ruptura concreta, deja una pieza fuera del plan o permite al rival abrir primero.";
   }
   return {
     primaryHypothesis: {
       category,
-      statement: "La evidencia actual permite elegir qué comprobar, pero todavía no confirma por qué ocurrió el error.",
+      statement: text.statement,
       confidence: "low",
       supportingEvidenceIds: [first],
       contradictingEvidenceIds: [],
@@ -158,7 +219,7 @@ export function fallbackPedagogy({ intervention, evidenceIds: ids, patternId = n
         evidenceIds: contrast,
       },
     },
-    nextTest: { skill: category, instruction, successSignal: "Reconoce la exigencia de la posición sin ver el nombre del patrón ni recibir pistas." },
+    nextTest: { skill: category, instruction, successSignal: text.successSignal },
   };
 }
 

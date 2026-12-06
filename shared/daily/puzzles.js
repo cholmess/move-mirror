@@ -29,7 +29,7 @@ export function parseCsvLine(line) {
     themes: themes.trim().split(/\s+/).filter(Boolean) };
 }
 
-export function keepPuzzle(p, { minRating = 800, maxRating = 2000, minPopularity = 80, minPlays = 300, themes = ALL_TRAINING_THEMES } = {}) {
+export function keepPuzzle(p, { minRating = 800, maxRating = 2600, minPopularity = 80, minPlays = 300, themes = ALL_TRAINING_THEMES } = {}) {
   if (!p || !Number.isFinite(p.rating)) return false;
   if (p.rating < minRating || p.rating > maxRating) return false;
   if (p.popularity < minPopularity || p.plays < minPlays) return false;

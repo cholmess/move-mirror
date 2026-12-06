@@ -35,6 +35,12 @@ export function createContextsService({ patterns, readRawPgns = () => [] }) {
     });
   }
 
+  function usualThreshold(rows) {
+    const counts = new Map();
+    for (const r of rows) { const t = r.lossThreshold ?? CONTEXT_RULES.lossCp; counts.set(t, (counts.get(t) ?? 0) + 1); }
+    return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? CONTEXT_RULES.lossCp;
+  }
+
   function summary() {
     const rows = decisions();
     const result = summarizeContexts(rows);
@@ -45,7 +51,8 @@ export function createContextsService({ patterns, readRawPgns = () => [] }) {
       missedMate: r.patternId === "missed-mate", playedUci: r.moveUci, referenceSan: r.referenceSan ?? null,
       playedAt: games.get(r.gameId)?.timing?.startedAt ?? null });
     return {
-      version: CONTEXT_RULES.id, rules: CONTEXT_RULES,
+      // The threshold shown is the one used for most of the player's moves (smaller for strong players).
+      version: CONTEXT_RULES.id, rules: { ...CONTEXT_RULES, lossCp: usualThreshold(rows) },
       games: result.games, gamesWithClock: withClock, decisions: result.decisions, errors: result.errors, baseRate: result.baseRate,
       dimensions: result.dimensions.map((d) => ({ id: d.id, decisions: d.decisions, contexts: d.contexts.map(strip) })),
       weak: result.weak.map((c) => ({ ...strip(c),

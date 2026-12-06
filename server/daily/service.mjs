@@ -22,6 +22,7 @@ import { planQuestions, checkPlanAnswers, planGrade, CONFIDENCE } from "../../sh
 import { positionFacts, lineSan } from "../../shared/strategy/themes.js";
 import { buildCoachBrain } from "../../shared/coach/brain.js";
 import { buildFirstFinding } from "../../shared/coach/first-finding.js";
+import { gameLevel, playerLevel, puzzleTarget } from "../../shared/coach/level.js";
 
 export const REVIEW_CAUSES = ["not_seen", "seen_misjudged", "time_pressure", "no_plan", "other"];
 const ACCEPTED = new Set(["verified_best", "verified_acceptable"]);
@@ -31,7 +32,7 @@ const FOCUS_WEIGHT = 3;
 const isPlanCard = (card) => Boolean(card?.strategyTheme);
 const clip = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) || null : null);
 
-export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, patternIds = [], syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, strategyRows = null, strategySummary = null, now = () => Date.now() }) {
+export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, patternIds = [], syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, strategyRows = null, strategySummary = null, approxRating = () => null, now = () => Date.now() }) {
   let bank = null;
 
   function loadBank() {
@@ -46,6 +47,12 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
       bank = { rows, available: rows.length > 0, source: puzzleBankFile.endsWith(".csv") ? "fixture" : "lichess" };
     } catch { bank = { rows: [], available: false, source: null }; }
     return bank;
+  }
+
+  /** The player's level: typed in onboarding, otherwise from their recent rated games. */
+  function levelNow() {
+    let typed = null; try { typed = approxRating(); } catch { typed = null; }
+    return playerLevel(patterns.personalGames().map(g => ({ startedAt: g.timing.startedAt ?? g.provenance.firstImportedAt, level: gameLevel(g) })), typed);
   }
 
   function playerGames() {
@@ -118,10 +125,11 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const cards = Object.values(state.cards).filter(c => c.source !== "own" || validOwn.has(c.id));
     const introduced = new Set(cards.filter(c => c.source === "puzzle").map(c => c.puzzleId));
     const rating = latestRating(playerGames());
-    const target = rating ?? 1300;
+    // Puzzle ratings are on the Lichess scale: aim at the player's level converted to it (shared/coach/level.js).
+    const target = puzzleTarget(levelNow()) ?? 1300;
     const pool = loadBank().rows.filter(p => !introduced.has(p.id) && Math.abs(p.rating - target) <= 400).slice(0, 4000).map(cardFromPuzzle);
     const strategyFocus = store.read().plans?.[isoWeek(now())]?.strategyTheme ?? null;
-    const plan = buildDailySession({ cards, puzzles: pool, patternWeights: patternWeights(), rating, now: now(), seed: today(), options: { ...SESSION_DEFAULTS, strategyFocus, ...options } });
+    const plan = buildDailySession({ cards, puzzles: pool, patternWeights: patternWeights(), rating: target, now: now(), seed: today(), options: { ...SESSION_DEFAULTS, strategyFocus, ...options } });
     const poolById = new Map(pool.map(c => [c.id, c]));
     const session = { id: randomUUID(), date: today(), startedAt: new Date(now()).toISOString(), finishedAt: null, minutes: plan.minutes,
       index: 0, rating, items: plan.cardIds.map(cardId => ({ cardId, step: 0, servedAt: null, status: "pending", moves: [] })),

@@ -52,3 +52,19 @@ describe("personal pedagogy contract", () => {
     expect(recurrenceOnly.status).toBe("tentative");
   });
 });
+
+describe("rule-based diagnosis in the player's language", () => {
+  it("has the same structure in every language and stays valid", () => {
+    const ids = ["a", "b"];
+    for (const locale of ["es", "en", "de"]) {
+      for (const intervention of ["search", "compare", "evaluate", "reinforce", "other"]) {
+        const value = fallbackPedagogy({ intervention, evidenceIds: ids, locale });
+        expect(value.primaryHypothesis.category).toBe(fallbackPedagogy({ intervention, evidenceIds: ids }).primaryHypothesis.category);
+      }
+    }
+    expect(fallbackPedagogy({ intervention: "search", evidenceIds: ids, locale: "en" }).teaching.objective).toMatch(/opponent/);
+    expect(fallbackPedagogy({ intervention: "search", evidenceIds: ids, locale: "de" }).teaching.objective).toMatch(/Gegner/);
+    expect(fallbackPedagogy({ intervention: "search", evidenceIds: ids, locale: "xx" }).teaching.objective).toMatch(/rival/);
+    expect(fallbackPedagogy({ intervention: "search", evidenceIds: ids, patternId: "closed-center", locale: "en" }).alternativeHypotheses).toHaveLength(2);
+  });
+});

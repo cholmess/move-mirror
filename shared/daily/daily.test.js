@@ -15,7 +15,9 @@ describe("lichess puzzle bank", () => {
   it("parses, filters by rating and validates every move", () => {
     expect(puzzles).toHaveLength(5);
     expect(puzzles.every(validatePuzzle)).toBe(true);
-    expect(puzzles.filter(p => keepPuzzle(p, { minPlays: 0 })).map(p => p.id)).toEqual(["mmfx01", "mmfx02", "mmfx03", "mmfx04"]);
+    // The default range reaches 2600, so strong players get puzzles too.
+    expect(puzzles.filter(p => keepPuzzle(p, { minPlays: 0 })).map(p => p.id)).toEqual(["mmfx01", "mmfx02", "mmfx03", "mmfx04", "mmfx05"]);
+    expect(puzzles.filter(p => keepPuzzle(p, { minPlays: 0, maxRating: 2000 })).map(p => p.id)).toEqual(["mmfx01", "mmfx02", "mmfx03", "mmfx04"]);
     expect(validatePuzzle({ ...puzzles[0], moves: ["a7a6", "d1d9"] })).toBe(false);
     expect(expandPuzzle(compactPuzzle(puzzles[3]))).toEqual({ id: "mmfx04", fen: puzzles[3].fen, moves: puzzles[3].moves, rating: 1100, themes: puzzles[3].themes });
   });

@@ -10,7 +10,7 @@ The session lasts about 20 minutes and has up to 30 items, in this order:
 2. **New mistakes from your games**, up to 8. Each analysed costly decision becomes two cards:
    - **Refutation:** your move is already on the board, and you play the opponent's strongest reply. This trains the blunder check directly.
    - **Find the move:** find a better move than the one you played. Any engine-verified alternative is accepted (`verified_best` or `verified_acceptable`).
-3. **New puzzles**, up to 15, from the Lichess database. They are close to your latest rating and weighted toward your recurrent patterns. Two thirds are framed as refutations.
+3. **New puzzles**, up to 15, from the Lichess database. They are close to your level (see below) and weighted toward your recurrent patterns. Two thirds are framed as refutations.
 
 Items have a clock: 30 s for refutations and 45 s for finding the move. The grade comes from what you did, not from a self-rating:
 
@@ -66,7 +66,7 @@ npm run puzzles:import -- --file lichess_db_puzzle.csv.zst   # needs zstd (brew 
 
 The import:
 
-- keeps legal, popular puzzles of up to 8 plies, rated 800–2000;
+- keeps legal, popular puzzles of up to 8 plies, rated 800–2600;
 - keeps only themes that map to MoveMirror patterns (`shared/daily/puzzles.js`);
 - caps each pattern group so the bank stays balanced.
 
@@ -132,3 +132,15 @@ Onboarding now ends on `/first` instead of `/daily` (and `/daily` shows a banner
 - **One finding.** The coach brain's primary pattern (else the recurrent pattern with most errors): how many times, in how many different games, and its share of the player's costly mistakes.
 - **Tentative hypothesis** from the punishing replies, replayed with chess.js (`shared/coach/first-finding.js`): if at least 60% of them captured the piece that had just moved (or gave check), "reply search" (check what the opponent can do to the piece you move); if at most 40%, "consequence evaluation" (look at what the move leaves behind); otherwise, or with fewer than 4 replies, it says it does not know yet. This discriminates even for piece loss, whose definition already implies a capture. Always labelled as a hypothesis, not a diagnosis.
 - **Three own positions**, from different games first and most costly first, as a short session of its own (`kind: "first"`, refutation cards for "reply search", find-move otherwise). It does not count as today's daily session. Daily state keeps `first` (session, pattern, hypothesis category).
+
+## Player level
+
+The coach is calibrated to the player's level (`shared/coach/level.js`, `player-level-v1`):
+
+- **Level.** The rating typed in onboarding, otherwise the median of the player's last 10 rated games. Lichess game ratings are lowered by 250 so Chess.com, Lichess and over-the-board ratings sit on one scale.
+- **Puzzles** aim at the level plus 250, because puzzle ratings are on the Lichess scale.
+- **Errors.** From level 1800, a move that loses 0.8 pawns counts as an error (1.2 below that). Each game uses the player's rating in that game. The threshold used is stored on each analysed move, and "Where I lose points" shows it.
+- **Engine depth.** From level 1900, quiet inaccuracies (0.5–3 pawns) are confirmed at the deep budget (500k nodes) instead of only the shallow one.
+- **Explanations** from Claude, including the pedagogical diagnosis, use a rating range of ±150 around the level and the player's language.
+
+Games of players below 1800 keep their existing analysis. A stronger player's games are analysed again with the new threshold.

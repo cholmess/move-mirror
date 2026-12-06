@@ -52,6 +52,24 @@ describe("personal pattern incremental analysis", () => {
   it("removes deleted games from current evidence immediately", async () => {
     await service.update(); games=[]; expect(service.summary().analyzedGames).toBe(0); expect(service.summary().verifiedDecisions).toBe(0);
   });
+  it("calibrates a strong player's analysis and keeps a club player's analysis as it was", async () => {
+    await service.update();
+    const clubRows = service.decisionRows();
+    expect(evaluate.mock.calls.every((c) => c[2]?.deepStrategic === false)).toBe(true);
+    expect(clubRows.every((r) => r.lossThreshold === undefined)).toBe(true);
+    // The same game, rated 2250 on Lichess (level 2000): smaller threshold, deep confirmation, analysed again.
+    games[0].players.white = { rating: 2250 }; games[0].metadata = { site: "https://lichess.org/abc" };
+    expect(service.summary().analyzedGames).toBe(0);
+    await service.update();
+    expect(evaluate).toHaveBeenCalledTimes(10);
+    expect(evaluate.mock.calls.slice(5).every((c) => c[2]?.deepStrategic === true)).toBe(true);
+    expect(service.decisionRows().every((r) => r.lossThreshold === 80)).toBe(true);
+    // An unrated game uses the rating the player typed.
+    games[0].players.white = {}; games[0].metadata = {};
+    service = createPatternService({ store, gamesStore: { listGames: () => games, readIdentity: () => ({ approxRating: 1950 }) }, evaluate, analyzerSignature: () => signature });
+    await service.update();
+    expect(service.decisionRows().every((r) => r.lossThreshold === 80)).toBe(true);
+  });
   it("analyses the newest games at normal priority and the older backlog at low priority", async () => {
     const old = game("g2"); old.timing.startedAt = "2026-07-01T10:00:00Z";
     games = [game("g1"), old];

@@ -3,7 +3,7 @@
  * Builds data/puzzles/bank.json from the Lichess puzzle database (CC0).
  *   Download (≈250 MB): https://database.lichess.org/lichess_db_puzzle.csv.zst
  *   npm run puzzles:import -- --file ~/Downloads/lichess_db_puzzle.csv.zst
- * Options: --min 800 --max 2000 --limit 60000 --out data/puzzles/bank.json
+ * Options: --min 800 --max 2600 --limit 60000 --out data/puzzles/bank.json
  * .zst files are decompressed with the `zstd` CLI (brew install zstd).
  */
 import fs from "node:fs";
@@ -18,7 +18,7 @@ function arg(name, fallback) {
 }
 const file = arg("file");
 if (!file) { console.error("Usage: npm run puzzles:import -- --file <lichess_db_puzzle.csv[.zst]>"); process.exit(1); }
-const filters = { minRating: Number(arg("min", 800)), maxRating: Number(arg("max", 2000)) };
+const filters = { minRating: Number(arg("min", 800)), maxRating: Number(arg("max", 2600)) };
 const limit = Number(arg("limit", 60000));
 const out = path.resolve(arg("out", "data/puzzles/bank.json"));
 // Keep the bank balanced: no theme group may take more than its share.
