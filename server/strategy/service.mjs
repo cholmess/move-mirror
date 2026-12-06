@@ -3,7 +3,7 @@
  * theme (static, in the UI), examples from their own games with the engine's better plan, and "find the plan"
  * positions for the daily session. Pure read of the pattern analysis rows; it never runs the engine.
  */
-import { STRATEGY_RULES, lineSan, summarizeStrategy } from "../../shared/strategy/themes.js";
+import { STRATEGY_RULES, lineSan, positionFacts, summarizeStrategy } from "../../shared/strategy/themes.js";
 
 export function createStrategyService({ patterns, explain = null }) {
   function rows() { return patterns.decisionRows(); }
@@ -36,7 +36,8 @@ export function createStrategyService({ patterns, explain = null }) {
     const item = s.themes.flatMap((t) => t.items).find((e) => e.row.gameId === gameId && e.row.ply === ply);
     if (!item) throw new Error("example_not_found");
     const ex = example(item);
-    const facts = { theme: item.theme, side: ex.color, playedSan: ex.playedSan, bestSan: ex.bestLine[0], bestLine: ex.bestLine, ...ex.facts };
+    const facts = { theme: item.theme, side: ex.color, playedSan: ex.playedSan, bestSan: ex.bestLine[0], bestLine: ex.bestLine, ...ex.facts,
+      position: positionFacts(ex.fen) };
     const llm = explain?.explainStrategy ? await explain.explainStrategy({ facts, locale }) : { status: "unavailable", text: null };
     return { facts, llm };
   }

@@ -25,7 +25,9 @@ export function buildDailySession({ cards, puzzles = [], patternWeights = {}, ra
   const scheduled = cards.filter(c => c.state);
   const due = scheduled.filter(c => isDue(c.state, now))
     .sort((a, b) => (a.source === b.source ? 0 : a.source === "own" ? -1 : 1) || Date.parse(a.state.due) - Date.parse(b.state.due));
-  const picked = due.slice(0, opts.size);
+  // Strategic positions keep a reserved slot or two, so a full queue of due reviews cannot squeeze them out.
+  const strategyReserve = Math.min(opts.maxNewStrategy ?? 0, cards.filter(c => !c.state && c.source === "own" && c.strategyTheme && !c.openingId && !c.contextId).length);
+  const picked = due.slice(0, Math.max(0, opts.size - strategyReserve));
 
   const weight = id => (patternWeights[id] ?? 0) + 1;
   const freshOwn = cards.filter(c => !c.state && c.source === "own" && !c.openingId && !c.contextId && !c.strategyTheme)
@@ -33,15 +35,16 @@ export function buildDailySession({ cards, puzzles = [], patternWeights = {}, ra
     .map(c => ({ c, tie: random() }))
     .sort((a, b) => weight(b.c.patternId) - weight(a.c.patternId) || (a.c.kind === b.c.kind ? 0 : a.c.kind === "refutation" ? -1 : 1) || a.tie - b.tie)
     .map(x => x.c);
-  for (const card of freshOwn.slice(0, opts.maxNewOwn)) if (picked.length < opts.size) picked.push(card);
+  const room = () => picked.length < opts.size - strategyReserve;
+  for (const card of freshOwn.slice(0, opts.maxNewOwn)) if (room()) picked.push(card);
   // Opening positions get their own small quota so recurrent tactical patterns cannot crowd them out.
   const freshOpening = cards.filter(c => !c.state && c.source === "own" && c.openingId)
     .map(c => ({ c, tie: random() })).sort((a, b) => a.tie - b.tie).map(x => x.c);
-  for (const card of freshOpening.slice(0, opts.maxNewOpening)) if (picked.length < opts.size) picked.push(card);
+  for (const card of freshOpening.slice(0, opts.maxNewOpening)) if (room()) picked.push(card);
   // Errors from the player's weak contexts (phase, clock, centre...) get a small quota of their own too.
   const freshContext = cards.filter(c => !c.state && c.source === "own" && c.contextId && !c.openingId)
     .map(c => ({ c, tie: random() })).sort((a, b) => a.tie - b.tie).map(x => x.c);
-  for (const card of freshContext.slice(0, opts.maxNewContext)) if (picked.length < opts.size) picked.push(card);
+  for (const card of freshContext.slice(0, opts.maxNewContext)) if (room()) picked.push(card);
   // Quiet strategic positions ("find the plan"), with the week's strategic theme first when there is one.
   const freshStrategy = cards.filter(c => !c.state && c.source === "own" && c.strategyTheme && !c.openingId && !c.contextId)
     .map(c => ({ c, tie: random() })).sort((a, b) => (b.c.strategyTheme === opts.strategyFocus) - (a.c.strategyTheme === opts.strategyFocus) || a.tie - b.tie).map(x => x.c);

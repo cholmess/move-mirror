@@ -47,3 +47,16 @@ describe("strategic themes", () => {
     expect(verifyStrategyText("Better was Nd5.", facts).ok).toBe(false);
   });
 });
+
+describe("position facts for strategic explanations", () => {
+  it("lists pieces and open files and lets the text name occupied squares only", async () => {
+    const { positionFacts } = await import("./themes.js");
+    const pos = positionFacts("4k3/8/8/8/8/8/4P3/R3K3 w - - 0 1");
+    expect(pos.pieces.white).toEqual(["Pe2", "Ra1", "Ke1"]);
+    expect(pos.openFiles).toContain("a");
+    expect(pos.halfOpenFor.white).toEqual([]);
+    const facts = { playedSan: "Kd2", bestSan: "Ra7", bestLine: ["Ra7"], position: pos };
+    expect(verifyStrategyText("The rook on a1 goes to Ra7, behind the e2 pawn.", facts).ok).toBe(true);
+    expect(verifyStrategyText("The d5 square is weak.", facts).ok).toBe(false);
+  });
+});

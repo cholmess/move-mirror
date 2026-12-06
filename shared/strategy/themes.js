@@ -132,9 +132,30 @@ export function summarizeStrategy(rows, rules = STRATEGY_RULES) {
     enough, focus: enough ? ranked[0]?.id ?? null : null, themes };
 }
 
-/** Moves and squares a strategic explanation may mention: the played move, the engine line and the checked squares. */
+const NAMES = { p: "P", n: "N", b: "B", r: "R", q: "Q", k: "K" };
+/**
+ * Position facts for the explanation: full FEN, side to move, every piece by square and open / half-open files.
+ * Claude gets the whole board instead of a few counters, and verification allows the squares pieces stand on.
+ */
+export function positionFacts(fen) {
+  const chess = new Chess(fen); const pieces = { white: [], black: [] }; const pawnsOn = { w: new Set(), b: new Set() };
+  for (const row of chess.board()) for (const p of row) if (p) {
+    pieces[p.color === "w" ? "white" : "black"].push(`${NAMES[p.type]}${p.square}`);
+    if (p.type === "p") pawnsOn[p.color].add(p.square[0]);
+  }
+  const files = "abcdefgh".split("");
+  return { fen, toMove: chess.turn() === "w" ? "white" : "black", pieces,
+    openFiles: files.filter((f) => !pawnsOn.w.has(f) && !pawnsOn.b.has(f)),
+    halfOpenFor: { white: files.filter((f) => !pawnsOn.w.has(f) && pawnsOn.b.has(f)), black: files.filter((f) => !pawnsOn.b.has(f) && pawnsOn.w.has(f)) } };
+}
+
+/**
+ * Moves and squares a strategic explanation may mention: the played move, the engine line, the checked squares and
+ * the squares where pieces stand in the position.
+ */
 export function strategyTokens(facts) {
   const tokens = new Set();
+  for (const side of ["white", "black"]) for (const p of facts.position?.pieces?.[side] ?? []) tokens.add(p.slice(1));
   const add = (san) => { if (!san) return; tokens.add(san); tokens.add(san.replace(/[+#]$/, "")); for (const sq of san.match(/[a-h][1-8]/g) ?? []) tokens.add(sq); };
   add(facts.playedSan); for (const s of facts.bestLine ?? [facts.bestSan]) add(s);
   for (const sq of [...(facts.pawns?.played?.isolated ?? []), ...(facts.pawns?.best?.isolated ?? []), ...(facts.newIsolated ?? []), ...(facts.newHoles ?? [])]) tokens.add(sq);

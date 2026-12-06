@@ -85,20 +85,41 @@ export function namedCandidates(text, fen) {
  * @returns {{ mentionsOpponent: boolean, sawReply: boolean|null, candidates: string[], words: number }}
  *   sawReply is null when there is no punishing reply to see.
  */
+// Negations: "no miré al rival", "I didn't check his threats", "nicht an den Gegner gedacht". A mention inside a clause
+// that has a negation before it does not count. Clauses split at punctuation and at contrast words.
+const NEGATIONS = ["no", "nunca", "ni", "sin", "tampoco", "olvide", "not", "never", "didnt", "dont", "doesnt", "wasnt", "without", "forgot", "nicht", "kein", "keine", "keinen", "nie", "ohne", "vergessen", "ubersehen"];
+const NEGATION_RE = new RegExp(`(^|[^a-z])(${NEGATIONS.join("|")})(?=$|[^a-z])|n't`);
+const CLAUSE_SPLIT = /[.;:!?\n,]+|\s(?:pero|sino|aunque|but|although|though|however|aber|sondern|obwohl)\s/;
+
+function clauses(text) { return strip(text).replace(/[’']/g, "'").split(CLAUSE_SPLIT).map(c => c.trim()).filter(Boolean); }
+
+/** True when `match` finds something in a clause with no negation before it. */
+function affirmed(clauseList, match) {
+  for (const clause of clauseList) {
+    const at = match(clause); if (at < 0) continue;
+    if (!NEGATION_RE.test(clause.slice(0, at).replace(/n't/g, " not ").replace(/'/g, ""))) return true;
+  }
+  return false;
+}
+
 export function readThought(text, facts, fen) {
   const thought = normalizeThought(text) ?? "";
   const spoken = normalizeSpokenSquares(thought);
-  const plain = strip(spoken);
+  const list = clauses(spoken);
   const reply = facts?.punish?.firstSan ?? null;
   let sawReply = null;
   if (reply) {
     const bare = reply.replace(/[+#]$/, "");
     const square = bare.match(/[a-h][1-8]/g)?.at(-1) ?? null;
     const local = Object.entries(LOCAL_PIECES).filter(([, en]) => en === bare[0]).map(([l]) => l + bare.slice(1));
-    const words = new Set(spoken.split(/[^\p{L}\d+#=x-]+/u).filter(Boolean).map(w => w.replace(/[+#]$/, "")));
-    sawReply = words.has(bare) || local.some(l => words.has(l)) || Boolean(square && words.has(square));
+    const targets = [bare, ...local, ...(square ? [square] : [])].map(t => strip(t));
+    sawReply = affirmed(list, (clause) => {
+      for (const t of targets) { const m = clause.match(new RegExp(`(^|[^\\p{L}\\d])${t.replace(/[+]/g, "\\+")}(?=$|[^\\p{L}\\d])`, "u")); if (m) return m.index + m[1].length; }
+      return -1;
+    });
   }
-  return { mentionsOpponent: OPPONENT_RE.test(plain) || Boolean(sawReply), sawReply, candidates: namedCandidates(thought, fen), words: thought ? thought.split(" ").length : 0 };
+  const mentionsOpponent = affirmed(list, (clause) => { const m = clause.match(OPPONENT_RE); return m ? m.index + m[1].length : -1; }) || Boolean(sawReply);
+  return { mentionsOpponent, sawReply, candidates: namedCandidates(thought, fen), words: thought ? thought.split(" ").length : 0 };
 }
 
 /** Moves and squares coach feedback may mention: the verified lines plus the legal moves the player named. */
