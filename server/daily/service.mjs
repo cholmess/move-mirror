@@ -23,6 +23,7 @@ import { positionFacts, lineSan } from "../../shared/strategy/themes.js";
 import { buildCoachBrain } from "../../shared/coach/brain.js";
 import { buildFirstFinding } from "../../shared/coach/first-finding.js";
 import { gameLevel, playerLevel, puzzleTarget } from "../../shared/coach/level.js";
+import { buildClaimFacts } from "../../shared/coach/claims.js";
 
 export const REVIEW_CAUSES = ["not_seen", "seen_misjudged", "time_pressure", "no_plan", "other"];
 const ACCEPTED = new Set(["verified_best", "verified_acceptable"]);
@@ -326,7 +327,8 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
         bestLine: lineSan(card.fen, card.context?.bestPv?.length ? card.context.bestPv : card.solution),
         playedSan: item.playedSan ?? null, gameSan: lineSan(card.fen, card.context?.playedUci ? [card.context.playedUci] : [])[0] ?? null,
         position: positionFacts(card.fen), checks: check.results.map(r => ({ id: r.id, correct: r.correct, given: r.given, accepted: r.accepted })),
-        decisionCorrect: item.status === "correct" };
+        decisionCorrect: item.status === "correct",
+        claims: buildClaimFacts({ fen: card.fen, playedUci: card.context?.playedUci ?? null, replyUci: card.context?.replyUci ? [card.context.replyUci] : [], bestUci: card.context?.bestPv?.length ? card.context.bestPv : card.solution }) };
       const plan = { opponentIdea: item.plan?.answers?.["opponent-idea"] ?? null, plan: item.plan?.answers?.plan ?? null, confidence: item.plan?.confidence ?? null };
       const candidates = namedCandidates(plan.plan ?? "", card.fen);
       const llm = explain.coachPlan ? await explain.coachPlan({ facts, plan, candidates, locale }) : { status: "unavailable", text: null };

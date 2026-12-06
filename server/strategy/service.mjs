@@ -4,6 +4,7 @@
  * positions for the daily session. Pure read of the pattern analysis rows; it never runs the engine.
  */
 import { STRATEGY_RULES, lineSan, positionFacts, summarizeStrategy } from "../../shared/strategy/themes.js";
+import { buildClaimFacts } from "../../shared/coach/claims.js";
 
 export function createStrategyService({ patterns, explain = null }) {
   function rows() { return patterns.decisionRows(); }
@@ -37,7 +38,8 @@ export function createStrategyService({ patterns, explain = null }) {
     if (!item) throw new Error("example_not_found");
     const ex = example(item);
     const facts = { theme: item.theme, side: ex.color, playedSan: ex.playedSan, bestSan: ex.bestLine[0], bestLine: ex.bestLine, ...ex.facts,
-      position: positionFacts(ex.fen) };
+      position: positionFacts(ex.fen),
+      claims: buildClaimFacts({ fen: item.row.fen, playedUci: item.row.moveUci, replyUci: item.row.replyUci ? [item.row.replyUci] : [], bestUci: item.row.referencePv ?? [item.row.referenceUci] }) };
     const llm = explain?.explainStrategy ? await explain.explainStrategy({ facts, locale }) : { status: "unavailable", text: null };
     return { facts, llm };
   }

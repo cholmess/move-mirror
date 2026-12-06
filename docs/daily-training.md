@@ -47,12 +47,12 @@ This view is descriptive only. It does not claim causation.
 
 **Checked summary.** "Why?" always shows a summary built from board facts computed with chess.js: what the reply captures or checks, forks, the material lost in the line, and the better move.
 
-**AI wording.** When Anthropic credentials are available (`ANTHROPIC_API_KEY`, or an `ant auth login` profile), Claude (`claude-sonnet-5-5` by default, low effort, server-side refusal fallback) also words the explanation. The text is accepted only if every move and square it mentions belongs to the verified lines. Otherwise only the checked summary is shown.
+**AI wording.** When Anthropic credentials are available (`ANTHROPIC_API_KEY`, or an `ant auth login` profile), Claude (`claude-sonnet-5-5` by default, low effort, server-side refusal fallback) also words the explanation. The text is accepted only if every move and square it mentions belongs to the verified lines and every claim rests on the numbered facts (see "Claims rest on facts" below). Otherwise only the checked summary is shown.
 
 - Accepted texts are cached in `data/explain/cache.json`.
 - `MOVE_MIRROR_LLM=off` disables the AI wording.
 - `MOVE_MIRROR_LLM_MODEL` overrides the model.
-- Prompt version `grounded-explain-v2`: the player's rating range (from the approximate rating in the player identity, default 1200–1500) travels in the user message, so the system prompt stays cacheable.
+- Prompt version `grounded-explain-v3`: the player's rating range (from the approximate rating in the player identity, default 1200–1500) travels in the user message, so the system prompt stays cacheable.
 
 Explanations send only the FEN-derived facts (moves in SAN and piece names). Your username and game metadata are never sent.
 
@@ -93,7 +93,7 @@ The daily domain stores its own state in `data/daily/` (`DAILY_DATA_DIR`). It ne
 
 - Before the engine is shown, you can type or dictate what you were thinking. Dictation uses the browser's Web Speech API (Chrome, Edge, Safari; the mic button is hidden where it isn't available). Only the text is stored, never audio.
 - A deterministic reading runs with no AI: did you look at the opponent (checks, captures, threats, in es/en/de), did you name the actual punishing reply (SAN in English, Spanish or German piece letters, or its square, including spoken squares like "efe tres"), and which legal candidate moves you named.
-- "What does the coach think?" asks Claude (`think-aloud-coach-v1`, structured output, low effort, server-side fallback) for 2-4 sentences on the thinking process. The text is accepted only if every move and square it names is in the verified lines or among your own legal candidates. It counts toward `MOVE_MIRROR_LLM_DAILY_LIMIT` and is cached.
+- "What does the coach think?" asks Claude (`think-aloud-coach-v2`, structured output, low effort, server-side fallback) for 2-4 sentences on the thinking process. The text is accepted only if every move and square it names is in the verified lines or among your own legal candidates. It counts toward `MOVE_MIRROR_LLM_DAILY_LIMIT` and is cached.
 - The weekly plan shows how you think over the week: share of analyses where you considered the opponent, share where you named the punishing reply, average candidates.
 
 ## Strategic play (`/strategy`)
@@ -144,3 +144,12 @@ The coach is calibrated to the player's level (`shared/coach/level.js`, `player-
 - **Explanations** from Claude, including the pedagogical diagnosis, use a rating range of ±150 around the level and the player's language.
 
 Games of players below 1800 keep their existing analysis. A stronger player's games are analysed again with the new threshold.
+
+## Claims rest on facts
+
+Every coach explanation from Claude (move explanations, feedback on your own analysis, strategic explanations and "find the plan" feedback) follows `coach-claims-v1` (`shared/coach/claims.js`):
+
+- **Facts first.** Before asking Claude, the app replays the engine lines with chess.js and lists numbered facts: the opponent's threats before the move, what the engine's reply does (capture, check, mate, new attacks), the material each line wins or loses, what the move leaves undefended, and what happens to the king (lost pawn cover, checks, mate). A line that stops on a capture the other side can take back does not count as a material loss.
+- **Claims cite facts.** Claude answers as a list of sentences, each with the ids of the facts it rests on. Advice and questions cite none.
+- **Checked beyond moves.** A sentence that says a side wins or loses material (or a named piece), that a king is exposed, that there is mate, or that something is threatened is rejected unless one of its cited facts says so. The check reads Spanish, English and German.
+- **One retry.** A rejected answer is asked for once more with the reason. If the second answer also fails, only the checked summary is shown. Both calls count in the token usage.
