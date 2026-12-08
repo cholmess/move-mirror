@@ -4,9 +4,10 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("move-mirror-locale-v1", "es"));
 });
 test("home offers playing instead of a compulsory teaching sequence", async ({ page }) => {
+  // /practice now lands on Hoy with the other ways to train unfolded.
   await page.goto("/practice");
-  await expect(page.getByTestId("practice-home")).toBeVisible();
-  await page.getByTestId("hub-more").locator("summary").click();
+  await expect(page.getByTestId("daily-home")).toBeVisible();
+  await expect(page.getByTestId("hub-more")).toHaveAttribute("open", "");
   await page.getByTestId("hub-positions").getByRole("link").click();
   await expect(page.getByTestId("direct-practice")).toBeVisible();
   await expect(page.getByTestId("train-flow")).toHaveCount(0);

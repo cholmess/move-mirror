@@ -1257,3 +1257,4 @@ select {
   .coach-pick h2 { font-size: 1.35rem; }
   .coach-pick .btn.primary, .coach-pick .btn { width: 100%; justify-content: center; }
 }
+.daily-week-heading { margin: 2.2rem 0 0.8rem; font-size: 1.15rem; color: var(--muted); font-weight: 600; }

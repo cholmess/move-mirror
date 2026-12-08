@@ -1,22 +1,18 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { fetchDailyOverview, fetchWeeklyPlan, startDailySession, type DailyOverview, type WeeklyPlan } from "../api/dailyClient";
+import { fetchWeeklyPlan, startDailySession, type DailyOverview, type WeeklyPlan } from "../api/dailyClient";
 import { chooseCoachPick } from "../domain/coachPick";
 
 type Option = { title: string; body: string; to: string; testId: string };
 
-function CoachPick() {
+/** The coach's one recommendation for right now, with the reason, the effort and the streak at stake. */
+export function CoachPick({ overview }: { overview: DailyOverview }) {
   const { t } = useTranslation(["practice", "patterns"]);
   const navigate = useNavigate();
-  const [overview, setOverview] = useState<DailyOverview | null>(null);
   const [plan, setPlan] = useState<WeeklyPlan | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    fetchDailyOverview().then(setOverview).catch(() => setOverview(null));
-    fetchWeeklyPlan().then(setPlan).catch(() => setPlan(null));
-  }, []);
-  if (!overview) return null;
+  useEffect(() => { fetchWeeklyPlan().then(setPlan).catch(() => setPlan(null)); }, []);
 
   const kind = chooseCoachPick(overview);
   const focusName = plan?.focus ? t(`patterns:catalog.${plan.focus.patternId}.title`) : null;
@@ -49,12 +45,10 @@ function CoachPick() {
   </section>;
 }
 
-/**
- * "Entrenar": the coach recommends one thing; every other way to train stays one tap away but folded,
- * so choosing is optional rather than the first job.
- */
-export function PracticeHome() {
+/** Every other way to train, folded so that choosing stays optional. Opens itself for /daily#more. */
+export function OtherWays() {
   const { t } = useTranslation("practice");
+  const location = useLocation();
   const groups: { key: string; options: Option[] }[] = [
     { key: "personal", options: [
       { title: t("patternsTitle"), body: t("patternsBody"), to: "/patterns", testId: "hub-patterns" },
@@ -72,21 +66,17 @@ export function PracticeHome() {
       { title: t("hub.positions.title"), body: t("hub.positions.body"), to: "/train", testId: "hub-positions" },
     ] },
   ];
-  return <div className="page train-hub" data-testid="practice-home">
-    <h1>{t("hub.title")}</h1>
-    <CoachPick />
-    <details className="hub-more" data-testid="hub-more">
-      <summary>{t("hub.more")}</summary>
-      <p className="muted small">{t("hub.moreHint")}</p>
-      {groups.map((group) => <section className="hub-group" key={group.key} aria-labelledby={`hub-${group.key}`}>
-        <h2 id={`hub-${group.key}`}>{t(`hub.${group.key}.title`)}</h2>
-        <p className="muted small">{t(`hub.${group.key}.note`)}</p>
-        <ul className="hub-list">
-          {group.options.map((option) => <li key={option.testId} data-testid={option.testId}>
-            <Link to={option.to}><strong>{option.title}</strong><span className="muted small">{option.body}</span></Link>
-          </li>)}
-        </ul>
-      </section>)}
-    </details>
-  </div>;
+  return <details className="hub-more" id="more" data-testid="hub-more" open={location.hash === "#more"}>
+    <summary>{t("hub.more")}</summary>
+    <p className="muted small">{t("hub.moreHint")}</p>
+    {groups.map((group) => <section className="hub-group" key={group.key} aria-labelledby={`hub-${group.key}`}>
+      <h2 id={`hub-${group.key}`}>{t(`hub.${group.key}.title`)}</h2>
+      <p className="muted small">{t(`hub.${group.key}.note`)}</p>
+      <ul className="hub-list">
+        {group.options.map((option) => <li key={option.testId} data-testid={option.testId}>
+          <Link to={option.to}><strong>{option.title}</strong><span className="muted small">{option.body}</span></Link>
+        </li>)}
+      </ul>
+    </section>)}
+  </details>;
 }

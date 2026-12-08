@@ -26,7 +26,9 @@
     "analysis": "Analysing games: {{done}} / {{total}}",
     "weeklyTitle": "Weekly progress",
     "analysisRemaining_one": "{{count}} game is still waiting for analysis. You can already train with the ones that are ready.",
-    "analysisRemaining_other": "{{count}} games are still waiting for analysis. You can already train with the ones that are ready."
+    "analysisRemaining_other": "{{count}} games are still waiting for analysis. You can already train with the ones that are ready.",
+    "weekHeading": "Your week",
+    "gamesTitle": "Your games"
   },
   "session": {
     "progress": "{{current}} / {{total}}",
