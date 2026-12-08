@@ -69,5 +69,53 @@
   "patternsStart": "Meine Muster ansehen",
   "defenseTitle": "Unter Druck verteidigen",
   "defenseBody": "Übe Verteidigungsstellungen gegen einen Gegner oder spiele eine ganze Partie.",
-  "defenseStart": "Verteidigung üben"
+  "defenseStart": "Verteidigung üben",
+  "hub": {
+    "title": "Training",
+    "lede": "Alle Trainingsarten an einem Ort. Wenn du nicht weißt, wo du anfangen sollst, mach die heutige Einheit.",
+    "startHere": "Hier anfangen",
+    "personal": {
+      "title": "Aus deinen Partien",
+      "note": "Stammt aus der Analyse deiner eigenen Partien."
+    },
+    "play": {
+      "title": "Spielend lernen",
+      "note": "Spiele gegen einen Gegner, der die lehrreichsten Varianten wählt."
+    },
+    "general": {
+      "title": "Allgemeine Übungen",
+      "note": "Stellungen aus echten Partien, noch nicht aus deinen."
+    },
+    "daily": {
+      "title": "Heutige Einheit",
+      "body": "Etwa 20 Minuten mit deinen eigenen Fehlern in verteilter Wiederholung und Aufgaben nahe deiner Wertung.",
+      "cta": "Zur Einheit"
+    },
+    "coach": {
+      "title": "Dein Trainingsplan",
+      "body": "Eine geführte Lektion zu dem, was dich am meisten kostet, nach der Analyse deiner Partien.",
+      "cta": "Meinen Plan ansehen"
+    },
+    "review": {
+      "title": "Letzte Partie durchgehen",
+      "body": "Drei Minuten nach jeder Partie: die teuersten Momente und was du vor der Engine gesehen hast.",
+      "cta": "Durchgehen"
+    },
+    "defenseLab": {
+      "title": "Verteidigungslabor",
+      "body": "Erkenne die Drohung des Gegners und neutralisiere sie, bevor du deinen Plan fortsetzt.",
+      "cta": "Verteidigung üben"
+    },
+    "lesson": {
+      "title": "Schachs, Schläge und Drohungen",
+      "body": "Eine kurze Lektion, um forcierende Züge vor dem Ziehen zu prüfen.",
+      "cta": "Lektion ansehen"
+    },
+    "positions": {
+      "title": "Einen besseren Zug finden",
+      "body": "Suche die beste Entscheidung in einer Stellung, mit Hinweisen, wenn du sie brauchst.",
+      "cta": "Üben"
+    },
+    "more": "Weitere Trainingsarten"
+  }
 }

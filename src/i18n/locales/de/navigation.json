@@ -27,5 +27,12 @@
   "firstFinding": "Deine erste Erkenntnis",
   "menu": "Menü",
   "myGameTabs": "Bereiche von Mein Spiel",
-  "account": "Konto"
+  "account": "Konto",
+  "trainHub": "Training",
+  "summary": "Überblick",
+  "gamesGroup": "Deine Partien",
+  "importGames": "Partien importieren",
+  "betaGroup": "In Erprobung",
+  "transfer": "Wendest du es in neuen Partien an?",
+  "reviewShort": "Analyse"
 }

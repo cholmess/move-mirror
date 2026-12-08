@@ -69,5 +69,53 @@
   "patternsStart": "See my patterns",
   "defenseTitle": "Defend under pressure",
   "defenseBody": "Practice defensive positions against an opponent or play a complete game.",
-  "defenseStart": "Practice defense"
+  "defenseStart": "Practice defense",
+  "hub": {
+    "title": "Train",
+    "lede": "Every way to train, in one place. If you are not sure where to start, do today's session.",
+    "startHere": "Start here",
+    "personal": {
+      "title": "Built from your games",
+      "note": "Comes from the analysis of your own games."
+    },
+    "play": {
+      "title": "Play to learn",
+      "note": "Play an opponent that picks the lines that teach you most."
+    },
+    "general": {
+      "title": "General exercises",
+      "note": "Positions from real games that are not yet taken from yours."
+    },
+    "daily": {
+      "title": "Today's session",
+      "body": "About 20 minutes with your own mistakes on spaced repetition, plus puzzles near your rating.",
+      "cta": "Go to the session"
+    },
+    "coach": {
+      "title": "Your training plan",
+      "body": "A guided lesson on what costs you most, based on what the analysis finds in your games.",
+      "cta": "See my plan"
+    },
+    "review": {
+      "title": "Review my last game",
+      "body": "Three minutes after each game: the costliest moments, and what you saw before the engine.",
+      "cta": "Review"
+    },
+    "defenseLab": {
+      "title": "Defense lab",
+      "body": "Read your opponent's threat and neutralize it before you go on with your plan.",
+      "cta": "Practice defense"
+    },
+    "lesson": {
+      "title": "Checks, captures and threats",
+      "body": "A short lesson to check the forcing moves before you move.",
+      "cta": "See the lesson"
+    },
+    "positions": {
+      "title": "Find a better move",
+      "body": "Look for the best decision in a position, with hints if you need them.",
+      "cta": "Practice"
+    },
+    "more": "More ways to train"
+  }
 }

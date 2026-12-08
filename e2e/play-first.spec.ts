@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 test("home offers playing instead of a compulsory teaching sequence", async ({ page }) => {
   await page.goto("/practice");
   await expect(page.getByTestId("practice-home")).toBeVisible();
-  await page.getByRole("link", { name: "Practicar mis errores" }).click();
+  await page.getByTestId("hub-positions").getByRole("link").click();
   await expect(page.getByTestId("direct-practice")).toBeVisible();
   await expect(page.getByTestId("train-flow")).toHaveCount(0);
 });

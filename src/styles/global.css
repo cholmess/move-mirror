@@ -1227,3 +1227,13 @@ select {
   .onboard-aside > p { margin-bottom: 1.2rem; }
   .onboard-card .form-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Account menu groups and the "Entrenar" hub. */
+.nav-more-group { margin: 0.1rem 0.6rem 0.25rem; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.hub-group { margin-top: 2rem; }
+.hub-group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; margin-bottom: 0.8rem; }
+.hub-group-head h2 { margin: 0; }
+.hub-group-head p { margin: 0; }
+.hub-card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+.hub-teaser { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; }
+.hub-teaser p { margin: 0; flex: 1 1 22rem; }

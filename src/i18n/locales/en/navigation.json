@@ -27,5 +27,12 @@
   "firstFinding": "Your first finding",
   "menu": "Menu",
   "myGameTabs": "My game sections",
-  "account": "Account"
+  "account": "Account",
+  "trainHub": "Train",
+  "summary": "Overview",
+  "gamesGroup": "Your games",
+  "importGames": "Import games",
+  "betaGroup": "In testing",
+  "transfer": "Do you apply it in new games?",
+  "reviewShort": "Review"
 }
