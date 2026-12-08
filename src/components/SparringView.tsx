@@ -39,6 +39,11 @@ function userToMove(session: SparringSessionDto) {
   return (session.userColor === "white" && turn === "w") || (session.userColor === "black" && turn === "b");
 }
 
+/** A new session stays "created" until the first move; the server accepts the player's move then, so must the board. */
+function playable(session: SparringSessionDto) {
+  return session.sessionStatus === "active" || session.sessionStatus === "created";
+}
+
 function moveSans(session: SparringSessionDto) {
   return session.moveHistory.map((m) => m.san);
 }
@@ -148,7 +153,7 @@ export function SparringView() {
   };
 
   const onDrop = (source: string, target: string, promotion?: string) => {
-    if (!session || busy || clockResumeRequired || session.sessionStatus !== "active" || !userToMove(session)) return false;
+    if (!session || busy || clockResumeRequired || !playable(session) || !userToMove(session)) return false;
     const chess = new Chess(boardFen);
     let move;
     try { move = chess.move({ from: source, to: target, promotion }); } catch { return false; }
@@ -329,16 +334,16 @@ export function SparringView() {
         )}
         <div className="train-board-row">
           <PlayBoard fen={boardFen} orientation={boardOrientation(session)} onMove={onDrop}
-            disabled={busy || clockResumeRequired || !userToMove(session) || session.sessionStatus !== "active"} />
+            disabled={busy || clockResumeRequired || !userToMove(session) || !playable(session)} />
           <aside>
             <p>{userToMove(session) ? t("yourTurn") : t("opponentTurn")}</p>
             {clockLabel && <p className="mono">{clockLabel}</p>}
-            {!userToMove(session) && session.sessionStatus === "active" && <p>{t("opponentThinking")}</p>}
+            {!userToMove(session) && playable(session) && <p>{t("opponentThinking")}</p>}
             <h3>{t("moveHistory")}</h3>
             <p className="mono" data-testid="sparring-move-history">
               {moveSans(session).join(" ")}
             </p>
-            <button type="button" className="btn" onClick={() => void handleHint()} disabled={busy || clockResumeRequired || !userToMove(session) || session.sessionStatus !== "active"}>
+            <button type="button" className="btn" onClick={() => void handleHint()} disabled={busy || clockResumeRequired || !userToMove(session) || !playable(session)}>
               {t("hint")}
             </button>
             {hintShown && hintMove && <p className="callout">{tp("suggestion", { move: hintMove })}</p>}

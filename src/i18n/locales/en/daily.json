@@ -40,7 +40,7 @@
     "progress": "{{current}} / {{total}}",
     "clock": "{{seconds}} s",
     "refutationPrompt": "Candidate move: {{move}}. What is the strongest reply? Play it.",
-    "refutationHint": "You are moving the opponent's pieces. Look for checks, captures and threats.",
+    "refutationHint": "You play {{color}}: the opponent's pieces, at the bottom of the board. Look for checks, captures and threats.",
     "findPrompt": "{{color}} to move. Find the best move.",
     "findPromptOwn": "From your game (move {{n}}). Find a better move than the one you played.",
     "refutationOwn": "From your game (move {{n}}): you played {{move}}. How did your opponent punish it?",

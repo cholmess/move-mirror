@@ -40,7 +40,7 @@
     "progress": "{{current}} de {{total}}",
     "clock": "{{seconds}} seg",
     "refutationPrompt": "Jugada candidata: {{move}}. ¿Cuál es la respuesta más fuerte? Juégala.",
-    "refutationHint": "Mueves las piezas del rival. Busca jaques, capturas y amenazas.",
+    "refutationHint": "Juegas con {{color}}: las piezas del rival, abajo en el tablero. Busca jaques, capturas y amenazas.",
     "findPrompt": "Juegan {{color}}. Encuentra la mejor jugada.",
     "findPromptOwn": "De tu partida (jugada {{n}}). Encuentra una jugada mejor que la que hiciste.",
     "refutationOwn": "De tu partida (jugada {{n}}): jugaste {{move}}. ¿Cómo te castigó el rival?",

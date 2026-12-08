@@ -29,7 +29,7 @@ describe("drill cards", () => {
     const view = presentCard(card);
     expect(view.candidateSan).toBe("Qh5");
     expect(view.solverColor).toBe("black");
-    expect(view.orientation).toBe("white");
+    expect(view.orientation).toBe("black");
     expect(checkStep(view.fen, card.solution, 0, "f6h5")).toMatchObject({ ok: true, exact: true });
     expect(checkStep(view.fen, card.solution, 0, "b8c6")).toMatchObject({ ok: false });
   });
