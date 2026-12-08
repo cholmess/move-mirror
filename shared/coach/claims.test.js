@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildClaimFacts, claimAssertions, verifyClaims } from "./claims.js";
+import { buildClaimFacts, citesConcreteReason, claimAssertions, isConcreteFact, verifyClaims } from "./claims.js";
 
 // 1.e4 e5 2.Qh5 Nc6 3.Bc4, Black to move; Nf6?? allows Qxf7#.
 const SCHOLAR = "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3";
@@ -25,6 +25,24 @@ describe("claim facts from the engine lines", () => {
     const after = buildClaimFacts({ fen: fen2, playedUci: "b8c6", replyUci: ["h5e5"] });
     expect(after.find((f) => f.kind === "refutation").data).toMatchObject({ capture: true, recapturable: true });
     expect(after.some((f) => f.kind === "material" && f.data.line === "played")).toBe(false);
+  });
+
+  it("states the engine's concrete lines in SAN as the last fact", () => {
+    const facts = buildClaimFacts({ fen: SCHOLAR, playedUci: "g8f6", replyUci: ["h5f7"], bestUci: ["g7g6", "h5f3"] });
+    const line = facts.at(-1);
+    expect(line.kind).toBe("line");
+    expect(line.data).toEqual({ best: ["g6", "Qf3"], played: ["Nf6", "Qxf7#"] });
+    expect(line.text).toBe("The engine's best line is g6 Qf3; after the played move the engine continues Nf6 Qxf7#.");
+    expect(isConcreteFact(line)).toBe(false);
+  });
+
+  it("tells a concrete reason from a fact that only describes the line", () => {
+    const facts = buildClaimFacts({ fen: SCHOLAR, playedUci: "g8f6", replyUci: ["h5f7"], bestUci: ["g7g6"] });
+    const mate = facts.find((f) => f.kind === "mate"); const line = facts.find((f) => f.kind === "line");
+    expect(citesConcreteReason([{ text: "x", fact_ids: [mate.id] }], facts)).toBe(true);
+    expect(citesConcreteReason([{ text: "x", fact_ids: [line.id] }], facts)).toBe(false);
+    expect(isConcreteFact({ kind: "material", data: { delta: 0 } })).toBe(false);
+    expect(isConcreteFact({ kind: "refutation", data: { capture: true, recapturable: true } })).toBe(false);
   });
 
   it("returns nothing for a position it cannot read", () => {

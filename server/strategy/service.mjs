@@ -39,7 +39,7 @@ export function createStrategyService({ patterns, explain = null }) {
     const ex = example(item);
     const facts = { theme: item.theme, side: ex.color, playedSan: ex.playedSan, bestSan: ex.bestLine[0], bestLine: ex.bestLine, ...ex.facts,
       position: positionFacts(ex.fen),
-      claims: buildClaimFacts({ fen: item.row.fen, playedUci: item.row.moveUci, replyUci: item.row.replyUci ? [item.row.replyUci] : [], bestUci: item.row.referencePv ?? [item.row.referenceUci] }) };
+      claims: buildClaimFacts({ fen: item.row.fen, playedUci: item.row.moveUci, replyUci: item.row.replyPv?.length ? item.row.replyPv : item.row.replyUci ? [item.row.replyUci] : [], bestUci: item.row.referencePv ?? [item.row.referenceUci] }) };
     const llm = explain?.explainStrategy ? await explain.explainStrategy({ facts, locale }) : { status: "unavailable", text: null };
     return { facts, llm };
   }

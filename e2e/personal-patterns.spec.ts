@@ -82,7 +82,7 @@ test("real evaluator preserves root, score perspective and a legal opponent repl
   const health=await(await request.get(`${base}/health`)).json();test.skip(!health.engineAvailable,"Requires Stockfish");
   const chess=new Chess();const fen=chess.fen();
   const result=await(await request.post(`${base}/api/evaluate`,{data:{fen,moveUci:"e2e4"}})).json();
-  expect(result.verified).toBe(true);expect(result.evalPipelineVersion).toBe("eval-pipeline-v0.2.2");
+  expect(result.verified).toBe(true);expect(result.evalPipelineVersion).toBe("eval-pipeline-v0.3.0");
   expect(result.played.pvUci[0]).toBe("e2e4");
   chess.move("e4");const reply=result.opponentReplyUci;
   expect(()=>chess.move({from:reply.slice(0,2),to:reply.slice(2,4),promotion:reply[4]})).not.toThrow();

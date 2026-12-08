@@ -87,9 +87,12 @@ describe("runEvaluation pipeline", () => {
     const engine = mockEngine(80, 90);
     const args = { fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", playedUci: "d2d4", referenceBestUci: null, engine, cache, metrics };
 
+    // Since clear-error-v1 every flagged move is confirmed at the deep budget, for club players too.
     const club = await runEvaluation(args);
-    expect(club.evalEscalated).toBe(false);
-    expect(club.evalFinalBudgetId).toBe(BUDGET_SHALLOW.id);
+    expect(club.evalEscalated).toBe(true);
+    expect(club.evalEscalationReason).toBe("flagged_error");
+    expect(club.evalFinalBudgetId).toBe(BUDGET_DEEP.id);
+    expect(club.evalShallowCpLoss).toBe(80);
 
     // The strong player's verdict is cached apart, so it is not served the shallow-only result above.
     const strong = await runEvaluation({ ...args, deepStrategic: true });
@@ -97,6 +100,28 @@ describe("runEvaluation pipeline", () => {
     expect(strong.evalEscalationReason).toBe("strategic_strong_player");
     expect(strong.evalFinalBudgetId).toBe(BUDGET_DEEP.id);
     expect(strong.cpLoss).toBe(90);
+  });
+
+  it("re-analyses every flagged error at the deep budget and lets the deep verdict decide", async () => {
+    const cache = new EvalCache(dir);
+    const metrics = new EvalMetrics(path.join(dir, "m-flag.json"));
+    const fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+    // 300 cp at the shallow budget was outside every confirmation band before; now it is re-analysed, and the
+    // deeper search finds it was only 40 cp.
+    const engine = mockEngine(300, 40);
+    const r = await runEvaluation({ fen, playedUci: "d2d4", referenceBestUci: null, engine, cache, metrics });
+    expect(engine.deepCalls).toBe(1);
+    expect(r.evalEscalationReason).toBe("flagged_error");
+    expect(r.evalShallowCpLoss).toBe(300);
+    expect(r.cpLoss).toBe(40);
+    expect(r.evalInitialStatus).toBe("incorrect");
+    expect(r.status).toBe("verified_acceptable");
+
+    // A small loss stays at the shallow budget.
+    const small = mockEngine(20);
+    const quiet = await runEvaluation({ fen, playedUci: "g1f3", referenceBestUci: null, engine: small, cache, metrics });
+    expect(small.deepCalls).toBe(0);
+    expect(quiet.evalEscalated).toBe(false);
   });
 
   it("49 cp escalates and uses deep for final classification", async () => {

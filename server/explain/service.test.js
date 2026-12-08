@@ -3,6 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createExplainService, EXPLAIN_PROMPT_VERSION, normalizeRatingRange, ratingRangeAround } from "./service.mjs";
+import { NO_CONCRETE_REASON } from "../../shared/coach/claims.js";
 
 const facts = { candidateSan: "Qxb7", punish: { firstSan: "Rb8", san: ["Rb8"] }, best: { firstSan: "Nf3", san: ["Nf3"] },
   claims: [
@@ -25,7 +26,7 @@ describe("explain service", () => {
     const svc = createExplainService({ cacheFile: path.join(mkdtempSync(path.join(tmpdir(), "mm-ex-")), "c.json"), enabled: true, clientFactory: fake.factory });
     const out = await svc.explain({ facts, locale: "en", kind: "refutation", ratingRange: [1600, 1900] });
     const req = fake.calls[0];
-    expect(EXPLAIN_PROMPT_VERSION).toBe("grounded-explain-v3");
+    expect(EXPLAIN_PROMPT_VERSION).toBe("grounded-explain-v4");
     expect(req.model).toBe(process.env.MOVE_MIRROR_LLM_MODEL ?? "claude-sonnet-5-5");
     expect(req.betas).toEqual(["server-side-fallback-2026-07-01"]);
     expect(req.fallbacks).toBe("default");
@@ -94,5 +95,24 @@ describe("explain service", () => {
     const svc = createExplainService({ cacheFile: path.join(mkdtempSync(path.join(tmpdir(), "mm-ex-")), "c.json"), enabled: true, clientFactory: fake.factory });
     expect(await svc.explain({ facts, locale: "en", kind: "refutation" })).toMatchObject({ status: "rejected", reason: "unknown_fact", text: null });
     expect(fake.calls).toHaveLength(2);
+  });
+  it("says so when the engine line shows no concrete reason, and rejects a concrete reason no fact supports", async () => {
+    const withFlag = (flag, list) => JSON.stringify({ concrete_reason: flag, claims: list.map(([text, ids = []]) => ({ text, fact_ids: ids })) });
+    const none = fakeClient(withFlag(false, [["In the engine's line Nf3, material stays level.", ["F2"]]]));
+    const svc = createExplainService({ cacheFile: path.join(mkdtempSync(path.join(tmpdir(), "mm-ex-")), "c.json"), enabled: true, clientFactory: none.factory });
+    const out = await svc.explain({ facts, locale: "es", kind: "game-review" });
+    expect(out.status).toBe("ok");
+    expect(out.concreteReason).toBe(false);
+    expect(out.text.endsWith(NO_CONCRETE_REASON.es)).toBe(true);
+    expect(none.calls[0].system).toContain('"concrete_reason"');
+
+    const answers = [withFlag(true, [["Nf3 is better.", ["F2"]]]), withFlag(true, [["Rb8 attacks the queen on b7.", ["F1"]]])];
+    const calls = [];
+    const factory = () => ({ beta: { messages: { create: async (req) => { calls.push(req); return { model: req.model, stop_reason: "end_turn", content: [{ type: "text", text: answers[calls.length - 1] }], usage: { input_tokens: 1, output_tokens: 1 } }; } } } });
+    const svc2 = createExplainService({ cacheFile: path.join(mkdtempSync(path.join(tmpdir(), "mm-ex-")), "c.json"), enabled: true, clientFactory: factory });
+    const fixed = await svc2.explain({ facts, locale: "en", kind: "refutation" });
+    expect(calls).toHaveLength(2);
+    expect(calls[1].messages[0].content).toContain("unsupported_concrete_reason");
+    expect(fixed).toMatchObject({ status: "ok", concreteReason: true, text: "Rb8 attacks the queen on b7." });
   });
 });

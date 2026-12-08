@@ -29,6 +29,8 @@ export const DIMENSIONS = [
 ];
 
 export function isError(row, rules = CONTEXT_RULES) {
+  // Unclear verdicts (shared/evaluation/clarity.js) are not errors.
+  if (row.unclear) return false;
   return row.patternId === "missed-mate" || (Number.isFinite(row.loss) && row.loss >= (row.lossThreshold ?? rules.lossCp));
 }
 

@@ -316,6 +316,9 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     return sessionView(id);
   }
 
+  /** The engine's refutation line after the played move: the whole line when the analysis kept it. */
+  const replyLine = (row) => (row?.replyPv?.length ? row.replyPv : row?.replyUci ? [row.replyUci] : []);
+
   async function explainItem(id, index, locale) {
     const session = findSession(id); const item = session.items[index];
     if (!item || !["correct", "failed"].includes(item.status)) throw new Error("item_not_answered");
@@ -328,7 +331,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
         playedSan: item.playedSan ?? null, gameSan: lineSan(card.fen, card.context?.playedUci ? [card.context.playedUci] : [])[0] ?? null,
         position: positionFacts(card.fen), checks: check.results.map(r => ({ id: r.id, correct: r.correct, given: r.given, accepted: r.accepted })),
         decisionCorrect: item.status === "correct",
-        claims: buildClaimFacts({ fen: card.fen, playedUci: card.context?.playedUci ?? null, replyUci: card.context?.replyUci ? [card.context.replyUci] : [], bestUci: card.context?.bestPv?.length ? card.context.bestPv : card.solution }) };
+        claims: buildClaimFacts({ fen: card.fen, playedUci: card.context?.playedUci ?? null, replyUci: replyLine(card.context), bestUci: card.context?.bestPv?.length ? card.context.bestPv : card.solution }) };
       const plan = { opponentIdea: item.plan?.answers?.["opponent-idea"] ?? null, plan: item.plan?.answers?.plan ?? null, confidence: item.plan?.confidence ?? null };
       const candidates = namedCandidates(plan.plan ?? "", card.fen);
       const llm = explain.coachPlan ? await explain.coachPlan({ facts, plan, candidates, locale }) : { status: "unavailable", text: null };
@@ -336,7 +339,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     }
     let facts;
     if (card.kind === "refutation") facts = buildFacts({ fen: card.fen, candidateUci: card.candidateUci, punishUci: card.solution, bestUci: card.context?.bestPv ?? [] });
-    else if (card.source === "own") facts = buildFacts({ fen: card.fen, candidateUci: card.context?.playedUci, punishUci: card.context?.replyUci ? [card.context.replyUci] : [], bestUci: card.context?.bestPv?.length ? card.context.bestPv : card.solution });
+    else if (card.source === "own") facts = buildFacts({ fen: card.fen, candidateUci: card.context?.playedUci, punishUci: replyLine(card.context), bestUci: card.context?.bestPv?.length ? card.context.bestPv : card.solution });
     else facts = buildFacts({ fen: card.fen, bestUci: card.solution });
     const llm = await explain.explain({ facts, locale, kind: card.kind });
     return { facts, llm };
@@ -369,7 +372,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
   }
 
   function momentFacts(r) {
-    return buildFacts({ fen: r.fen, candidateUci: r.moveUci, punishUci: r.replyUci ? [r.replyUci] : [], bestUci: r.referencePv ?? [r.referenceUci] });
+    return buildFacts({ fen: r.fen, candidateUci: r.moveUci, punishUci: replyLine(r), bestUci: r.referencePv ?? [r.referenceUci] });
   }
 
   function revealMoment(r, answer) {

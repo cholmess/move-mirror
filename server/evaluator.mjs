@@ -1,6 +1,7 @@
 import { classifyFromLayers } from "../shared/evaluation/pipeline.js";
 import { shouldEscalate, analysisIncomplete, inBand } from "../shared/evaluation/escalation.js";
 import { LEVEL_RULES } from "../shared/coach/level.js";
+import { flaggedForConfirmation } from "../shared/evaluation/clarity.js";
 
 export const STRATEGIC_ESCALATION = Object.freeze({ id: "strategic-strong-v1", band: LEVEL_RULES.deepBand });
 import {
@@ -80,6 +81,11 @@ export async function runEvaluation({
   if (!esc.escalate && deepStrategic && inBand(shallow.cpLoss, STRATEGIC_ESCALATION.band)) {
     esc.escalate = true; esc.reason = "strategic_strong_player";
   }
+  // Every move the shallow search flags as an error is confirmed with the deep budget before it is shown
+  // (shared/evaluation/clarity.js). A best move or a small loss stays at the shallow budget.
+  if (!esc.escalate && flaggedForConfirmation(shallow)) {
+    esc.escalate = true; esc.reason = "flagged_error";
+  }
 
   let deep = null;
   let escalated = false;
@@ -135,6 +141,7 @@ export async function runEvaluation({
     evalFinalBudgetId: evalBudgetId,
     evalEscalated: escalated,
     evalEscalationReason: escalationReason,
+    evalShallowCpLoss: shallow.cpLoss ?? null,
     evalInitialStatus: initialStatus,
     evalFinalStatus: finalStatus,
     evalCriterionVersion: EVAL_CRITERION_ID,

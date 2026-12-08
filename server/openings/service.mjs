@@ -105,7 +105,7 @@ export function createOpeningsService({ store, patterns, evaluate, analyzerSigna
   function practiceRows(gapGameIds) {
     const ids = new Set(gapGameIds);
     return patterns.decisionRows()
-      .filter((r) => ids.has(r.gameId) && r.moveNumber <= OPENING_PRACTICE.maxMove && Number.isFinite(r.loss) && r.loss >= OPENING_PRACTICE.minLossCp
+      .filter((r) => ids.has(r.gameId) && r.moveNumber <= OPENING_PRACTICE.maxMove && Number.isFinite(r.loss) && r.loss >= OPENING_PRACTICE.minLossCp && !r.unclear
         && r.referenceUci && r.referenceUci !== r.moveUci)
       .sort((a, b) => b.loss - a.loss);
   }

@@ -24,7 +24,7 @@ export function cardsFromRow(row) {
   if (!row?.patternId || !row.fen || !row.moveUci) return [];
   const cards = [];
   const base = { source: "own", patternId: row.patternId, gameId: row.gameId, moveNumber: row.moveNumber, origin: row.exerciseId ?? null,
-    context: { playedUci: row.moveUci, replyUci: row.replyUci ?? null, bestPv: row.referencePv ?? (row.referenceUci ? [row.referenceUci] : []) } };
+    context: { playedUci: row.moveUci, replyUci: row.replyUci ?? null, replyPv: row.replyPv ?? null, bestPv: row.referencePv ?? (row.referenceUci ? [row.referenceUci] : []) } };
   const after = new Chess(row.fen);
   const played = applyUci(after, row.moveUci);
   if (played && row.replyUci) {
@@ -51,7 +51,7 @@ export function cardFromOpeningRow(row) {
   if (!row?.fen || !row.moveUci || !row.referenceUci || row.referenceUci === row.moveUci || !row.openingId) return null;
   return { source: "own", patternId: row.patternId ?? null, openingId: row.openingId, openingColor: row.openingColor ?? null,
     gameId: row.gameId, moveNumber: row.moveNumber, origin: row.exerciseId ?? null,
-    context: { playedUci: row.moveUci, replyUci: row.replyUci ?? null, bestPv: row.referencePv ?? [row.referenceUci] },
+    context: { playedUci: row.moveUci, replyUci: row.replyUci ?? null, replyPv: row.replyPv ?? null, bestPv: row.referencePv ?? [row.referenceUci] },
     id: cardId(["own-find", row.fen]), kind: "find-move", fen: row.fen, candidateUci: null, solution: [row.referenceUci], allowEngineAlternatives: true };
 }
 
@@ -63,7 +63,7 @@ export function cardFromContextRow(row) {
   if (!row?.fen || !row.moveUci || !row.referenceUci || row.referenceUci === row.moveUci || !row.contextId) return null;
   return { source: "own", patternId: row.patternId ?? null, contextId: row.contextId,
     gameId: row.gameId, moveNumber: row.moveNumber, origin: row.exerciseId ?? null,
-    context: { playedUci: row.moveUci, replyUci: row.replyUci ?? null, bestPv: row.referencePv ?? [row.referenceUci] },
+    context: { playedUci: row.moveUci, replyUci: row.replyUci ?? null, replyPv: row.replyPv ?? null, bestPv: row.referencePv ?? [row.referenceUci] },
     id: cardId(["own-find", row.fen]), kind: "find-move", fen: row.fen, candidateUci: null, solution: [row.referenceUci], allowEngineAlternatives: true };
 }
 
@@ -76,7 +76,7 @@ export function cardFromStrategyRow(row) {
   if (!row?.fen || !row.moveUci || !row.referenceUci || row.referenceUci === row.moveUci || !row.strategyTheme) return null;
   return { source: "own", patternId: row.patternId ?? null, strategyTheme: row.strategyTheme,
     gameId: row.gameId, moveNumber: row.moveNumber, origin: row.exerciseId ?? null,
-    context: { playedUci: row.moveUci, replyUci: row.replyUci ?? null, bestPv: row.referencePv ?? [row.referenceUci] },
+    context: { playedUci: row.moveUci, replyUci: row.replyUci ?? null, replyPv: row.replyPv ?? null, bestPv: row.referencePv ?? [row.referenceUci] },
     id: cardId(["own-find", row.fen]), kind: "find-plan", fen: row.fen, candidateUci: null, solution: [row.referenceUci], allowEngineAlternatives: true };
 }
 
