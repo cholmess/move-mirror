@@ -20,7 +20,7 @@ import { EvalMetrics } from "./metrics.js";
 import { EvaluationQueue } from "./queue.js";
 import { runEvaluation } from "./evaluator.mjs";
 import { gameLevel, playerLevel } from "../shared/coach/level.js";
-import { BUDGET_SHALLOW } from "../shared/evaluation/budgets.js";
+import { BUDGET_SHALLOW, EVAL_PIPELINE_VERSION } from "../shared/evaluation/budgets.js";
 import { createStore } from "./transfer/store.mjs";
 import { createTransferRouter } from "./transfer/routes.mjs";
 import { createDefenseRouter } from "./defense/routes.mjs";
@@ -154,7 +154,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       engineVersion: engine?.engineVersion ?? null, engineSha256: engine?.engineSha256 ?? null,
       evalBudgetId: BUDGET_SHALLOW.id, evalInitialBudgetId: BUDGET_SHALLOW.id, evalFinalBudgetId: BUDGET_SHALLOW.id,
       evalEscalated: false, evalEscalationReason: null, evalInitialStatus: null, evalFinalStatus: "unverified",
-      evalCriterionVersion: "engine-validated-v2", evalPipelineVersion: "eval-pipeline-v0.2.2",
+      evalCriterionVersion: "engine-validated-v2", evalPipelineVersion: EVAL_PIPELINE_VERSION,
       nodesUsed: 0, cacheHit: false, error, ...extra,
     };
   }
@@ -165,7 +165,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       opponentReplyUci: null, opponentReplySan: null, engineVersion: null, engineSha256: null,
       evalBudgetId: BUDGET_SHALLOW.id, evalInitialBudgetId: BUDGET_SHALLOW.id, evalFinalBudgetId: BUDGET_SHALLOW.id,
       evalEscalated: false, evalEscalationReason: null, evalInitialStatus: "illegal", evalFinalStatus: "illegal",
-      evalCriterionVersion: "engine-validated-v2", evalPipelineVersion: "eval-pipeline-v0.2.2",
+      evalCriterionVersion: "engine-validated-v2", evalPipelineVersion: EVAL_PIPELINE_VERSION,
       nodesUsed: 0, cacheHit: false, error: null,
     };
   }
@@ -306,14 +306,14 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       store: createPatternStore(paths.patterns),
       gamesStore,
       evaluate,
-      analyzerSignature: () => (engineAvailable && engine ? `${engine.engineVersion}:${engine.engineSha256}:eval-pipeline-v0.2.2` : null),
+      analyzerSignature: () => (engineAvailable && engine ? `${engine.engineVersion}:${engine.engineSha256}:${EVAL_PIPELINE_VERSION}` : null),
       pedagogicalCoach: cappedPedagogicalCoach(injectedPedagogicalCoach ?? createClaudePedagogicalCoach({ enabled: env.MOVE_MIRROR_LLM !== "off" && env.COACH_LLM_ENABLED !== "false" && explainService.status() !== "disabled" })),
     });
     const openingsService = createOpeningsService({
       store: createOpeningsStore(path.join(paths.base, "openings")),
       patterns: patternService,
       evaluate,
-      analyzerSignature: () => (engineAvailable && engine ? `${engine.engineVersion}:${engine.engineSha256}:eval-pipeline-v0.2.2` : null),
+      analyzerSignature: () => (engineAvailable && engine ? `${engine.engineVersion}:${engine.engineSha256}:${EVAL_PIPELINE_VERSION}` : null),
     });
     const handleOpenings = createOpeningsRouter(openingsService);
     const contextsService = createContextsService({ patterns: patternService, readRawPgns: (game) => gamesStore.readRawPgns(game) });

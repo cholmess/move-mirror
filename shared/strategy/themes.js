@@ -77,6 +77,7 @@ const HOME_MINORS = { w: ["b1", "g1", "c1", "f1"], b: ["b8", "g8", "c8", "f8"] }
 export function classifyStrategic(row, rules = STRATEGY_RULES) {
   if (!row?.fen || !row.moveUci || !row.referenceUci || row.referenceUci === row.moveUci) return null;
   if (!Number.isFinite(row.loss) || row.loss < rules.minLossCp || row.loss >= rules.maxLossCp) return null;
+  if (row.unclear) return null; // decided position or unconfirmed verdict (shared/evaluation/clarity.js)
   if (row.patternId && TACTICAL.has(row.patternId)) return null;
   if ((row.ply ?? 99) < rules.minPly) return null;
   let start; try { start = new Chess(row.fen); } catch { return null; }

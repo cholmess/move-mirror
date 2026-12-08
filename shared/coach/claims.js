@@ -9,11 +9,11 @@
  *  2. Claude answers as a list of claims, each citing the facts it rests on.
  *  3. verifyClaims rejects an answer when a claim cites no fact or a fact that does not exist, or when it asserts
  *     material, king danger, mate or a threat that none of its cited facts supports.
- * Version: coach-claims-v1.
+ * Version: coach-claims-v2 (v2: a "line" fact with the engine lines in SAN, and the concrete-reason check).
  */
 import { Chess } from "chess.js";
 
-export const CLAIMS_VERSION = "coach-claims-v1";
+export const CLAIMS_VERSION = "coach-claims-v2";
 
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const NAME = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
@@ -155,8 +155,47 @@ export function buildClaimFacts({ fen, playedUci = null, replyUci = [], bestUci 
         { phase: "best", pieces: opp.map((p) => p.piece), square: opp[0].square });
     }
   }
+  const lines = lineFact({ fen, playedUci, replyUci, bestUci });
+  if (lines) add(lines.kind, lines.text, lines.data);
   return facts;
 }
+
+/**
+ * The engine lines themselves as a fact, in SAN, so every explanation starts from the concrete line Stockfish gave.
+ * Added last so the numbering of the other facts does not change. Not a concrete reason on its own.
+ */
+export function lineFact({ fen, playedUci = null, replyUci = [], bestUci = [] }) {
+  const sanOf = (ucis) => { let c; try { c = new Chess(fen); } catch { return []; } const out = [];
+    for (const u of (ucis ?? []).slice(0, MAX_LINE)) { const m = play(c, u); if (!m) break; out.push(m.san); } return out; };
+  const best = sanOf(bestUci); const played = playedUci ? sanOf([playedUci, ...(replyUci ?? [])]) : [];
+  if (!best.length && !played.length) return null;
+  const parts = [];
+  if (best.length) parts.push(`the engine's best line is ${best.join(" ")}`);
+  if (played.length > 1) parts.push(`after the played move the engine continues ${played.join(" ")}`);
+  else if (played.length) parts.push(`the played move was ${played[0]}`);
+  return { kind: "line", text: `${parts.join("; ")}.`.replace(/^t/, "T"), data: { best, played } };
+}
+
+/** A fact that says concretely why a move is better or worse: material, a threat, check or mate, a loose piece, the king. */
+export function isConcreteFact(fact) {
+  const d = fact?.data ?? {};
+  if (fact?.kind === "material") return Number(d.delta) !== 0;
+  if (fact?.kind === "refutation") return Boolean((d.capture && !d.recapturable) || d.check || d.mate || d.threat);
+  return ["hanging", "king", "mate", "threat"].includes(fact?.kind);
+}
+
+/** Whether some claim cites a concrete fact. */
+export function citesConcreteReason(claims, facts) {
+  const byId = new Map((facts ?? []).map((f) => [f.id, f]));
+  return (claims ?? []).some((c) => (c?.fact_ids ?? []).some((id) => isConcreteFact(byId.get(id))));
+}
+
+/** Said, word for word, when the engine line shows no concrete reason. */
+export const NO_CONCRETE_REASON = Object.freeze({
+  es: "En la línea del motor no encontré un motivo concreto (material, una amenaza, un jaque o el rey expuesto) que explique la diferencia; parece una cuestión de posición más que de táctica.",
+  en: "I found no concrete reason in the engine's line (material, a threat, a check or an exposed king) that explains the difference; it looks positional rather than tactical.",
+  de: "In der Engine-Variante habe ich keinen konkreten Grund gefunden (Material, eine Drohung, ein Schach oder ein ungeschützter König), der den Unterschied erklärt; es wirkt eher positionell als taktisch.",
+});
 
 // ---------- claim checking ----------
 
@@ -267,4 +306,13 @@ export const CLAIMS_RULES = `Facts and claims:
   must cite in "fact_ids" the facts it rests on. Advice and questions to the player cite none and must not assert
   anything about the position.
 - Never say that a side wins or loses material, that a king is exposed, that there is mate or a threat, unless a
-  cited fact says so. If the facts do not explain why, say only what they show.`;
+  cited fact says so. If the facts do not explain why, say only what they show.
+- Start from the engine's concrete line (the "line" fact): explain what happens in it, not what usually happens in
+  such positions.`;
+
+/** Rules for answers that report whether the engine line shows a concrete reason. */
+export const CONCRETE_REASON_RULES = `Concrete reason:
+- Set "concrete_reason" to true only when at least one claim cites a fact that shows concretely why the move is
+  better or worse: material won or lost, a threat, a check or mate, a loose piece, or the king's safety.
+- If no fact shows such a reason, set it to false and do not make one up: say only what the engine line shows. The
+  app then tells the player that the line shows no concrete reason.`;

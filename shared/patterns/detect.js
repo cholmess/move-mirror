@@ -1,6 +1,8 @@
 import { Chess } from "chess.js";
 import { createHash } from "node:crypto";
 import { LOSS_THRESHOLD } from "./catalog.js";
+import { CLARITY_RULES, assessError, decidedPosition } from "../evaluation/clarity.js";
+import { BUDGET_DEEP } from "../evaluation/budgets.js";
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 export function hash(value) { return createHash("sha256").update(JSON.stringify(value)).digest("hex"); }
 export function positionKey(fen) { return fen.split(" ").slice(0, 4).join(" "); }
@@ -38,13 +40,24 @@ export function classifyDecision({ fen, moveUci }, result, { lossThreshold = LOS
   const loss = result.cpLoss;
   if (!Number.isFinite(loss) && !missedMate) return null;
   const captureOpportunity = Boolean(bestMove.captured && VALUE[bestMove.captured] >= 3);
-  const opportunities = ["piece-loss", "forcing-reply"];
+  let opportunities = ["piece-loss", "forcing-reply"];
   if (captureOpportunity) opportunities.push("missed-capture");
   if (Number.isFinite(bestMate) && bestMate > 0) opportunities.push("missed-mate");
   if (context.closed) opportunities.push("closed-center");
   if (context.endgame) opportunities.push("endgame-decisions");
+  // Only clear errors are shown (shared/evaluation/clarity.js): confirmed at the deep budget, in a position that was
+  // not already decided, and not borderline. An unclear row keeps its loss for the record but has no pattern, and
+  // contexts, openings and plans skip it.
+  const confirmed = result.evalFinalBudgetId === BUDGET_DEEP.id;
+  const verdict = assessError({ cpLoss: loss, best: result.best, played: result.played, confirmed,
+    shallowLoss: result.evalShallowCpLoss ?? null, lossThreshold });
+  const unclear = verdict.error ? verdict.reason
+    : (Number.isFinite(loss) && loss >= CLARITY_RULES.errorFloorCp ? decidedPosition(result) : null);
+  // An unclear error is neither an error nor a success: it counts for no pattern's rate.
+  if (verdict.error && unclear) opportunities = [];
   let patternId = null;
-  if (missedMate) patternId = "missed-mate";
+  if (unclear) patternId = null;
+  else if (missedMate) patternId = "missed-mate";
   else if (loss >= lossThreshold) {
     if (reply?.captured && VALUE[reply.captured] >= 3) patternId = "piece-loss";
     else if (captureOpportunity && moveUci !== bestUci) patternId = "missed-capture";
@@ -53,8 +66,11 @@ export function classifyDecision({ fen, moveUci }, result, { lossThreshold = LOS
     else if (context.endgame) patternId = "endgame-decisions";
   }
   return { context, opportunities, patternId, loss: Number.isFinite(loss) ? loss : null,
+    confirmed, ...(unclear ? { unclear } : {}),
     ...(lossThreshold !== LOSS_THRESHOLD ? { lossThreshold } : {}),
     referenceUci: bestUci, referenceSan: bestMove.san, referencePv: result.best.pvUci ?? [bestUci],
     replyUci: result.opponentReplyUci ?? null, replySan: reply?.san ?? null,
+    // The engine's whole refutation line after the played move, so explanations rest on the concrete line.
+    replyPv: Array.isArray(result.played?.pvUci) ? result.played.pvUci.slice(1, 9) : [],
     engineVersion: result.engineVersion, engineSha256: result.engineSha256, budget: result.evalFinalBudgetId };
 }

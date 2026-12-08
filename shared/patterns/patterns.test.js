@@ -3,7 +3,7 @@ import { Chess } from "chess.js";
 import { classifyDecision, positionContext, positionKey } from "./detect.js";
 import { buildPatternProfile } from "./profile.js";
 function evaluation(fen, playedUci, bestUci, replyUci, loss = 200) {
-  return { verified: true, status: "incorrect", engineVersion: "fixture", engineSha256: "fixture-sha", evalCriterionVersion: "engine-validated-v2", evalFinalBudgetId: "nodes-80k-v1", cpLoss: loss,
+  return { verified: true, status: "incorrect", engineVersion: "fixture", engineSha256: "fixture-sha", evalCriterionVersion: "engine-validated-v2", evalFinalBudgetId: "nodes-500k-v1", evalShallowCpLoss: loss, cpLoss: loss,
     best: { firstMoveUci: bestUci, pvUci: [bestUci], score: { mate: null } }, played: { firstMoveUci: playedUci, score: { mate: null } }, opponentReplyUci: replyUci };
 }
 describe("personal pattern observations", () => {
@@ -12,6 +12,25 @@ describe("personal pattern observations", () => {
     expect(classifyDecision(decision, { ...evaluation(fen, "e2e4", "d2d4", "e7e5"), verified: false })).toBeNull();
     expect(classifyDecision(decision, evaluation(fen, "e2e4", "d2d4", "e7e2"))).toBeNull();
     expect(classifyDecision(decision, { ...evaluation(fen, "e2e4", "d2d4", "e7e5"), engineSha256: null })).toBeNull();
+  });
+  it("keeps only clear errors: deep-confirmed, not in a decided position, not borderline", () => {
+    const chess = new Chess(); for (const move of ["e4", "e5", "Qh5", "Nc6"]) chess.move(move);
+    const fen = chess.fen(), played = "h5h7", reply = "h8h7";
+    const shallowOnly = { ...evaluation(fen, played, "h5f3", reply), evalFinalBudgetId: "nodes-80k-v1" };
+    const a = classifyDecision({ fen, moveUci: played }, shallowOnly);
+    expect(a.patternId).toBeNull(); expect(a.unclear).toBe("not_confirmed"); expect(a.opportunities).toEqual([]);
+    const winning = evaluation(fen, played, "h5f3", reply, 400);
+    winning.best.score = { cp: 900, mate: null, numeric: 900 }; winning.played.score = { cp: 500, mate: null, numeric: 500 };
+    const b = classifyDecision({ fen, moveUci: played }, winning);
+    expect(b.patternId).toBeNull(); expect(b.unclear).toBe("still_winning");
+    const clear = classifyDecision({ fen, moveUci: played }, evaluation(fen, played, "h5f3", reply));
+    expect(clear.patternId).toBe("piece-loss"); expect(clear.unclear).toBeUndefined(); expect(clear.confirmed).toBe(true);
+  });
+  it("keeps the engine's whole refutation line for explanations", () => {
+    const chess = new Chess(); for (const move of ["e4", "e5", "Qh5", "Nc6"]) chess.move(move);
+    const fen = chess.fen();
+    const r = evaluation(fen, "h5h7", "h5f3", "h8h7"); r.played.pvUci = ["h5h7", "h8h7", "g1f3", "d7d6"];
+    expect(classifyDecision({ fen, moveUci: "h5h7" }, r).replyPv).toEqual(["h8h7", "g1f3", "d7d6"]);
   });
   it("recognizes a missed verified mate", () => {
     const fen="6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1";

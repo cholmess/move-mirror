@@ -12,9 +12,9 @@ import { verifyExplanation } from "../../shared/daily/explain.js";
 import { verifyThinkingFeedback } from "../../shared/daily/thinking.js";
 import { verifyStrategyText } from "../../shared/strategy/themes.js";
 import { verifyPlanFeedback } from "../../shared/strategy/socratic.js";
-import { CLAIMS_RULES, CLAIMS_SCHEMA, verifyClaims } from "../../shared/coach/claims.js";
+import { CLAIMS_RULES, CLAIMS_SCHEMA, CONCRETE_REASON_RULES, NO_CONCRETE_REASON, citesConcreteReason, verifyClaims } from "../../shared/coach/claims.js";
 
-export const EXPLAIN_PROMPT_VERSION = "grounded-explain-v3";
+export const EXPLAIN_PROMPT_VERSION = "grounded-explain-v4";
 export const DEFAULT_EXPLAIN_MODEL = "claude-sonnet-5-5";
 export const DEFAULT_RATING_RANGE = [1200, 1500];
 const LANG = { es: "Spanish", en: "English", de: "German" };
@@ -29,7 +29,8 @@ Rules:
 - If a best move is given, say in one clause why it is better. No engine numbers, no centipawns, no evaluations like +2.3.
 - Match the depth and vocabulary to the player's rating range given with the facts.
 - Plain language, no headings, no lists.
-${CLAIMS_RULES}`;
+${CLAIMS_RULES}
+${CONCRETE_REASON_RULES}`;
 
 export const THINKING_PROMPT_VERSION = "think-aloud-coach-v2";
 
@@ -104,6 +105,30 @@ ${CLAIMS_RULES}`;
 
 const CLAIMS_ONLY_SCHEMA = { type: "object", properties: { claims: CLAIMS_SCHEMA }, required: ["claims"], additionalProperties: false };
 
+const EXPLAIN_SCHEMA = {
+  type: "object",
+  properties: {
+    concrete_reason: { type: "boolean", description: "A cited fact shows concretely why the move is better or worse (material, threat, check or mate, loose piece, king safety)." },
+    claims: CLAIMS_SCHEMA,
+  },
+  required: ["concrete_reason", "claims"],
+  additionalProperties: false,
+};
+
+/**
+ * The model may only say there is a concrete reason when a claim cites a fact that shows one. When it says there is
+ * none (or cites none), the player is told so in fixed words: the explanation never pretends to know why.
+ */
+export function concreteReasonCheck(parsed, facts) {
+  const cited = citesConcreteReason(parsed?.claims, facts?.claims ?? []);
+  if (parsed?.concrete_reason === true && !cited) return { ok: false, reason: "unsupported_concrete_reason" };
+  return { ok: true, concrete: parsed?.concrete_reason !== false && cited };
+}
+export function withReasonNote(text, concrete, locale = "es") {
+  if (concrete) return text;
+  return `${text} ${NO_CONCRETE_REASON[locale] ?? NO_CONCRETE_REASON.en}`.trim();
+}
+
 const PLAN_SCHEMA = {
   type: "object",
   properties: {
@@ -175,7 +200,7 @@ export function createExplainService({ cacheFile, enabled = process.env.MOVE_MIR
    * supported, the request is made once more with the reason; a second failure rejects the answer.
    * `check(text)` is the existing move/square check on the joined text.
    */
-  async function ask({ api, system, user, schema, facts, check }) {
+  async function ask({ api, system, user, schema, facts, check, extra = null }) {
     let usage; let note = ""; let last = null;
     for (let attempt = 0; attempt < 2; attempt++) {
       const response = await api.beta.messages.create({
@@ -191,10 +216,12 @@ export function createExplainService({ cacheFile, enabled = process.env.MOVE_MIR
       try { parsed = JSON.parse(response.content.filter(b => b.type === "text").map(b => b.text).join("")); } catch { return { status: "rejected", reason: "bad_json", model: response.model, usage }; }
       const claimed = verifyClaims(parsed.claims, facts?.claims ?? []);
       const moves = claimed.ok ? check(claimed.text) : null;
-      if (claimed.ok && moves.ok) return { status: "ok", parsed, text: claimed.text, model: response.model, usage, attempts: attempt + 1 };
-      last = { status: "rejected", parsed, reason: claimed.ok ? moves.reason : claimed.reason, model: response.model, usage };
+      const more = claimed.ok && moves.ok && extra ? extra(parsed) : { ok: true };
+      if (claimed.ok && moves.ok && more.ok) return { status: "ok", parsed, text: claimed.text, more, model: response.model, usage, attempts: attempt + 1 };
+      last = { status: "rejected", parsed, reason: !claimed.ok ? claimed.reason : !moves.ok ? moves.reason : more.reason, model: response.model, usage };
       note = `\n\nA previous answer was rejected (${last.reason})${claimed.claim ? `: "${claimed.claim}"` : ""}. `
-        + "Every sentence about the position must cite facts that say it; name only moves and squares from the facts.";
+        + "Every sentence about the position must cite facts that say it; name only moves and squares from the facts."
+        + (last.reason === "unsupported_concrete_reason" ? " concrete_reason may be true only if a claim cites a fact about material, a threat, check or mate, a loose piece or the king; otherwise set it to false." : "");
     }
     return { ...last, usage };
   }
@@ -216,11 +243,13 @@ export function createExplainService({ cacheFile, enabled = process.env.MOVE_MIR
     const api = getClient();
     if (!api) return { status: unavailable ?? "unavailable", text: null };
     try {
-      const out = await ask({ api, system: SYSTEM, schema: CLAIMS_ONLY_SCHEMA, facts, check: (text) => verifyExplanation(text, facts),
+      const out = await ask({ api, system: SYSTEM, schema: EXPLAIN_SCHEMA, facts, check: (text) => verifyExplanation(text, facts),
+        extra: (parsed) => concreteReasonCheck(parsed, facts),
         user: `Answer in ${language}. Task type: ${kind}. Player rating range: ${range[0]}-${range[1]}.\nFacts:\n${JSON.stringify(forPrompt(facts))}` });
       if (out.status !== "ok") return { status: out.status, text: null, reason: out.reason, model: out.model, usage: out.usage };
-      cache[key] = { text: out.text, model: out.model, at: new Date().toISOString() }; persist();
-      return { status: "ok", text: out.text, model: out.model, cached: false, usage: out.usage };
+      const text = withReasonNote(out.text, out.more?.concrete, LANG[locale] ? locale : "en");
+      cache[key] = { text, model: out.model, at: new Date().toISOString() }; persist();
+      return { status: "ok", text, concreteReason: Boolean(out.more?.concrete), model: out.model, cached: false, usage: out.usage };
     } catch (error) {
       return { status: failure(error), text: null };
     }
