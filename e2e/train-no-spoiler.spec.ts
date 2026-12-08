@@ -25,6 +25,8 @@ test.describe("guided training reasoning", () => {
     await page.getByRole("button", { name: "Jugar movimiento seleccionado" }).click();
     await expect(captures).toContainText("Qxe4");
     const exerciseBefore = await page.getByTestId("train-exercise-select").inputValue();
+    // The language selector lives in the account menu.
+    await page.locator(".nav-more > summary").click();
     await page.getByTestId("language-select").selectOption("en");
     await expect(captures).toContainText("Qxe4");
     expect(await page.getByTestId("train-exercise-select").inputValue()).toBe(exerciseBefore);

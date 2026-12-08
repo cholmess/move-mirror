@@ -10,7 +10,7 @@
   "start": "Meine Fehler üben",
   "playStart": "Spiel auswählen",
   "closedStart": "Geschlossene Stellungen üben",
-  "directTitle": "Meine Fehler üben",
+  "directTitle": "Einen besseren Zug finden",
   "yourTurn": "Du bist am Zug. Spiele direkt auf dem Brett.",
   "hint": "Ich brauche einen Hinweis",
   "hintBody": "Achte vor deinem Zug auf ungedeckte Figuren und mögliche Schläge oder Drohungen des Gegners.",
@@ -21,16 +21,16 @@
   "busy": "Dein Zug wird geprüft…",
   "error": "Der Zug konnte nicht geprüft werden. Versuche es erneut.",
   "demonstration": "Das ist der Referenzzug. Versuche es erneut, um ihn zu üben.",
-  "source": "Stellung aus einer deiner Partien",
+  "source": "Stellung aus einer echten Partie",
   "topic": "Was üben?",
   "defense": "Angriffe verteidigen",
-  "own": "Eine Stellung aus meinen Fehlern",
+  "own": "Eine Stellung aus einer echten Partie",
   "plans": "Angriffe und Pläne in geschlossenen Stellungen",
   "position": "Ausgangsstellung",
   "closedFrench": "Geschlossenes Zentrum: Bauernhebel vorbereiten",
   "closedKings": "Blockiertes Zentrum: Flügel wählen",
   "general": "Dies sind allgemeine Übungen. Sie wurden noch nicht als persönliche Schwäche erkannt.",
-  "ownGoal": "Spiele ab einer Entscheidung aus deinen Partien. Der Gegner antwortet auf deine Züge.",
+  "ownGoal": "Spiele ab einer Entscheidung aus einer echten Partie. Der Gegner antwortet auf deine Züge.",
   "planGoal": "Finde einen Plan: verbessere deine Figuren und bereite einen Bauernhebel vor. Der Gegner spielt legale, von der Engine geprüfte Antworten; er bewertet deinen Plan noch nicht als Trainer.",
   "fullGoal": "Spiele eine ganze Partie. Die Engine garantiert keine bestimmte Struktur oder einen bestimmten Angriff.",
   "illegal": "Dieser Zug ist nicht legal. Wähle ein anderes Feld.",
@@ -40,7 +40,7 @@
   "suggestion": "Prüfe {{move}}. Dies ist ein Vorschlag der Engine, nicht der einzige gültige Zug.",
   "seePosition": "Stellung ansehen",
   "practicePosition": "Ab hier üben",
-  "originalMistake": "Was in deiner Partie geschah:",
+  "originalMistake": "Was in der Partie geschah:",
   "referenceMatch": "Entspricht der Übungslösung",
   "verificationUnavailable": "Bewertung ausstehend",
   "notJudged": "Wir konnten keine Engine-Bewertung erhalten. Das bedeutet nicht, dass dein Zug schlecht ist, und ändert deinen Fortschritt nicht.",
@@ -67,7 +67,55 @@
   "patternsTitle": "Meine Muster",
   "patternsBody": "Sieh, welche Fehler in deinen Partien wiederkehren, und wähle einen zum Üben.",
   "patternsStart": "Meine Muster ansehen",
-  "defenseTitle": "Unter Druck verteidigen",
-  "defenseBody": "Übe Verteidigungsstellungen gegen einen Gegner oder spiele eine ganze Partie.",
-  "defenseStart": "Verteidigung üben"
+  "defenseTitle": "Einem Angriff standhalten",
+  "defenseBody": "Spiele die Verteidigung gegen einen Gegner, der weiter angreift, aus einer Stellung oder in einer ganzen Partie.",
+  "defenseStart": "Verteidigend spielen",
+  "hub": {
+    "title": "Training",
+    "lede": "Alle Trainingsarten an einem Ort. Wenn du nicht weißt, wo du anfangen sollst, mach die heutige Einheit.",
+    "startHere": "Hier anfangen",
+    "personal": {
+      "title": "Aus deinen Partien",
+      "note": "Stammt aus der Analyse deiner eigenen Partien."
+    },
+    "play": {
+      "title": "Spielend lernen",
+      "note": "Spiele gegen einen Gegner, der die lehrreichsten Varianten wählt."
+    },
+    "general": {
+      "title": "Allgemeine Übungen",
+      "note": "Stellungen aus echten Partien, noch nicht aus deinen."
+    },
+    "daily": {
+      "title": "Heutige Einheit",
+      "body": "Etwa 20 Minuten mit deinen eigenen Fehlern in verteilter Wiederholung und Aufgaben nahe deiner Wertung.",
+      "cta": "Zur Einheit"
+    },
+    "coach": {
+      "title": "Dein Trainingsplan",
+      "body": "Eine geführte Lektion zu dem, was dich am meisten kostet, nach der Analyse deiner Partien.",
+      "cta": "Meinen Plan ansehen"
+    },
+    "review": {
+      "title": "Letzte Partie durchgehen",
+      "body": "Drei Minuten nach jeder Partie: die teuersten Momente und was du vor der Engine gesehen hast.",
+      "cta": "Durchgehen"
+    },
+    "defenseLab": {
+      "title": "Die Verteidigung finden",
+      "body": "Eine Stellung, eine Drohung: Lies sie Schritt für Schritt und wähle den Zug, der sie neutralisiert. Ohne Gegner und Uhr.",
+      "cta": "Verteidigung suchen"
+    },
+    "lesson": {
+      "title": "Schachs, Schläge und Drohungen",
+      "body": "Eine kurze Lektion, um forcierende Züge vor dem Ziehen zu prüfen.",
+      "cta": "Lektion ansehen"
+    },
+    "positions": {
+      "title": "Einen besseren Zug finden",
+      "body": "Suche die beste Entscheidung in einer Stellung, mit Hinweisen, wenn du sie brauchst.",
+      "cta": "Üben"
+    },
+    "more": "Weitere Trainingsarten"
+  }
 }

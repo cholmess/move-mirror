@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useApp } from "../context/AppContext";
-import { APP_VERSION, PATTERN_ID } from "../data/constants";
+import { PATTERN_ID } from "../data/constants";
 import {
   cancelTransfer,
   fetchExamples,
@@ -194,7 +194,6 @@ export function TransferView() {
   return (
     <div className="page transfer">
       <header className="page-head">
-        <p className="eyebrow">{t("eyebrow", { version: APP_VERSION })}</p>
         <h1>{t("title")}</h1>
         <p className="lead">{t("lead")}</p>
       </header>
@@ -203,11 +202,8 @@ export function TransferView() {
 
       <section className="card">
         <h2>{t("trainingStateTitle")}</h2>
-        <p>
-          <strong>{t("lessonLine")}:</strong> {training.lessonVersion ?? t("lessonHistorical")} ·{" "}
-          <strong>{dose.protocolId}</strong>
-        </p>
         <TechnicalDetails>
+          <TechnicalRow label={t("lessonLine")} value={training.lessonVersion ?? t("lessonHistorical")} />
           <TechnicalRow label={t("patternInternal")} value={PATTERN_ID} />
           <TechnicalRow label={t("technical:protocolId")} value={dose.protocolId} />
         </TechnicalDetails>

@@ -198,17 +198,16 @@ export function DefenseLab() {
           {formatDefenseSelectionReason(prompt.selectionReason, locale)}
         </p>
         {prompt.dataset && (
-          <p className="tiny muted">
-            {t("datasetMeta", {
-              version: prompt.dataset.releaseVersion,
-              selected: prompt.dataset.selected,
-              eligible: prompt.dataset.technicallyEligible,
-              analyzed: prompt.dataset.candidatesAnalyzed,
-            })}
-          </p>
-        )}
-        {prompt.dataset && (
           <TechnicalDetails>
+            <TechnicalRow
+              label={t("technical:datasetSelection")}
+              value={t("datasetMeta", {
+                version: prompt.dataset.releaseVersion,
+                selected: prompt.dataset.selected,
+                eligible: prompt.dataset.technicallyEligible,
+                analyzed: prompt.dataset.candidatesAnalyzed,
+              })}
+            />
             <TechnicalRow label={t("technical:datasetSelection")} value={prompt.dataset.selectionVersion} />
           </TechnicalDetails>
         )}

@@ -10,7 +10,7 @@
   "start": "Practicar mis errores",
   "playStart": "Elegir cómo jugar",
   "closedStart": "Practicar posiciones cerradas",
-  "directTitle": "Practicar mis errores",
+  "directTitle": "Encontrar una jugada mejor",
   "yourTurn": "Tu turno. Juega directamente en el tablero.",
   "hint": "Necesito una pista",
   "hintBody": "Antes de mover, observa qué pieza quedaría sin defensa y qué podría capturar o amenazar el rival.",
@@ -21,16 +21,16 @@
   "busy": "Comprobando tu jugada…",
   "error": "No se pudo comprobar la jugada. Puedes reintentar.",
   "demonstration": "Esta es la jugada de referencia. Vuelve a intentarlo para practicarla.",
-  "source": "Posición de una de tus partidas",
+  "source": "Posición de una partida real",
   "topic": "Qué practicar",
   "defense": "Defender ataques",
-  "own": "Una posición de mis errores",
+  "own": "Una posición de una partida real",
   "plans": "Ataques y planes en posiciones cerradas",
   "position": "Posición inicial",
   "closedFrench": "Centro cerrado: preparar una ruptura",
   "closedKings": "Centro bloqueado: elegir un flanco",
   "general": "Estas posiciones son ejercicios generales. Aún no están identificadas como una debilidad tuya.",
-  "ownGoal": "Juega desde una decisión de tus partidas. El rival responderá a tus jugadas.",
+  "ownGoal": "Juega desde una decisión de una partida real. El rival responderá a tus jugadas.",
   "planGoal": "Busca un plan: mejora tus piezas y prepara una ruptura de peones. El rival juega respuestas legales verificadas por el motor; todavía no evalúa tu plan como entrenador.",
   "fullGoal": "Juega una partida completa. El motor no garantiza que aparezca una estructura o un ataque concreto.",
   "illegal": "Esa jugada no es legal. Elige otra casilla.",
@@ -40,7 +40,7 @@
   "suggestion": "Considera {{move}}. Es una sugerencia del motor, no la única jugada válida.",
   "seePosition": "Ver posición",
   "practicePosition": "Practicar desde aquí",
-  "originalMistake": "Lo que ocurrió en tu partida:",
+  "originalMistake": "Lo que ocurrió en la partida:",
   "referenceMatch": "Coincide con la solución del ejercicio",
   "verificationUnavailable": "Evaluación pendiente",
   "notJudged": "No pudimos obtener una evaluación del motor. Esto no significa que tu jugada sea mala y no cambia tu progreso.",
@@ -67,7 +67,55 @@
   "patternsTitle": "Mis patrones",
   "patternsBody": "Ve qué errores se repiten en tus partidas y elige uno para practicar.",
   "patternsStart": "Ver mis patrones",
-  "defenseTitle": "Defender bajo presión",
-  "defenseBody": "Practica posiciones defensivas contra un rival o juega una partida completa.",
-  "defenseStart": "Practicar defensa"
+  "defenseTitle": "Aguantar un ataque",
+  "defenseBody": "Juega la defensa contra un rival que sigue atacando, desde una posición o en una partida completa.",
+  "defenseStart": "Jugar defendiendo",
+  "hub": {
+    "title": "Entrenar",
+    "lede": "Todas las formas de entrenar en un solo lugar. Si no sabes por dónde empezar, haz la sesión de hoy.",
+    "startHere": "Empieza aquí",
+    "personal": {
+      "title": "Hecho con tus partidas",
+      "note": "Sale del análisis de tus propias partidas."
+    },
+    "play": {
+      "title": "Juega para aprender",
+      "note": "Juega contra un rival que elige las líneas que más te enseñan."
+    },
+    "general": {
+      "title": "Ejercicios generales",
+      "note": "Posiciones de partidas reales que todavía no salen de las tuyas."
+    },
+    "daily": {
+      "title": "Sesión de hoy",
+      "body": "Unos 20 minutos con tus propios errores en repaso espaciado y problemas cerca de tu nivel.",
+      "cta": "Ir a la sesión"
+    },
+    "coach": {
+      "title": "Tu plan de entrenamiento",
+      "body": "Una lección guiada sobre lo que más te cuesta, según lo que el análisis encuentra en tus partidas.",
+      "cta": "Ver mi plan"
+    },
+    "review": {
+      "title": "Revisar mi última partida",
+      "body": "Tres minutos después de cada partida: los momentos más caros y lo que viste tú antes que el motor.",
+      "cta": "Revisar"
+    },
+    "defenseLab": {
+      "title": "Encontrar la defensa",
+      "body": "Una posición y una amenaza: léela paso a paso y elige la jugada que la neutraliza. Sin rival ni reloj.",
+      "cta": "Buscar la defensa"
+    },
+    "lesson": {
+      "title": "Jaques, capturas y amenazas",
+      "body": "Una lección corta para revisar lo forzante antes de mover.",
+      "cta": "Ver la lección"
+    },
+    "positions": {
+      "title": "Encontrar una jugada mejor",
+      "body": "Busca la mejor decisión en una posición, con pistas si las necesitas.",
+      "cta": "Practicar"
+    },
+    "more": "Más formas de entrenar"
+  }
 }

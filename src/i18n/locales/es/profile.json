@@ -1,10 +1,10 @@
 {
   "title": "Progreso",
-  "legacyMasteryTitle": "Dominio Beta (legacy, solo referencia)",
-  "legacyMasteryHint": "Este porcentaje mezclaba confianza del patrón con práctica. El coach v2 usa canales separados arriba.",
-  "legacyMasteryEstimate": "Estimación legacy",
-  "legacyDose": "Dosis legacy (CCT v1)",
-  "subtitle": "Actualización sencilla a partir de tus intentos verificados en ejercicios. Sin ML opaco en esta versión.",
+  "legacyMasteryTitle": "Medición anterior (solo referencia)",
+  "legacyMasteryHint": "Este porcentaje mezclaba la confianza en el patrón con la práctica. Arriba lo medimos por separado.",
+  "legacyMasteryEstimate": "Estimación anterior",
+  "legacyDose": "Entrenamiento anterior",
+  "subtitle": "Cómo avanzas, a partir de tus intentos verificados en ejercicios.",
   "estimatedLevel": "Nivel estimado",
   "evidenceAmount": "Fuerza de la evidencia",
   "verifiedOk": "Buenas respuestas verificadas",
@@ -18,8 +18,8 @@
   "positionsValidation": "{{count}} posiciones de validación",
   "attemptsCount": "{{count}} intentos",
   "recentEvolution": "Cambio reciente",
-  "threeChannelsTitle": "Tres canales separados",
-  "threeChannelsHint": "El dominio en ejercicios solo cambia con intentos verificados. Las partidas reales no lo modifican directamente.",
+  "threeChannelsTitle": "Ejercicios y partidas, por separado",
+  "threeChannelsHint": "Tu nivel en ejercicios solo cambia con intentos verificados. Las partidas reales no lo modifican directamente.",
   "exercisesLine": "Ejercicios: {{best}} mejores, {{acceptable}} buenas, {{imprecise}} imprecisas, {{incorrect}} incorrectas.",
   "realGamesLine": "Partidas reales: {{label}}.",
   "pedagogyExposure": "Exposición al entrenamiento",
@@ -74,5 +74,7 @@
     "skippedProtected": "Protegidas (grupos bloqueados)",
     "skippedVerified": "Confirmaciones manuales conservadas",
     "resolvedNow": "Resueltas ahora"
-  }
+  },
+  "accountTitle": "Cuentas de ajedrez y nombre",
+  "accountHint": "Los usuarios de Chess.com y Lichess que usamos para traer tus partidas, y tu nombre visible."
 }

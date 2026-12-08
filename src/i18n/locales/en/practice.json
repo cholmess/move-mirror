@@ -10,7 +10,7 @@
   "start": "Practice my mistakes",
   "playStart": "Choose how to play",
   "closedStart": "Practice closed positions",
-  "directTitle": "Practice my mistakes",
+  "directTitle": "Find a better move",
   "yourTurn": "Your turn. Play directly on the board.",
   "hint": "I need a hint",
   "hintBody": "Before moving, look for a piece you would leave undefended and what the opponent could capture or threaten.",
@@ -21,16 +21,16 @@
   "busy": "Checking your move…",
   "error": "Could not check the move. You can try again.",
   "demonstration": "This is the reference move. Try again to practice it.",
-  "source": "Position from one of your games",
+  "source": "Position from a real game",
   "topic": "What to practice",
   "defense": "Defend attacks",
-  "own": "A position from my mistakes",
+  "own": "A position from a real game",
   "plans": "Attacks and plans in closed positions",
   "position": "Starting position",
   "closedFrench": "Closed center: prepare a pawn break",
   "closedKings": "Blocked center: choose a flank",
   "general": "These are general exercises. They have not yet been identified as a personal weakness.",
-  "ownGoal": "Play from a decision in your games. The opponent will respond to your moves.",
+  "ownGoal": "Play from a decision in a real game. The opponent will respond to your moves.",
   "planGoal": "Find a plan: improve your pieces and prepare a pawn break. The opponent plays legal engine verified replies; it does not yet assess your plan as a coach.",
   "fullGoal": "Play a full game. The engine does not guarantee a particular structure or attack will appear.",
   "illegal": "That move is illegal. Choose another square.",
@@ -40,7 +40,7 @@
   "suggestion": "Consider {{move}}. This is an engine suggestion, not the only valid move.",
   "seePosition": "See position",
   "practicePosition": "Practice from here",
-  "originalMistake": "What happened in your game:",
+  "originalMistake": "What happened in the game:",
   "referenceMatch": "Matches the exercise solution",
   "verificationUnavailable": "Evaluation pending",
   "notJudged": "We could not obtain an engine evaluation. This does not mean your move is bad and does not change your progress.",
@@ -67,7 +67,55 @@
   "patternsTitle": "My patterns",
   "patternsBody": "See which mistakes recur in your games and choose one to practice.",
   "patternsStart": "See my patterns",
-  "defenseTitle": "Defend under pressure",
-  "defenseBody": "Practice defensive positions against an opponent or play a complete game.",
-  "defenseStart": "Practice defense"
+  "defenseTitle": "Hold off an attack",
+  "defenseBody": "Play the defense against an opponent who keeps attacking, from a position or in a full game.",
+  "defenseStart": "Play on defense",
+  "hub": {
+    "title": "Train",
+    "lede": "Every way to train, in one place. If you are not sure where to start, do today's session.",
+    "startHere": "Start here",
+    "personal": {
+      "title": "Built from your games",
+      "note": "Comes from the analysis of your own games."
+    },
+    "play": {
+      "title": "Play to learn",
+      "note": "Play an opponent that picks the lines that teach you most."
+    },
+    "general": {
+      "title": "General exercises",
+      "note": "Positions from real games that are not yet taken from yours."
+    },
+    "daily": {
+      "title": "Today's session",
+      "body": "About 20 minutes with your own mistakes on spaced repetition, plus puzzles near your rating.",
+      "cta": "Go to the session"
+    },
+    "coach": {
+      "title": "Your training plan",
+      "body": "A guided lesson on what costs you most, based on what the analysis finds in your games.",
+      "cta": "See my plan"
+    },
+    "review": {
+      "title": "Review my last game",
+      "body": "Three minutes after each game: the costliest moments, and what you saw before the engine.",
+      "cta": "Review"
+    },
+    "defenseLab": {
+      "title": "Find the defense",
+      "body": "One position, one threat: read it step by step and choose the move that neutralizes it. No opponent, no clock.",
+      "cta": "Find the defense"
+    },
+    "lesson": {
+      "title": "Checks, captures and threats",
+      "body": "A short lesson to check the forcing moves before you move.",
+      "cta": "See the lesson"
+    },
+    "positions": {
+      "title": "Find a better move",
+      "body": "Look for the best decision in a position, with hints if you need them.",
+      "cta": "Practice"
+    },
+    "more": "More ways to train"
+  }
 }

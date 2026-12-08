@@ -27,5 +27,13 @@
   "firstFinding": "Tu primer hallazgo",
   "menu": "Menú",
   "myGameTabs": "Secciones de Mi juego",
-  "account": "Cuenta"
+  "account": "Cuenta",
+  "trainHub": "Entrenar",
+  "summary": "Resumen",
+  "gamesGroup": "Tus partidas",
+  "importGames": "Importar partidas",
+  "betaGroup": "En pruebas",
+  "transfer": "¿Lo aplicas en partidas nuevas?",
+  "reviewShort": "Revisar",
+  "accountLink": "Cuentas de ajedrez"
 }

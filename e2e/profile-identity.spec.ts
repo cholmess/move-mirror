@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("administra identidad, rechaza duplicados y reconcilia unresolved", async ({ page, request }) => {
-  await page.goto("/profile");
+  await page.goto("/profile#account");
   await expect(page.getByTestId("player-identity-section")).toBeVisible();
 
   await page.getByTestId("identity-add-chess_com").fill(CHESS);

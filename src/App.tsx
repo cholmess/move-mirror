@@ -11,7 +11,6 @@ import { OpeningsView } from "./components/OpeningsView";
 import { PersonalPractice } from "./components/PersonalPractice";
 import { DirectPractice } from "./components/DirectPractice";
 import { CoachSession } from "./components/CoachSession";
-import { Dashboard } from "./components/Dashboard";
 import { MicroLesson } from "./components/MicroLesson";
 import { TrainingBoard } from "./components/TrainingBoard";
 import { ProfileView } from "./components/ProfileView";
@@ -51,7 +50,8 @@ export default function App() {
             <Route path="strategy" element={<StrategyView />} />
             <Route path="practice/:exerciseId" element={<PersonalPractice />} />
             <Route path="coach/session/:sessionId?" element={<CoachSession />} />
-            <Route path="dashboard" element={<Dashboard />} />
+            {/* Old pre-pilot page with one fixed player's data; its validation card now lives in Progreso. */}
+            <Route path="dashboard" element={<Navigate to="/profile" replace />} />
             <Route path="lesson" element={<MicroLesson />} />
             <Route path="train" element={<DirectPractice />} />
             <Route path="train/guided" element={<TrainingBoard />} />

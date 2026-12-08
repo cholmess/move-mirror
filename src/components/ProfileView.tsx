@@ -4,15 +4,13 @@ import { visibleSkills } from "../data/skills";
 import { useApp } from "../context/AppContext";
 import { aggregateEvidence } from "../domain/profile";
 import { exportAttempts } from "../storage/persistence";
-import { FUTURE_MODULES } from "../contracts/future";
 import { PATTERN_ID } from "../data/constants";
 import { fetchTransferState } from "../api/transferClient";
 import type { TransferState } from "../types/transfer";
 import { summarizeTraining } from "@shared/transfer/pedagogy.js";
 import { buildDefenseProfile } from "../domain/defenseProfile";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { PlayerIdentitySection } from "./PlayerIdentitySection";
-import { LanguageSelector } from "./LanguageSelector";
 import {
   formatComparisonStatus,
   formatDate,
@@ -27,6 +25,7 @@ import {
 import type { SupportedLocale } from "../i18n/types";
 import { TechnicalDetails, TechnicalRow } from "./TechnicalDetails";
 import { CoachProgressPanel } from "./CoachProgressPanel";
+import { ValidationLedgerCard } from "./ValidationLedgerCard";
 
 const SKILL_I18N: Record<string, { name: string; desc: string }> = {
   "cct-opponent-refutation": { name: "dashboard:skill1Name", desc: "dashboard:skill1Desc" },
@@ -38,6 +37,10 @@ export function ProfileView() {
   const { t, i18n } = useTranslation(["profile", "dashboard", "common", "transfer", "technical"]);
   const locale = i18n.language as SupportedLocale;
   const { state, resetAll } = useApp();
+  const location = useLocation();
+  useEffect(() => {
+    if (location.hash === "#account") document.getElementById("account")?.scrollIntoView({ block: "start" });
+  }, [location.hash]);
 
   const [transfer, setTransfer] = useState<TransferState | null>(null);
   useEffect(() => {
@@ -86,10 +89,7 @@ export function ProfileView() {
           <h1>{t("title")}</h1>
           <p className="muted">{t("subtitle")}</p>
         </div>
-        <LanguageSelector compact />
       </div>
-
-      <PlayerIdentitySection />
 
       <CoachProgressPanel />
 
@@ -263,19 +263,16 @@ export function ProfileView() {
         )}
       </section>
 
-      <section className="card muted-arch">
-        <h2>{t("futureArchTitle")}</h2>
-        <ul>
-          {Object.values(FUTURE_MODULES).map((name) => (
-            <li key={name}>{name}</li>
-          ))}
-        </ul>
-        <p className="small">{t("futureArchHint")}</p>
-      </section>
+      <ValidationLedgerCard />
 
-      <button type="button" className="btn danger" onClick={resetAll}>
-        {t("resetProgress")}
-      </button>
+      <details className="card profile-account" id="account" open={location.hash === "#account"} data-testid="profile-account">
+        <summary>{t("accountTitle")}</summary>
+        <p className="muted small">{t("accountHint")}</p>
+        <PlayerIdentitySection />
+        <button type="button" className="btn danger" onClick={resetAll}>
+          {t("resetProgress")}
+        </button>
+      </details>
     </div>
   );
 }

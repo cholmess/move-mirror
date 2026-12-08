@@ -29,7 +29,7 @@ export function DailyHero() {
 }
 
 export function DailyHome() {
-  const { t, i18n } = useTranslation("daily");
+  const { t, i18n } = useTranslation(["daily", "practice"]);
   const navigate = useNavigate();
   const [overview, setOverview] = useState<DailyOverview | null>(null);
   const [busy, setBusy] = useState(false);
@@ -78,6 +78,10 @@ export function DailyHome() {
       {sync === "done" && <p className="muted small" aria-live="polite">{t("home.syncDone")}</p>}
       {sync === "failed" && <p className="error small" aria-live="polite">{t("home.syncFailed")}</p>}
       {overview.lastSyncAt && sync !== "done" && <p className="muted small" data-testid="daily-last-sync">{t("home.lastSync", { when: new Date(overview.lastSyncAt).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" }) })}{overview.autoSync && <> {t("home.autoSync")}</>}</p>}
+    </section>
+    <section className="card hub-teaser" data-testid="daily-more-training">
+      <p><strong>{t("practice:hub.more")}</strong> <span className="muted">{t("practice:hub.lede")}</span></p>
+      <Link className="btn" to="/practice">{t("practice:hub.title")}</Link>
     </section>
     <WeeklyProgress />
   </div>;
