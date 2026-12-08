@@ -205,6 +205,8 @@ export function TrainingBoard() {
 
   return (
     <div className="page train" data-testid="train-root">
+      <h1>{t("pageTitle")}</h1>
+      <p className="lede">{t("pageLede")}</p>
       <div className="train-toolbar">
         <label className="small">
           {t("selectExercise")}{" "}
@@ -226,7 +228,10 @@ export function TrainingBoard() {
             <optgroup label={t("poolGroup", { count: poolExercises.length })}>
               {poolOptionsForSelect(exerciseId).map((ex) => (
                 <option key={ex.id} value={ex.id}>
-                  {t("moveOptionPool", { number: ex.moveNumber, severity: ex.severity })}
+                  {t("moveOption", {
+                    number: ex.moveNumber,
+                    side: formatSideToMove(ex.sideToMove, locale),
+                  })}
                 </option>
               ))}
             </optgroup>

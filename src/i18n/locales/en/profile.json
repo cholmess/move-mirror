@@ -1,10 +1,10 @@
 {
   "title": "Progress",
-  "legacyMasteryTitle": "Beta mastery (legacy reference)",
-  "legacyMasteryHint": "This percentage mixed pattern confidence with practice. Coach v2 uses separate channels above.",
-  "legacyMasteryEstimate": "Legacy estimate",
-  "legacyDose": "Legacy dose (CCT v1)",
-  "subtitle": "Simple update from your verified exercise attempts. No opaque ML in this version.",
+  "legacyMasteryTitle": "Earlier measure (reference only)",
+  "legacyMasteryHint": "This percentage mixed confidence in the pattern with practice. Above we measure them separately.",
+  "legacyMasteryEstimate": "Earlier estimate",
+  "legacyDose": "Earlier training",
+  "subtitle": "How you are improving, from your verified exercise attempts.",
   "estimatedLevel": "Estimated level",
   "evidenceAmount": "Strength of evidence",
   "verifiedOk": "Good verified answers",
@@ -18,8 +18,8 @@
   "positionsValidation": "{{count}} validation positions",
   "attemptsCount": "{{count}} attempts",
   "recentEvolution": "Recent change",
-  "threeChannelsTitle": "Three separate channels",
-  "threeChannelsHint": "Exercise mastery changes only with verified attempts. Real games do not change it directly.",
+  "threeChannelsTitle": "Exercises and games, separately",
+  "threeChannelsHint": "Your exercise level only changes with verified attempts. Real games do not change it directly.",
   "exercisesLine": "Exercises: {{best}} best, {{acceptable}} good, {{imprecise}} imprecise, {{incorrect}} incorrect.",
   "realGamesLine": "Real games: {{label}}.",
   "pedagogyExposure": "Training exposure",
@@ -74,5 +74,7 @@
     "skippedProtected": "Protected (locked groups)",
     "skippedVerified": "Manual confirmations kept",
     "resolvedNow": "Resolved now"
-  }
+  },
+  "accountTitle": "Chess accounts and name",
+  "accountHint": "The Chess.com and Lichess usernames we use to fetch your games, and your display name."
 }

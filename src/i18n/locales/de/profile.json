@@ -1,10 +1,10 @@
 {
   "title": "Fortschritt",
-  "legacyMasteryTitle": "Beta-Beherrschung (Legacy-Referenz)",
-  "legacyMasteryHint": "Dieser Prozentsatz vermischte Musterkonfidenz mit Übung. Coach v2 nutzt getrennte Kanäle oben.",
-  "legacyMasteryEstimate": "Legacy-Schätzung",
-  "legacyDose": "Legacy-Dosis (CCT v1)",
-  "subtitle": "Ein klarer Überblick über deine bisherigen Übungen und deinen Fortschritt.",
+  "legacyMasteryTitle": "Frühere Messung (nur zur Orientierung)",
+  "legacyMasteryHint": "Dieser Prozentsatz mischte das Vertrauen in das Muster mit der Übung. Oben messen wir beides getrennt.",
+  "legacyMasteryEstimate": "Frühere Schätzung",
+  "legacyDose": "Früheres Training",
+  "subtitle": "Wie du vorankommst, anhand deiner verifizierten Übungsversuche.",
   "estimatedLevel": "Geschätztes Niveau",
   "evidenceAmount": "Stärke des Belegs",
   "verifiedOk": "Verifiziert und gut",
@@ -18,8 +18,8 @@
   "positionsValidation": "{{count}} Validierungsstellungen",
   "attemptsCount": "{{count}} Versuche",
   "recentEvolution": "Letzte Veränderung",
-  "threeChannelsTitle": "Drei getrennte Kanäle",
-  "threeChannelsHint": "Nur verifizierte Übungsversuche zählen für die Übungsbeherrschung. Echte Partien wirken dort nicht direkt ein.",
+  "threeChannelsTitle": "Übungen und Partien, getrennt",
+  "threeChannelsHint": "Dein Übungsniveau ändert sich nur mit verifizierten Versuchen. Echte Partien ändern es nicht direkt.",
   "exercisesLine": "Übungen: {{best}} beste, {{acceptable}} gut, {{imprecise}} unpräzise, {{incorrect}} falsch.",
   "realGamesLine": "Echte Partien: {{label}}.",
   "pedagogyExposure": "Trainingskontakt",
@@ -74,5 +74,7 @@
     "skippedProtected": "Geschützt (gesperrte Gruppen)",
     "skippedVerified": "Manuelle Bestätigungen beibehalten",
     "resolvedNow": "Jetzt aufgelöst"
-  }
+  },
+  "accountTitle": "Schachkonten und Name",
+  "accountHint": "Die Chess.com- und Lichess-Namen, mit denen wir deine Partien holen, und dein Anzeigename."
 }

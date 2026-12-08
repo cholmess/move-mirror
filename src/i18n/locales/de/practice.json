@@ -67,9 +67,9 @@
   "patternsTitle": "Meine Muster",
   "patternsBody": "Sieh, welche Fehler in deinen Partien wiederkehren, und wähle einen zum Üben.",
   "patternsStart": "Meine Muster ansehen",
-  "defenseTitle": "Unter Druck verteidigen",
-  "defenseBody": "Übe Verteidigungsstellungen gegen einen Gegner oder spiele eine ganze Partie.",
-  "defenseStart": "Verteidigung üben",
+  "defenseTitle": "Einem Angriff standhalten",
+  "defenseBody": "Spiele die Verteidigung gegen einen Gegner, der weiter angreift, aus einer Stellung oder in einer ganzen Partie.",
+  "defenseStart": "Verteidigend spielen",
   "hub": {
     "title": "Training",
     "lede": "Alle Trainingsarten an einem Ort. Wenn du nicht weißt, wo du anfangen sollst, mach die heutige Einheit.",
@@ -102,9 +102,9 @@
       "cta": "Durchgehen"
     },
     "defenseLab": {
-      "title": "Verteidigungslabor",
-      "body": "Erkenne die Drohung des Gegners und neutralisiere sie, bevor du deinen Plan fortsetzt.",
-      "cta": "Verteidigung üben"
+      "title": "Die Verteidigung finden",
+      "body": "Eine Stellung, eine Drohung: Lies sie Schritt für Schritt und wähle den Zug, der sie neutralisiert. Ohne Gegner und Uhr.",
+      "cta": "Verteidigung suchen"
     },
     "lesson": {
       "title": "Schachs, Schläge und Drohungen",

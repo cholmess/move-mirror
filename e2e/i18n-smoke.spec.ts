@@ -99,6 +99,8 @@ for (const locale of locales) {
       await page.goto("/train/guided");
       await expect(page.getByTestId("train-exercise-select")).toBeVisible();
       const before = await page.getByTestId("train-exercise-select").inputValue();
+      // The language selector lives in the account menu.
+      await page.locator(".nav-more > summary").click();
       await page.getByTestId("language-select").selectOption(other);
       await page.waitForFunction((lang) => document.documentElement.lang === lang, other, {
         timeout: 10_000,

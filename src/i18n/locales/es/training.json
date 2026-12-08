@@ -1,12 +1,12 @@
 {
   "exercisePrompt": "En la partida se jugó {{move}}. Busca una mejor opción: mira jaques, capturas y amenazas, y luego la respuesta más fuerte del rival.",
-  "selectExercise": "Ejercicio",
-  "coreGroup": "Núcleo ({{count}} · líneas completas)",
-  "poolGroup": "Ampliado ({{count}})",
+  "selectExercise": "Posición",
+  "coreGroup": "Recomendadas ({{count}})",
+  "poolGroup": "Más posiciones ({{count}})",
   "moveOption": "Jugada {{number}} ({{side}})",
   "moveOptionPool": "Jugada {{number}} · prioridad {{severity}}",
   "gameOnChesscom": "Partida en Chess.com",
-  "poolHint": "Banco ampliado — mejor jugada según análisis profundo; línea completa solo en ejercicios del núcleo.",
+  "poolHint": "En esta posición te mostramos la mejor jugada, pero no la línea completa.",
   "inGameYouPlayed": "En la partida se jugó {{move}}",
   "cctTitle": "Antes de mover",
   "optionsTitle": "Antes de decidirte, revisa tus opciones",
@@ -102,5 +102,7 @@
   "reflectionHintCheck": "este jaque de tu rival ({{reply}})",
   "reflectionHintCapture": "esta captura o recaptura de tu rival ({{reply}})",
   "reflectionHintForced": "la captura o jaque forzado más incómodo de tu rival",
-  "reflectionHintGeneric": "la respuesta más incómoda de tu rival ({{reply}})"
+  "reflectionHintGeneric": "la respuesta más incómoda de tu rival ({{reply}})",
+  "pageTitle": "Registrar mi razonamiento",
+  "pageLede": "Antes de mover, marca en el tablero los jaques, capturas y amenazas, tu jugada y la respuesta del rival. Así ves en qué paso se te escapa la idea."
 }

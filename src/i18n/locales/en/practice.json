@@ -67,9 +67,9 @@
   "patternsTitle": "My patterns",
   "patternsBody": "See which mistakes recur in your games and choose one to practice.",
   "patternsStart": "See my patterns",
-  "defenseTitle": "Defend under pressure",
-  "defenseBody": "Practice defensive positions against an opponent or play a complete game.",
-  "defenseStart": "Practice defense",
+  "defenseTitle": "Hold off an attack",
+  "defenseBody": "Play the defense against an opponent who keeps attacking, from a position or in a full game.",
+  "defenseStart": "Play on defense",
   "hub": {
     "title": "Train",
     "lede": "Every way to train, in one place. If you are not sure where to start, do today's session.",
@@ -102,9 +102,9 @@
       "cta": "Review"
     },
     "defenseLab": {
-      "title": "Defense lab",
-      "body": "Read your opponent's threat and neutralize it before you go on with your plan.",
-      "cta": "Practice defense"
+      "title": "Find the defense",
+      "body": "One position, one threat: read it step by step and choose the move that neutralizes it. No opponent, no clock.",
+      "cta": "Find the defense"
     },
     "lesson": {
       "title": "Checks, captures and threats",

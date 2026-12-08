@@ -29,6 +29,7 @@ const menuGroups = [
   { key: "gamesGroup", links: [
     { to: "/games", key: "games" },
     { to: "/import", key: "importGames" },
+    { to: "/profile#account", key: "accountLink" },
   ] },
   { key: "betaGroup", links: [
     { to: "/train/guided", key: "guidedTrain" },

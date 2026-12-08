@@ -1,12 +1,12 @@
 {
   "exercisePrompt": "In der Partie wurde {{move}} gespielt. Finde eine bessere Option: Suche Schach, Schlagzüge und Drohungen, dann die stärkste Antwort des Gegners.",
-  "selectExercise": "Übung",
-  "coreGroup": "Kern ({{count}} · volle Varianten)",
-  "poolGroup": "Erweitert ({{count}})",
+  "selectExercise": "Stellung",
+  "coreGroup": "Empfohlen ({{count}})",
+  "poolGroup": "Weitere Stellungen ({{count}})",
   "moveOption": "Zug {{number}} ({{side}})",
   "moveOptionPool": "Zug {{number}} · Priorität {{severity}}",
   "gameOnChesscom": "Partie auf Chess.com",
-  "poolHint": "Erweiterter Pool — bester Zug aus tiefer Analyse; volle Variante nur bei Kernübungen.",
+  "poolHint": "Für diese Stellung zeigen wir den besten Zug, aber nicht die ganze Variante.",
   "inGameYouPlayed": "In der Partie wurde {{move}} gespielt",
   "cctTitle": "Bevor du ziehst",
   "optionsTitle": "Prüfe deine Möglichkeiten, bevor du dich entscheidest",
@@ -102,5 +102,7 @@
   "reflectionHintCheck": "dieses Schach deines Gegners ({{reply}})",
   "reflectionHintCapture": "diesen Schlag oder diese Rücknahme deines Gegners ({{reply}})",
   "reflectionHintForced": "den unangenehmsten erzwungenen Schlag oder das erzwungene Schach deines Gegners",
-  "reflectionHintGeneric": "die unangenehmste Antwort deines Gegners ({{reply}})"
+  "reflectionHintGeneric": "die unangenehmste Antwort deines Gegners ({{reply}})",
+  "pageTitle": "Mein Denken festhalten",
+  "pageLede": "Markiere vor dem Ziehen Schachs, Schlagzüge und Drohungen auf dem Brett, dann deinen Zug und die Antwort des Gegners. So siehst du, bei welchem Schritt dir die Idee entgeht."
 }
