@@ -129,10 +129,10 @@ describe("pilot measurement", () => {
 });
 
 describe("authorized users list in the admin panel", () => {
-  async function post(pathname, { cookie, form = {}, origin } = {}) {
+  async function post(pathname, { cookie, form = {}, origin, headers = {} } = {}) {
     return fetch(base + pathname, {
       method: "POST", redirect: "manual",
-      headers: { ...(cookie ? { cookie } : {}), ...(origin ? { origin } : {}), "Content-Type": "application/x-www-form-urlencoded" },
+      headers: { ...(cookie ? { cookie } : {}), ...(origin ? { origin } : {}), ...headers, "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams(form).toString(),
     });
   }
@@ -193,6 +193,16 @@ describe("authorized users list in the admin panel", () => {
     expect((await call(`/join/${added.token}`)).status).toBe(403);
     const report = (await call("/api/admin/pilot", { cookie: admin.cookie })).body;
     expect(report.problemReports.some((r) => r.userId === added.user.id)).toBe(false);
+  });
+
+  it("accepts a real browser form POST under Referrer-Policy no-referrer (Origin: null)", async () => {
+    const res = await post("/admin/pilot/users", { cookie: admin.cookie, form: { name: "Olga" }, origin: "null", headers: { "sec-fetch-site": "same-origin" } });
+    expect(res.status).toBe(200);
+    const noFetchMeta = await post("/admin/pilot/users", { cookie: admin.cookie, form: { name: "Pia" }, origin: "null" });
+    expect(noFetchMeta.status).toBe(200);
+    const crossSite = await post("/admin/pilot/users", { cookie: admin.cookie, form: { name: "Evil" }, origin: "null", headers: { "sec-fetch-site": "cross-site" } });
+    expect(crossSite.status).toBe(403);
+    expect(app.registry.list().some((u) => u.displayName === "Evil")).toBe(false);
   });
 
   it("escapes names and notes", async () => {

@@ -658,8 +658,13 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
 
   /** Admin forms: refuse POSTs whose Origin (or Referer) is another site. SameSite=Lax already withholds the cookie. */
   function sameOrigin(req) {
-    const source = req.headers.origin ?? req.headers.referer;
-    if (!source) return true;
+    // Browsers send Sec-Fetch-Site whatever the Referrer-Policy; trust it first.
+    const site = req.headers["sec-fetch-site"];
+    if (site) return site === "same-origin" || site === "none";
+    // Under Referrer-Policy no-referrer a same-site form POST carries `Origin: null` and no Referer.
+    const origin = req.headers.origin && req.headers.origin !== "null" ? req.headers.origin : null;
+    const source = origin ?? req.headers.referer;
+    if (!source) return true; // SameSite=Lax already keeps the cookie off cross-site POSTs
     try { return new URL(source).host === req.headers.host; } catch { return false; }
   }
 
