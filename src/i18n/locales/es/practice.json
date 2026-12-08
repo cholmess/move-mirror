@@ -72,7 +72,6 @@
   "defenseStart": "Jugar defendiendo",
   "hub": {
     "title": "Entrenar",
-    "lede": "Todas las formas de entrenar en un solo lugar. Si no sabes por dónde empezar, haz la sesión de hoy.",
     "startHere": "Empieza aquí",
     "personal": {
       "title": "Hecho con tus partidas",
@@ -116,6 +115,39 @@
       "body": "Busca la mejor decisión en una posición, con pistas si las necesitas.",
       "cta": "Practicar"
     },
-    "more": "Más formas de entrenar"
+    "more": "Ahora no: ver otras formas de entrenar",
+    "moreHint": "Si hoy prefieres otra cosa, elige aquí. Lo recomendado de arriba sigue siendo lo que más te ayuda.",
+    "pick": {
+      "eyebrow": "Tu coach recomienda",
+      "whyFocus_one": "Esta semana trabajamos «{{name}}»: te pasó {{count}} vez en tus últimas partidas. La sesión mezcla ese tema con tus posiciones para repasar.",
+      "whyFocus_other": "Esta semana trabajamos «{{name}}»: te pasó {{count}} veces en tus últimas partidas. La sesión mezcla ese tema con tus posiciones para repasar.",
+      "whyDefault": "Repasas tus propios errores justo cuando estás por olvidarlos, más problemas cerca de tu nivel. Es lo que más rinde por minuto.",
+      "whyReview": "Ya hiciste la sesión de hoy. Revisar una partida reciente mientras la recuerdas es lo que más te enseña ahora.",
+      "whyDone": "Ya hiciste lo importante de hoy. La repetición funciona si es espaciada: vuelve mañana. Si igual quieres jugar, una partida de práctica no hace daño.",
+      "streak_one": "Llevas {{count}} día seguido: hoy lo mantienes",
+      "streak_other": "Llevas {{count}} días seguidos: hoy los mantienes",
+      "streakNone": "Hoy empieza tu racha",
+      "week": "Esta semana: {{done}} de {{target}} días",
+      "daily": {
+        "title": "Haz tu sesión de hoy",
+        "time": "Unos 20 minutos",
+        "cta": "Empezar ahora"
+      },
+      "resume": {
+        "title": "Termina tu sesión de hoy",
+        "time": "Te queda poco",
+        "cta": "Continuar"
+      },
+      "review": {
+        "title": "Revisa tu última partida",
+        "time": "Unos 3 minutos",
+        "cta": "Revisar ahora"
+      },
+      "done": {
+        "title": "Listo por hoy",
+        "cta": "Jugar una partida de práctica"
+      }
+    },
+    "otherWays": "Otras formas de entrenar"
   }
 }

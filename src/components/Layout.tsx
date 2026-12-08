@@ -13,13 +13,12 @@ const MY_GAME = ["/first", "/patterns", "/openings", "/contexts", "/strategy"];
 const TRAIN = ["/practice", "/train", "/sparring", "/defense", "/lesson", "/coach"];
 
 /**
- * Five places, ordered by the coaching loop: today's habit, every way to train, review after a game,
+ * Four places, ordered by the coaching loop: today (the coach's one recommendation plus every other way to train), review after a game,
  * what the games say about you, and whether it is working. The account menu keeps only the game
  * library, imports, features still in testing and the language.
  */
 const primary = [
-  { to: "/daily", key: "hoy", icon: "today", match: ["/daily"] },
-  { to: "/practice", key: "trainHub", icon: "train", match: TRAIN },
+  { to: "/daily", key: "hoy", icon: "today", match: ["/daily", ...TRAIN] },
   { to: "/review", key: "reviewShort", icon: "review", match: ["/review"] },
   { to: "/patterns", key: "myGame", icon: "mygame", match: MY_GAME },
   { to: "/profile", key: "progress", icon: "progress", match: ["/profile"] },

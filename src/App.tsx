@@ -3,7 +3,6 @@ import { AppProvider } from "./context/AppContext";
 import { LocaleHtmlSync } from "./components/LocaleHtmlSync";
 import { Layout } from "./components/Layout";
 import { CoachHome } from "./components/CoachHome";
-import { PracticeHome } from "./components/PracticeHome";
 import { PersonalPatterns } from "./components/PersonalPatterns";
 import { ContextsView } from "./components/ContextsView";
 import { StrategyView } from "./components/StrategyView";
@@ -37,7 +36,7 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Navigate to="/daily" replace />} />
-            <Route path="practice" element={<PracticeHome />} />
+            <Route path="practice" element={<Navigate to="/daily#more" replace />} />
             <Route path="first" element={<FirstFinding />} />
             <Route path="daily" element={<DailyHome />} />
             <Route path="daily/session/:sessionId" element={<DailySessionView />} />

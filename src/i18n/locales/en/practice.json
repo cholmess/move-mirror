@@ -72,7 +72,6 @@
   "defenseStart": "Play on defense",
   "hub": {
     "title": "Train",
-    "lede": "Every way to train, in one place. If you are not sure where to start, do today's session.",
     "startHere": "Start here",
     "personal": {
       "title": "Built from your games",
@@ -116,6 +115,39 @@
       "body": "Look for the best decision in a position, with hints if you need them.",
       "cta": "Practice"
     },
-    "more": "More ways to train"
+    "more": "Not now: see other ways to train",
+    "moreHint": "If you would rather do something else today, pick it here. The recommendation above is still what helps you most.",
+    "pick": {
+      "eyebrow": "Your coach recommends",
+      "whyFocus_one": "This week we work on “{{name}}”: it cost you {{count}} time in your recent games. The session mixes that theme with your positions due for review.",
+      "whyFocus_other": "This week we work on “{{name}}”: it cost you {{count}} times in your recent games. The session mixes that theme with your positions due for review.",
+      "whyDefault": "You review your own mistakes just before you would forget them, plus puzzles near your rating. It pays off most per minute.",
+      "whyReview": "You already did today's session. Reviewing a recent game while you still remember it is what teaches you most now.",
+      "whyDone": "You already did what matters today. Repetition works when it is spaced: come back tomorrow. If you still want to play, a practice game will not hurt.",
+      "streak_one": "{{count}}-day streak: keep it today",
+      "streak_other": "{{count}}-day streak: keep it today",
+      "streakNone": "Your streak starts today",
+      "week": "This week: {{done}} of {{target}} days",
+      "daily": {
+        "title": "Do today's session",
+        "time": "About 20 minutes",
+        "cta": "Start now"
+      },
+      "resume": {
+        "title": "Finish today's session",
+        "time": "Almost done",
+        "cta": "Continue"
+      },
+      "review": {
+        "title": "Review your last game",
+        "time": "About 3 minutes",
+        "cta": "Review now"
+      },
+      "done": {
+        "title": "Done for today",
+        "cta": "Play a practice game"
+      }
+    },
+    "otherWays": "Other ways to train"
   }
 }

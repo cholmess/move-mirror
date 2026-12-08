@@ -59,7 +59,7 @@ export function CoachWeekPlan({ onStart, busy }: { onStart: () => void; busy?: b
     </div>}
 
     <div className="btn-row">
-      <button type="button" className="btn primary" disabled={busy} onClick={onStart} data-testid="coach-plan-start">{t("plan.start")}</button>
+      <button type="button" className="btn" disabled={busy} onClick={onStart} data-testid="coach-plan-start">{t("plan.start")}</button>
       <Link className="btn ghost" to="/review">{t("plan.reviewCta")}</Link>
     </div>
     <p className="muted small">{t("plan.descriptive")}</p>

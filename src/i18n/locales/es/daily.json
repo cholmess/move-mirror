@@ -26,7 +26,9 @@
     "analysis": "Analizando partidas: {{done}} / {{total}}",
     "weeklyTitle": "Progreso semanal",
     "analysisRemaining_one": "Falta {{count}} partida por analizar. Ya puedes entrenar con las que están listas.",
-    "analysisRemaining_other": "Faltan {{count}} partidas por analizar. Ya puedes entrenar con las que están listas."
+    "analysisRemaining_other": "Faltan {{count}} partidas por analizar. Ya puedes entrenar con las que están listas.",
+    "weekHeading": "Tu semana",
+    "gamesTitle": "Tus partidas"
   },
   "session": {
     "progress": "{{current}} de {{total}}",

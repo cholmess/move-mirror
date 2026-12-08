@@ -72,7 +72,6 @@
   "defenseStart": "Verteidigend spielen",
   "hub": {
     "title": "Training",
-    "lede": "Alle Trainingsarten an einem Ort. Wenn du nicht weißt, wo du anfangen sollst, mach die heutige Einheit.",
     "startHere": "Hier anfangen",
     "personal": {
       "title": "Aus deinen Partien",
@@ -116,6 +115,39 @@
       "body": "Suche die beste Entscheidung in einer Stellung, mit Hinweisen, wenn du sie brauchst.",
       "cta": "Üben"
     },
-    "more": "Weitere Trainingsarten"
+    "more": "Jetzt nicht: andere Trainingsarten ansehen",
+    "moreHint": "Wenn du heute lieber etwas anderes machst, wähle es hier. Die Empfehlung oben hilft dir trotzdem am meisten.",
+    "pick": {
+      "eyebrow": "Dein Coach empfiehlt",
+      "whyFocus_one": "Diese Woche arbeiten wir an „{{name}}“: Das ist dir in deinen letzten Partien {{count}}-mal passiert. Die Einheit mischt dieses Thema mit deinen fälligen Stellungen.",
+      "whyFocus_other": "Diese Woche arbeiten wir an „{{name}}“: Das ist dir in deinen letzten Partien {{count}}-mal passiert. Die Einheit mischt dieses Thema mit deinen fälligen Stellungen.",
+      "whyDefault": "Du wiederholst deine eigenen Fehler kurz bevor du sie vergisst, dazu Aufgaben nahe deiner Wertung. Das bringt pro Minute am meisten.",
+      "whyReview": "Die heutige Einheit hast du schon gemacht. Eine frische Partie durchzugehen, solange du dich erinnerst, bringt dir jetzt am meisten.",
+      "whyDone": "Das Wichtigste für heute hast du erledigt. Wiederholung wirkt, wenn sie verteilt ist: Komm morgen wieder. Wenn du trotzdem spielen willst, schadet eine Übungspartie nicht.",
+      "streak_one": "{{count}} Tag in Folge: halte die Serie heute",
+      "streak_other": "{{count}} Tage in Folge: halte die Serie heute",
+      "streakNone": "Heute beginnt deine Serie",
+      "week": "Diese Woche: {{done}} von {{target}} Tagen",
+      "daily": {
+        "title": "Mach deine heutige Einheit",
+        "time": "Etwa 20 Minuten",
+        "cta": "Jetzt starten"
+      },
+      "resume": {
+        "title": "Beende deine heutige Einheit",
+        "time": "Fast geschafft",
+        "cta": "Weiter"
+      },
+      "review": {
+        "title": "Geh deine letzte Partie durch",
+        "time": "Etwa 3 Minuten",
+        "cta": "Jetzt durchgehen"
+      },
+      "done": {
+        "title": "Fertig für heute",
+        "cta": "Eine Übungspartie spielen"
+      }
+    },
+    "otherWays": "Weitere Trainingsarten"
   }
 }

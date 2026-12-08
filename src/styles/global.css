@@ -1235,5 +1235,26 @@ select {
 .hub-group-head h2 { margin: 0; }
 .hub-group-head p { margin: 0; }
 .hub-card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
-.hub-teaser { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; }
-.hub-teaser p { margin: 0; flex: 1 1 22rem; }
+.hub-teaser { margin: 0.5rem 0 1.5rem; }
+.coach-pick { border-color: var(--accent-dim); background: linear-gradient(160deg, rgba(110, 231, 183, 0.10), transparent 55%), var(--surface); padding: 1.6rem 1.8rem; }
+.coach-pick-eyebrow { margin: 0 0 0.3rem; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.coach-pick h2 { margin: 0 0 0.6rem; font-size: 1.6rem; }
+.coach-pick-why { margin: 0 0 0.9rem; max-width: 42rem; font-size: 1.02rem; }
+.coach-pick-facts { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0 0 1.2rem; }
+.coach-pick-facts li { font-size: 0.85rem; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 0.25rem 0.7rem; }
+.coach-pick .btn.primary { min-width: 12rem; }
+.hub-more { margin-top: 1.5rem; }
+.hub-more > summary { cursor: pointer; color: var(--muted); padding: 0.6rem 0; font-size: 0.95rem; }
+.hub-more[open] > summary { color: var(--text); }
+.hub-more .hub-group { margin-top: 1.2rem; }
+.hub-more .hub-group h2 { font-size: 1.05rem; margin: 0 0 0.2rem; }
+.hub-more .hub-group > p { margin: 0 0 0.5rem; }
+.hub-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0.5rem; }
+.hub-list a { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.75rem 0.9rem; border: 1px solid var(--border); border-radius: 12px; color: var(--text); text-decoration: none; height: 100%; }
+.hub-list a:hover { background: var(--surface2); }
+@media (max-width: 600px) {
+  .coach-pick { padding: 1.2rem 1.1rem; }
+  .coach-pick h2 { font-size: 1.35rem; }
+  .coach-pick .btn.primary, .coach-pick .btn { width: 100%; justify-content: center; }
+}
+.daily-week-heading { margin: 2.2rem 0 0.8rem; font-size: 1.15rem; color: var(--muted); font-weight: 600; }
