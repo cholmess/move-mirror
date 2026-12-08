@@ -28,7 +28,13 @@
     "analysisRemaining_one": "Falta {{count}} partida por analizar. Ya puedes entrenar con las que están listas.",
     "analysisRemaining_other": "Faltan {{count}} partidas por analizar. Ya puedes entrenar con las que están listas.",
     "weekHeading": "Tu semana",
-    "gamesTitle": "Tus partidas"
+    "gamesTitle": "Tus partidas",
+    "generalTitle": "Tu plan es general por ahora",
+    "generalBody": "Hasta que analicemos {{needed}} partidas tuyas entrenas con puzzles a tu nivel y fundamentos, sin inventarte debilidades. Llevas {{analyzed}}.",
+    "notebookCta": "Anotar una partida de tablero",
+    "scoresheetCta": "Foto de una planilla",
+    "foundationsCta": "Lección de fundamentos",
+    "bankMissingNoGames": "Todavía no hay puzzles cargados en el servidor. Mientras tanto, empieza con la lección de fundamentos o anota una partida."
   },
   "session": {
     "progress": "{{current}} de {{total}}",

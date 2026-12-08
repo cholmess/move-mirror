@@ -505,6 +505,10 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     const dailyService = createDailyService({
       store: createDailyStore(paths.daily),
       approxRating: () => gamesStore.readIdentity().approxRating ?? null,
+      hasOnlineAccount: () => {
+        const identity = gamesStore.readIdentity();
+        return (identity.chessComUsernames?.length ?? 0) + (identity.lichessUsernames?.length ?? 0) > 0;
+      },
       patterns: patternService,
       puzzleBankFile,
       evaluate: (body) => evaluate(body, AbortSignal.timeout(JOB_TIMEOUT_MS)),

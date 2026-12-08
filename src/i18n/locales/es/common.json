@@ -118,7 +118,15 @@
     "step3": "Tu primer hallazgo",
     "step3b": "Lo que se repite y tres posiciones tuyas.",
     "optional": "opcional",
-    "accountsHint": "Basta con una de las dos cuentas."
+    "accountsHint": "Basta con una de las dos cuentas.",
+    "offlineToggle": "No juego online: anotaré mis partidas de tablero",
+    "offlineHint": "Puedes empezar igual. Entrenas con puzzles a tu nivel y fundamentos, y anotas tus partidas de club con el cuaderno de tablero o una foto de la planilla.",
+    "startOffline": "Empezar",
+    "offlineTitle": "Listo para empezar",
+    "offlineBody": "Sin partidas online, tu plan empieza con puzzles a tu nivel y fundamentos. Cuando tengas {{count}} partidas tuyas analizadas, el plan pasa a ser personal.",
+    "noGamesFound": "No encontramos partidas de 5 minutos o más. Puedes empezar con puzzles y fundamentos, y anotar tus partidas de tablero.",
+    "offlineNotebook": "Anotar una partida",
+    "offlineTrain": "Empezar a entrenar"
   },
   "reportProblem": {
     "cta": "Reportar un problema",
