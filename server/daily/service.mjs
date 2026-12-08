@@ -21,7 +21,7 @@ import { isoWeek } from "../../shared/daily/metrics.js";
 import { planQuestions, checkPlanAnswers, planGrade, CONFIDENCE } from "../../shared/strategy/socratic.js";
 import { positionFacts, lineSan } from "../../shared/strategy/themes.js";
 import { buildCoachBrain } from "../../shared/coach/brain.js";
-import { buildFirstFinding } from "../../shared/coach/first-finding.js";
+import { buildFirstFinding, FIRST_RULES } from "../../shared/coach/first-finding.js";
 import { gameLevel, playerLevel, puzzleTarget } from "../../shared/coach/level.js";
 import { buildClaimFacts } from "../../shared/coach/claims.js";
 
@@ -33,7 +33,7 @@ const FOCUS_WEIGHT = 3;
 const isPlanCard = (card) => Boolean(card?.strategyTheme);
 const clip = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) || null : null);
 
-export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, patternIds = [], syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, strategyRows = null, strategySummary = null, approxRating = () => null, now = () => Date.now() }) {
+export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, patternIds = [], syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, strategyRows = null, strategySummary = null, approxRating = () => null, hasOnlineAccount = () => true, now = () => Date.now() }) {
   let bank = null;
 
   function loadBank() {
@@ -479,7 +479,9 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     return { date: today(), streak: streakDays(state.log, now()), dueCards: due, totalCards: Object.keys(state.cards).length,
       bank: { available: b.available, count: b.rows.length, source: b.source }, explain: explain.status(),
       session: last ? sessionView(last.id) : null, finishedToday: todays.some(s => s.finishedAt && s.kind !== "first"), pendingReviews, first: state.first ?? null,
-      analysis: patterns.summary().job, lastSyncAt: lastSyncAt(), autoSync };
+      analysis: patterns.summary().job, lastSyncAt: lastSyncAt(), autoSync,
+      // Until this many games are analysed the plan is general: puzzles and foundations, never an invented weakness.
+      games: { analyzed: patterns.summary().analyzedGames ?? 0, needed: FIRST_RULES.minGames, online: hasOnlineAccount() } };
   }
 
   function weekly() {

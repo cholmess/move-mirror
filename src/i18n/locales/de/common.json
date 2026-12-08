@@ -118,7 +118,15 @@
     "step3": "Deine erste Erkenntnis",
     "step3b": "Was sich wiederholt, und drei deiner Stellungen.",
     "optional": "freiwillig",
-    "accountsHint": "Eines der beiden Konten reicht."
+    "accountsHint": "Eines der beiden Konten reicht.",
+    "offlineToggle": "Ich spiele nicht online: Ich erfasse meine Brettpartien",
+    "offlineHint": "Du kannst trotzdem anfangen. Du trainierst mit Aufgaben auf deinem Niveau und Grundlagen und erfasst deine Vereinspartien mit dem Brett-Notizbuch oder einem Foto des Partieformulars.",
+    "startOffline": "Loslegen",
+    "offlineTitle": "Bereit zum Start",
+    "offlineBody": "Ohne Online-Partien beginnt dein Plan mit Aufgaben auf deinem Niveau und Grundlagen. Sobald {{count}} deiner Partien analysiert sind, wird der Plan persönlich.",
+    "noGamesFound": "Wir haben keine Partien ab 5 Minuten gefunden. Du kannst mit Aufgaben und Grundlagen anfangen und deine Brettpartien erfassen.",
+    "offlineNotebook": "Partie erfassen",
+    "offlineTrain": "Training starten"
   },
   "reportProblem": {
     "cta": "Problem melden",

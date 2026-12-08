@@ -146,7 +146,8 @@
       "done": {
         "title": "Fertig für heute",
         "cta": "Eine Übungspartie spielen"
-      }
+      },
+      "whyGeneral": "Aufgaben nahe deinem Niveau. Sobald du eigene Partien erfasst, wiederholst du auch deine eigenen Fehler."
     },
     "otherWays": "Weitere Trainingsarten"
   }

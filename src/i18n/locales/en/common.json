@@ -118,7 +118,15 @@
     "step3": "Your first finding",
     "step3b": "What repeats, and three of your positions.",
     "optional": "optional",
-    "accountsHint": "One of the two accounts is enough."
+    "accountsHint": "One of the two accounts is enough.",
+    "offlineToggle": "I don't play online: I'll record my over-the-board games",
+    "offlineHint": "You can start anyway. You train with puzzles at your level and fundamentals, and record your club games with the board notebook or a photo of the scoresheet.",
+    "startOffline": "Start",
+    "offlineTitle": "Ready to start",
+    "offlineBody": "Without online games, your plan starts with puzzles at your level and fundamentals. Once {{count}} of your own games are analysed, the plan becomes personal.",
+    "noGamesFound": "We found no games of 5 minutes or more. You can start with puzzles and fundamentals, and record your over-the-board games.",
+    "offlineNotebook": "Record a game",
+    "offlineTrain": "Start training"
   },
   "reportProblem": {
     "cta": "Report a problem",

@@ -3,18 +3,22 @@ import { useTranslation } from "react-i18next";
 import { fetchJobs, updateIdentity } from "../api/gamesClient";
 import { startOnboardingImport } from "../api/sessionClient";
 import { fetchPatterns } from "../api/patternsClient";
+import { FIRST_RULES } from "@shared/coach/first-finding.js";
 import type { ImportJob } from "../types/games";
 import { BrandMark } from "./BrandMark";
 import { LanguageSelector } from "./LanguageSelector";
 
 const TERMINAL = new Set(["completed", "completed_with_errors", "failed", "cancelled", "awaiting_review"]);
 const PACES = ["blitz", "rapid", "classical"] as const;
+const FIRST_MIN_GAMES = FIRST_RULES.minGames;
 
 export function Onboarding({ displayName: initialName, onDone }: { displayName: string; onDone: () => void }) {
   const { t } = useTranslation(["common", "errors"]);
   const [displayName, setDisplayName] = useState(initialName);
   const [chessCom, setChessCom] = useState("");
   const [lichess, setLichess] = useState("");
+  // Over-the-board players without Chess.com or Lichess start with puzzles and fundamentals, and record games later.
+  const [offline, setOffline] = useState(false);
   const [rating, setRating] = useState("");
   const [pace, setPace] = useState<(typeof PACES)[number]>("rapid");
   const [error, setError] = useState<string | null>(null);
@@ -42,13 +46,13 @@ export function Onboarding({ displayName: initialName, onDone }: { displayName: 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setError(null);
-    if (!chessCom.trim() && !lichess.trim()) return setError(t("pilot.needAccount"));
+    if (!offline && !chessCom.trim() && !lichess.trim()) return setError(t("pilot.needAccount"));
     setBusy(true);
     try {
       await updateIdentity({
         displayName: displayName.trim(),
-        chessComUsernames: chessCom.trim() ? [chessCom.trim()] : [],
-        lichessUsernames: lichess.trim() ? [lichess.trim()] : [],
+        chessComUsernames: !offline && chessCom.trim() ? [chessCom.trim()] : [],
+        lichessUsernames: !offline && lichess.trim() ? [lichess.trim()] : [],
         approxRating: rating.trim() ? Number(rating) : null,
         usualTimeControl: pace,
       });
@@ -67,6 +71,8 @@ export function Onboarding({ displayName: initialName, onDone }: { displayName: 
   const remaining = analysis ? Math.max(0, analysis.eligible - analysis.analyzed) : null;
   // The first stop after onboarding is the first finding from the player's own games.
   const goToDaily = () => { window.history.replaceState(null, "", "/first"); onDone(); };
+  const goTo = (path: string) => { window.history.replaceState(null, "", path); onDone(); };
+  const noGames = jobIds !== null && (jobIds.length === 0 || (done && analysis !== null && analysis.eligible === 0));
 
   const step = jobIds === null ? 1 : 2;
   return (
@@ -90,6 +96,11 @@ export function Onboarding({ displayName: initialName, onDone }: { displayName: 
             <label className="field field-wide" htmlFor="ob-name"><span>{t("pilot.displayName")}</span>
               <input id="ob-name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required maxLength={60} />
             </label>
+            <label className="check-field field-wide onboard-offline" htmlFor="ob-offline">
+              <input id="ob-offline" type="checkbox" checked={offline} onChange={(e) => setOffline(e.target.checked)} data-testid="onboarding-offline" />
+              <span>{t("pilot.offlineToggle")}</span>
+            </label>
+            {offline ? <p className="muted small field-wide field-note">{t("pilot.offlineHint")}</p> : <>
             <label className="field" htmlFor="ob-chesscom"><span>{t("pilot.chessCom")}</span>
               <input id="ob-chesscom" value={chessCom} onChange={(e) => setChessCom(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={60} />
             </label>
@@ -97,6 +108,7 @@ export function Onboarding({ displayName: initialName, onDone }: { displayName: 
               <input id="ob-lichess" value={lichess} onChange={(e) => setLichess(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={60} />
             </label>
             <p className="muted small field-wide field-note">{t("pilot.accountsHint")}</p>
+            </>}
             <label className="field" htmlFor="ob-rating"><span>{t("pilot.rating")} <em className="muted">({t("pilot.optional")})</em></span>
               <input id="ob-rating" type="number" inputMode="numeric" min={100} max={3500} step={50} value={rating} onChange={(e) => setRating(e.target.value)} />
             </label>
@@ -116,12 +128,12 @@ export function Onboarding({ displayName: initialName, onDone }: { displayName: 
               </ul>
             </details>
             {error && <p className="error field-wide" role="alert">{error}</p>}
-            <button className="btn primary field-wide onboard-submit" type="submit" disabled={busy}>{t("pilot.start")}</button>
+            <button className="btn primary field-wide onboard-submit" type="submit" disabled={busy}>{t(offline ? "pilot.startOffline" : "pilot.start")}</button>
           </form>
         ) : (
           <div aria-live="polite">
-            <h2>{t("pilot.importTitle")}</h2>
-            {jobIds.length === 0 && <p className="muted">{t("pilot.importNone")}</p>}
+            <h2>{t(jobIds.length === 0 ? "pilot.offlineTitle" : "pilot.importTitle")}</h2>
+            {jobIds.length === 0 && <p data-testid="onboarding-offline-plan">{t("pilot.offlineBody", { count: FIRST_MIN_GAMES })}</p>}
             <ul>
               {jobs.map((job) => (
                 <li key={job.id}>
@@ -137,7 +149,12 @@ export function Onboarding({ displayName: initialName, onDone }: { displayName: 
                 {remaining > 0 && <> {t("pilot.analysisRemaining", { count: remaining })}</>}
               </p>
             )}
-            {ready
+            {noGames && jobIds.length > 0 && <p className="small" data-testid="onboarding-no-games">{t("pilot.noGamesFound")}</p>}
+            {noGames && !ready && <div className="btn-row">
+              <button className="btn primary" type="button" onClick={() => goTo("/daily")} data-testid="onboarding-train">{t("pilot.offlineTrain")}</button>
+              <button className="btn" type="button" onClick={() => goTo("/import/manual")} data-testid="onboarding-notebook">{t("pilot.offlineNotebook")}</button>
+            </div>}
+            {noGames && !ready ? null : ready
               ? <button className="btn primary" type="button" onClick={goToDaily} data-testid="onboarding-daily">{t("pilot.continue")}</button>
               : <button className="btn primary" type="button" onClick={onDone} disabled={!done && jobIds.length > 0}>{t("pilot.continueHome")}</button>}
             {!done && jobIds.length > 0 && <button className="btn ghost" type="button" onClick={onDone}>{t("pilot.continueAnyway")}</button>}

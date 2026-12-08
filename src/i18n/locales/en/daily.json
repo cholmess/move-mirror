@@ -28,7 +28,13 @@
     "analysisRemaining_one": "{{count}} game is still waiting for analysis. You can already train with the ones that are ready.",
     "analysisRemaining_other": "{{count}} games are still waiting for analysis. You can already train with the ones that are ready.",
     "weekHeading": "Your week",
-    "gamesTitle": "Your games"
+    "gamesTitle": "Your games",
+    "generalTitle": "Your plan is general for now",
+    "generalBody": "Until we have analysed {{needed}} of your games you train with puzzles at your level and fundamentals, without inventing weaknesses. You have {{analyzed}}.",
+    "notebookCta": "Record an over-the-board game",
+    "scoresheetCta": "Photo of a scoresheet",
+    "foundationsCta": "Fundamentals lesson",
+    "bankMissingNoGames": "No puzzles are loaded on the server yet. Meanwhile, start with the fundamentals lesson or record a game."
   },
   "session": {
     "progress": "{{current}} / {{total}}",

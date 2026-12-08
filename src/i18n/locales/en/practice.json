@@ -146,7 +146,8 @@
       "done": {
         "title": "Done for today",
         "cta": "Play a practice game"
-      }
+      },
+      "whyGeneral": "Puzzles close to your level. Once you record your own games, you will also review your own mistakes."
     },
     "otherWays": "Other ways to train"
   }

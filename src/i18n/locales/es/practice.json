@@ -146,7 +146,8 @@
       "done": {
         "title": "Listo por hoy",
         "cta": "Jugar una partida de práctica"
-      }
+      },
+      "whyGeneral": "Puzzles cerca de tu nivel. Cuando anotes partidas tuyas, también repasarás tus propios errores."
     },
     "otherWays": "Otras formas de entrenar"
   }

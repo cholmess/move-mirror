@@ -25,7 +25,7 @@ export function CoachPick({ overview }: { overview: DailyOverview }) {
   const why = kind === "daily" || kind === "resume"
     ? focusName && plan?.focus
       ? t("hub.pick.whyFocus", { name: focusName, count: plan.focus.why.errors })
-      : t("hub.pick.whyDefault")
+      : (overview.games?.analyzed ?? 1) === 0 ? t("hub.pick.whyGeneral") : t("hub.pick.whyDefault")
     : kind === "review" ? t("hub.pick.whyReview") : t("hub.pick.whyDone");
 
   return <section className={`card coach-pick coach-pick-${kind}`} data-testid="coach-pick" data-kind={kind}>

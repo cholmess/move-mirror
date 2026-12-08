@@ -69,4 +69,20 @@ describe("onboarding import", () => {
     expect(backgroundChessCom).toHaveLength(1);
     expect(backgroundChessCom[0].summary.newCanonicalGames).toBe(10);
   });
+
+  it("lets an over-the-board player start without Chess.com or Lichess", async () => {
+    const added = app.registry.add({ displayName: "Otto" });
+    const res = await fetch(`${base}/join/${added.token}`, { redirect: "manual" });
+    const otto = res.headers.get("set-cookie").split(";")[0];
+    const as = (p, init = {}) => fetch(base + p, { ...init, headers: { cookie: otto, "Content-Type": "application/json", ...(init.headers ?? {}) } });
+    const patched = await as("/api/player-identity", { method: "PATCH", body: JSON.stringify({ displayName: "Otto", chessComUsernames: [], lichessUsernames: [], approxRating: 1200 }) });
+    expect(patched.status).toBe(200);
+    const started = await (await as("/api/onboarding/import", { method: "POST" })).json();
+    expect(started.jobIds).toEqual([]);
+    expect((await (await as("/api/player-identity")).json()).onboardedAt).toBeTruthy();
+    const overview = await (await as("/api/daily")).json();
+    expect(overview.games).toEqual({ analyzed: 0, needed: 10, online: false });
+    const session = await as("/api/daily/session", { method: "POST", body: "{}" });
+    expect(session.status).toBeLessThan(500);
+  });
 });

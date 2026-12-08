@@ -28,7 +28,13 @@
     "analysisRemaining_one": "{{count}} Partie wartet noch auf die Analyse. Mit den fertigen kannst du schon trainieren.",
     "analysisRemaining_other": "{{count}} Partien warten noch auf die Analyse. Mit den fertigen kannst du schon trainieren.",
     "weekHeading": "Deine Woche",
-    "gamesTitle": "Deine Partien"
+    "gamesTitle": "Deine Partien",
+    "generalTitle": "Dein Plan ist vorerst allgemein",
+    "generalBody": "Bis {{needed}} deiner Partien analysiert sind, trainierst du mit Aufgaben auf deinem Niveau und Grundlagen, ohne erfundene Schwächen. Bisher: {{analyzed}}.",
+    "notebookCta": "Brettpartie erfassen",
+    "scoresheetCta": "Foto eines Partieformulars",
+    "foundationsCta": "Grundlagen-Lektion",
+    "bankMissingNoGames": "Auf dem Server sind noch keine Aufgaben geladen. Starte so lange mit der Grundlagen-Lektion oder erfasse eine Partie."
   },
   "session": {
     "progress": "{{current}} von {{total}}",
