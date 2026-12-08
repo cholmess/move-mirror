@@ -1,6 +1,6 @@
 {
   "title": "Checks, captures, and threats in 20–30 seconds",
-  "subtitle": "Real positions from {{username}} — the solution is not shown here.",
+  "subtitle": "Positions from real games. The solution is not shown here.",
   "stepLabel": "Step {{order}} · {{title}}",
   "step1Title": "Checks",
   "step1Body": "Before you move in a non-trivial position, ask: do I have a useful check? If you already have a candidate, what check does your opponent have right after?",
@@ -18,7 +18,7 @@
   "step5Body": "Only then confirm your move. At your level, a hostile one- or two-move line matters more than a long pretty variation you did not refute.",
   "step5Checklist1": "Does my move survive my opponent’s best forced reply?",
   "step5Checklist2": "Did I consider checks and captures before a quiet plan?",
-  "positionFromGame": "Position from your game (move {{moveNumber}}) —",
+  "positionFromGame": "Position from a real game (move {{moveNumber}}) —",
   "viewOnChesscom": "view on Chess.com",
   "markComplete": "Mark lesson complete",
   "completedOn": "Lesson completed on {{date}}",

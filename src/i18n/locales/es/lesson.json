@@ -1,6 +1,6 @@
 {
   "title": "Jaques, capturas y amenazas en 20–30 segundos",
-  "subtitle": "Posiciones reales de {{username}} — aquí no se muestra la solución.",
+  "subtitle": "Posiciones de partidas reales. Aquí no se muestra la solución.",
   "stepLabel": "Paso {{order}} · {{title}}",
   "step1Title": "Jaques",
   "step1Body": "Antes de mover en una posición no trivial, pregúntate: ¿tengo un jaque útil? Si ya tienes un candidato, ¿qué jaque tiene tu rival justo después?",
@@ -18,7 +18,7 @@
   "step5Body": "Solo entonces confirma tu jugada. A tu nivel, una línea hostil de una o dos jugadas importa más que una variación larga y bonita que no refutaste.",
   "step5Checklist1": "¿Mi jugada aguanta la mejor respuesta forzada de mi rival?",
   "step5Checklist2": "¿Consideré jaques y capturas antes de un plan tranquilo?",
-  "positionFromGame": "Posición de tu partida (jugada {{moveNumber}}) —",
+  "positionFromGame": "Posición de una partida real (jugada {{moveNumber}}) —",
   "viewOnChesscom": "ver en Chess.com",
   "markComplete": "Marcar lección completada",
   "completedOn": "Lección completada el {{date}}",

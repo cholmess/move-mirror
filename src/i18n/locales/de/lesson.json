@@ -1,6 +1,6 @@
 {
   "title": "Schach, Schlagzüge und Drohungen in 20–30 Sekunden",
-  "subtitle": "Echte Stellungen von {{username}} — die Lösung wird hier nicht gezeigt.",
+  "subtitle": "Stellungen aus echten Partien. Die Lösung wird hier nicht gezeigt.",
   "stepLabel": "Schritt {{order}} · {{title}}",
   "step1Title": "Schach",
   "step1Body": "Bevor du in einer nicht trivialen Stellung ziehst, frag dich: Habe ich ein nützliches Schach? Wenn du schon einen Kandidat hast: Welches Schach hat dein Gegner direkt danach?",
@@ -18,7 +18,7 @@
   "step5Body": "Erst dann bestätigst du deinen Zug. Auf deinem Niveau zählt eine ein- bis zweizügige Gegnervariante mehr als eine lange schöne Linie, die du nicht geprüft hast.",
   "step5Checklist1": "Hält mein Zug der besten erzwungenen Antwort meines Gegners stand?",
   "step5Checklist2": "Habe ich Schach und Schlagzüge bedacht, bevor ich einen ruhigen Plan spiele?",
-  "positionFromGame": "Stellung aus deiner Partie (Zug {{moveNumber}}) —",
+  "positionFromGame": "Stellung aus einer echten Partie (Zug {{moveNumber}}) —",
   "viewOnChesscom": "auf Chess.com ansehen",
   "markComplete": "Lektion als abgeschlossen markieren",
   "completedOn": "Lektion abgeschlossen am {{date}}",
