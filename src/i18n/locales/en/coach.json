@@ -5,11 +5,11 @@
   "learnTodayHeading": "What you'll learn",
   "learnToday": "After choosing a candidate, rebuild the position and find the most forcing reply before committing.",
   "applyRulePreview": "Signal: when an important piece changes square, look for captures and checks on that piece.",
-  "evidenceHeading": "Evidence (separate channels)",
+  "evidenceHeading": "How we measure what you learn",
   "evidencePractice": "Practice: success with fewer hints on guided positions.",
-  "evidenceGeneralization": "Generalization: first attempt on unseen positions (server-protected holdout).",
-  "evidenceTransfer": "Transfer: events in 10+0 games after v2 dose (when volume allows).",
-  "evidenceNote": "One correct move is not mastery. Legacy bundle exposure may be unknown.",
+  "evidenceGeneralization": "New positions: your first attempt on positions we did not teach you.",
+  "evidenceTransfer": "Your games: what happens in 10+0 games played after the training, once there are enough.",
+  "evidenceNote": "One correct move does not mean you have mastered it.",
   "sessionDuration": "Estimated duration: {{minutes}} minutes",
   "startSession": "Continue coach session",
   "continueSession": "Resume session",
@@ -25,9 +25,9 @@
   "learningChannels": "Learning evidence",
   "channelHints": "Max hint level used: {{level}}",
   "channelPractice": "Practice (1st attempt): {{value}}",
-  "channelHoldout": "Generalization (holdout): {{value}}",
+  "channelHoldout": "New positions: {{value}}",
   "channelRetention": "Retention scheduled: {{date}}",
-  "holdoutExposureNote": "Holdout never sends the solution before your answer. Prior exposure to the exercise corpus may be uncertain.",
+  "holdoutExposureNote": "You do not see the solution for this position until you answer.",
   "holdoutRevealGeneric": "Response recorded. Comparative feedback appears only after you close your attempt.",
   "phaseSignal": "Training signal: when an important piece changes square, rebuild and look for captures and checks on that square before committing.",
   "phaseContrastSafe": "Safe contrast: play a candidate that, in verified reference, does not allow an immediate capture on the moved piece.",
@@ -50,17 +50,17 @@
   "retentionScheduled": "scheduled: {{date}}",
   "coachDoseReady": "training complete since {{date}}",
   "coachDosePending": "finish the training to start measuring",
-  "hypothesesTitle": "Tentative hypotheses (not a diagnosis)",
-  "hypothesisLine": "Branch {{branch}}",
+  "hypothesesTitle": "What we think is happening (not confirmed yet)",
+  "hypothesisLine": "Possible cause: {{branch}}",
   "hypothesis": {
-    "consistent": "Self-report and short task align (tentative hypothesis).",
-    "contradicted": "Self-report and short task disagree (tentative hypothesis).",
-    "tentative": "Tentative hypothesis; needs more evidence."
+    "consistent": "What you said and what you played match.",
+    "contradicted": "What you said and what you played do not match.",
+    "tentative": "We need more attempts to confirm it."
   },
   "realGamesChannelNote": "Only counts games played after you complete the training.",
   "phaseRetentionCandidate": "Retention: play your candidate with no hints.",
   "phaseRetentionReply": "Retention: find the most awkward opponent reply.",
-  "phaseRetentionComplete": "Retention logged. Close to update evidence and v2 dose.",
+  "phaseRetentionComplete": "Review logged. Close the session to update your progress.",
   "feedbackContrastTrySafe": "Try the safe reference alternative (queen pawn capture).",
   "feedbackContrastSafeOk": "Safe contrast: no immediate capture on the queen on e4.",
   "feedbackRetentionOk": "Retention: first attempt logged without hints.",
@@ -85,7 +85,7 @@
   "phaseExitRule": "Pick the rule you'll use in your next game:",
   "exitRuleA": "After moving an important piece, I first look for captures and checks on that square.",
   "exitRuleB": "I don't commit until I imagine a concrete hostile reply.",
-  "phaseSummary": "v2 session logged. See evidence channels below. Retention due in 7–14 days.",
+  "phaseSummary": "Session logged. See your progress below. In 7 to 14 days we will ask you for a review.",
   "phaseRetentionScheduled": "Retention pending when you return.",
   "feedbackFoundReply": "You found the key reply.",
   "feedbackTryAgain": "Try another capture or check on the active piece.",
@@ -95,7 +95,7 @@
   "feedbackSafeCandidate": "Solid candidate: survives the first hostile check in the reference.",
   "feedbackExploreMixed": "Logged: check whether the candidate allows an immediate capture.",
   "feedbackPracticeDone": "Practice logged. Next: independent check.",
-  "feedbackHoldoutOk": "First holdout attempt recorded.",
+  "feedbackHoldoutOk": "First attempt on a new position logged.",
   "feedbackHoldoutPartial": "First attempt recorded; see comparative reveal.",
   "plan": {
     "eyebrow": "Your coach",
@@ -148,13 +148,13 @@
         "maintenance": "Space practice and check that learning holds."
       },
       "reason": {
-        "contradicted_hypothesis": "Evidence contradicted the working hypothesis, so the next probe changes target.",
-        "holdout_failed": "The skill did not generalize to the blind position.",
+        "contradicted_hypothesis": "What we saw does not confirm the cause we assumed, so the next test looks for another one.",
+        "holdout_failed": "It does not work yet in a position you had not seen.",
         "generalized_and_transfer_improved": "Generalization occurred and later recurrence is lower; this is descriptive, not causal.",
         "generalized_without_transfer": "Generalization occurred, but later recurrence did not decrease.",
         "generalized_transfer_pending": "Generalization occurred; there are not enough later games yet.",
-        "holdout_required": "The hypothesis remains open until a blind check is completed.",
-        "hypothesis_required": "We first need a testable hypothesis grounded in your reasoning."
+        "holdout_required": "It still needs checking in a position you have not seen.",
+        "hypothesis_required": "First we need to understand how you reason in these positions."
       }
     }
   }

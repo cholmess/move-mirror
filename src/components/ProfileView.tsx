@@ -25,6 +25,7 @@ import {
 import type { SupportedLocale } from "../i18n/types";
 import { TechnicalDetails, TechnicalRow } from "./TechnicalDetails";
 import { CoachProgressPanel } from "./CoachProgressPanel";
+import { ValidationLedgerCard } from "./ValidationLedgerCard";
 
 const SKILL_I18N: Record<string, { name: string; desc: string }> = {
   "cct-opponent-refutation": { name: "dashboard:skill1Name", desc: "dashboard:skill1Desc" },
@@ -261,6 +262,8 @@ export function ProfileView() {
           </ul>
         )}
       </section>
+
+      <ValidationLedgerCard />
 
       <details className="card profile-account" id="account" open={location.hash === "#account"} data-testid="profile-account">
         <summary>{t("accountTitle")}</summary>
