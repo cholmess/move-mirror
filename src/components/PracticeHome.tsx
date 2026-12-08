@@ -1,49 +1,92 @@
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { DailyHero } from "./DailyHome";
+import { fetchDailyOverview, fetchWeeklyPlan, startDailySession, type DailyOverview, type WeeklyPlan } from "../api/dailyClient";
+import { chooseCoachPick } from "../domain/coachPick";
 
-type HubCard = { title: string; body: string; cta: string; to: string; testId: string; startHere?: boolean };
+type Option = { title: string; body: string; to: string; testId: string };
+
+function CoachPick() {
+  const { t } = useTranslation(["practice", "patterns"]);
+  const navigate = useNavigate();
+  const [overview, setOverview] = useState<DailyOverview | null>(null);
+  const [plan, setPlan] = useState<WeeklyPlan | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    fetchDailyOverview().then(setOverview).catch(() => setOverview(null));
+    fetchWeeklyPlan().then(setPlan).catch(() => setPlan(null));
+  }, []);
+  if (!overview) return null;
+
+  const kind = chooseCoachPick(overview);
+  const focusName = plan?.focus ? t(`patterns:catalog.${plan.focus.patternId}.title`) : null;
+  const days = plan?.commitments.trainingDays;
+  async function startSession() {
+    setBusy(true);
+    try { const s = await startDailySession(); navigate(`/daily/session/${s.id}`); } finally { setBusy(false); }
+  }
+
+  const why = kind === "daily" || kind === "resume"
+    ? focusName && plan?.focus
+      ? t("hub.pick.whyFocus", { name: focusName, count: plan.focus.why.errors })
+      : t("hub.pick.whyDefault")
+    : kind === "review" ? t("hub.pick.whyReview") : t("hub.pick.whyDone");
+
+  return <section className={`card coach-pick coach-pick-${kind}`} data-testid="coach-pick" data-kind={kind}>
+    <p className="coach-pick-eyebrow">{t("hub.pick.eyebrow")}</p>
+    <h2>{t(`hub.pick.${kind}.title`)}</h2>
+    <p className="coach-pick-why">{why}</p>
+    <ul className="coach-pick-facts">
+      {kind !== "done" && <li>{t(`hub.pick.${kind}.time`)}</li>}
+      {(kind === "daily" || kind === "resume") && <li>{overview.streak ? t("hub.pick.streak", { count: overview.streak }) : t("hub.pick.streakNone")}</li>}
+      {days && <li>{t("hub.pick.week", { done: Math.min(days.done, days.target), target: days.target })}</li>}
+    </ul>
+    <div className="btn-row">
+      {(kind === "daily" || kind === "resume") && <button type="button" className="btn primary" disabled={busy} onClick={() => void startSession()} data-testid="coach-pick-start">{t(`hub.pick.${kind}.cta`)}</button>}
+      {kind === "review" && <Link className="btn primary" to="/review" data-testid="coach-pick-start">{t("hub.pick.review.cta")}</Link>}
+      {kind === "done" && <Link className="btn" to="/sparring" data-testid="coach-pick-start">{t("hub.pick.done.cta")}</Link>}
+    </div>
+  </section>;
+}
 
 /**
- * "Entrenar": every way to train, grouped by where the material comes from, so a player can find
- * defense, sparring and lessons without opening the account menu.
+ * "Entrenar": the coach recommends one thing; every other way to train stays one tap away but folded,
+ * so choosing is optional rather than the first job.
  */
 export function PracticeHome() {
   const { t } = useTranslation("practice");
-  const groups: { key: string; cards: HubCard[] }[] = [
-    { key: "personal", cards: [
-      { title: t("patternsTitle"), body: t("patternsBody"), cta: t("patternsStart"), to: "/patterns", testId: "hub-patterns" },
-      { title: t("hub.coach.title"), body: t("hub.coach.body"), cta: t("hub.coach.cta"), to: "/coach", testId: "hub-coach" },
-      { title: t("hub.review.title"), body: t("hub.review.body"), cta: t("hub.review.cta"), to: "/review", testId: "hub-review" },
+  const groups: { key: string; options: Option[] }[] = [
+    { key: "personal", options: [
+      { title: t("patternsTitle"), body: t("patternsBody"), to: "/patterns", testId: "hub-patterns" },
+      { title: t("hub.coach.title"), body: t("hub.coach.body"), to: "/coach", testId: "hub-coach" },
+      { title: t("hub.review.title"), body: t("hub.review.body"), to: "/review", testId: "hub-review" },
     ] },
-    { key: "play", cards: [
-      { title: t("play"), body: t("playBody"), cta: t("playStart"), to: "/sparring", testId: "hub-sparring" },
-      { title: t("defenseTitle"), body: t("defenseBody"), cta: t("defenseStart"), to: "/sparring?topic=defense", testId: "hub-sparring-defense" },
-      { title: t("closed"), body: t("closedBody"), cta: t("closedStart"), to: "/sparring?topic=plans", testId: "hub-sparring-plans" },
+    { key: "play", options: [
+      { title: t("play"), body: t("playBody"), to: "/sparring", testId: "hub-sparring" },
+      { title: t("defenseTitle"), body: t("defenseBody"), to: "/sparring?topic=defense", testId: "hub-sparring-defense" },
+      { title: t("closed"), body: t("closedBody"), to: "/sparring?topic=plans", testId: "hub-sparring-plans" },
     ] },
-    { key: "general", cards: [
-      { title: t("hub.defenseLab.title"), body: t("hub.defenseLab.body"), cta: t("hub.defenseLab.cta"), to: "/defense", testId: "hub-defense" },
-      { title: t("hub.lesson.title"), body: t("hub.lesson.body"), cta: t("hub.lesson.cta"), to: "/lesson", testId: "hub-lesson" },
-      { title: t("hub.positions.title"), body: t("hub.positions.body"), cta: t("hub.positions.cta"), to: "/train", testId: "hub-positions" },
+    { key: "general", options: [
+      { title: t("hub.defenseLab.title"), body: t("hub.defenseLab.body"), to: "/defense", testId: "hub-defense" },
+      { title: t("hub.lesson.title"), body: t("hub.lesson.body"), to: "/lesson", testId: "hub-lesson" },
+      { title: t("hub.positions.title"), body: t("hub.positions.body"), to: "/train", testId: "hub-positions" },
     ] },
   ];
   return <div className="page train-hub" data-testid="practice-home">
     <h1>{t("hub.title")}</h1>
-    <p className="lede">{t("hub.lede")}</p>
-    <DailyHero />
-    {groups.map((group) => <section className="hub-group" key={group.key} aria-labelledby={`hub-${group.key}`}>
-      <div className="hub-group-head">
+    <CoachPick />
+    <details className="hub-more" data-testid="hub-more">
+      <summary>{t("hub.more")}</summary>
+      <p className="muted small">{t("hub.moreHint")}</p>
+      {groups.map((group) => <section className="hub-group" key={group.key} aria-labelledby={`hub-${group.key}`}>
         <h2 id={`hub-${group.key}`}>{t(`hub.${group.key}.title`)}</h2>
         <p className="muted small">{t(`hub.${group.key}.note`)}</p>
-      </div>
-      <div className="practice-cards">
-        {group.cards.map((card) => <section className={card.startHere ? "card hub-card hub-card-start" : "card hub-card"} key={card.testId} data-testid={card.testId}>
-          {card.startHere && <span className="hub-badge">{t("hub.startHere")}</span>}
-          <h3>{card.title}</h3>
-          <p>{card.body}</p>
-          <Link className={card.startHere ? "btn primary" : "btn"} to={card.to}>{card.cta}</Link>
-        </section>)}
-      </div>
-    </section>)}
+        <ul className="hub-list">
+          {group.options.map((option) => <li key={option.testId} data-testid={option.testId}>
+            <Link to={option.to}><strong>{option.title}</strong><span className="muted small">{option.body}</span></Link>
+          </li>)}
+        </ul>
+      </section>)}
+    </details>
   </div>;
 }

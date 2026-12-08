@@ -79,10 +79,7 @@ export function DailyHome() {
       {sync === "failed" && <p className="error small" aria-live="polite">{t("home.syncFailed")}</p>}
       {overview.lastSyncAt && sync !== "done" && <p className="muted small" data-testid="daily-last-sync">{t("home.lastSync", { when: new Date(overview.lastSyncAt).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" }) })}{overview.autoSync && <> {t("home.autoSync")}</>}</p>}
     </section>
-    <section className="card hub-teaser" data-testid="daily-more-training">
-      <p><strong>{t("practice:hub.more")}</strong> <span className="muted">{t("practice:hub.lede")}</span></p>
-      <Link className="btn" to="/practice">{t("practice:hub.title")}</Link>
-    </section>
+    <p className="hub-teaser" data-testid="daily-more-training"><Link to="/practice">{t("practice:hub.otherWays")}</Link></p>
     <WeeklyProgress />
   </div>;
 }
