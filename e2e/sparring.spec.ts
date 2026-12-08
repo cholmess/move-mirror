@@ -58,3 +58,26 @@ test.describe("Sparring locales", () => {
     await expect(page.getByText(/Dein Gegner nutzt eine Schachengine/i)).toBeVisible();
   });
 });
+
+test.describe("Sparring first move", () => {
+  test("the player can make the first move of a new session", async ({ page, request }) => {
+    const create = await request.post(`${ENGINE}/api/sparring/sessions`, {
+      data: { mode: "full_game", userColor: "white", style: "balanced", clockMode: "untimed", patternId: "general-practice" },
+    });
+    expect(create.ok()).toBeTruthy();
+    const { session } = await create.json();
+    // A session waiting for the player's first move is still "created" on the server.
+    expect(session.sessionStatus).toBe("created");
+    await page.addInitScript((id) => {
+      localStorage.setItem("move-mirror-locale-v1", "es");
+      localStorage.setItem("move-mirror-sparring-active-v1", id);
+    }, session.sessionId);
+    await page.goto("/sparring");
+    const board = page.getByTestId("play-board");
+    // The board must send the move; the reply needs Stockfish, so only the request is checked here.
+    const sent = page.waitForRequest((r) => r.url().includes("/player-move") && r.method() === "POST", { timeout: 10_000 });
+    await board.locator('[data-square="e2"]').click();
+    await board.locator('[data-square="e4"]').click();
+    expect((await sent).postDataJSON()).toMatchObject({ moveUci: "e2e4" });
+  });
+});

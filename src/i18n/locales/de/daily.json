@@ -40,7 +40,7 @@
     "progress": "{{current}} von {{total}}",
     "clock": "{{seconds}} Sek.",
     "refutationPrompt": "Kandidatenzug: {{move}}. Was ist die stärkste Antwort? Spiel sie.",
-    "refutationHint": "Du ziehst mit den Figuren des Gegners. Suche Schachs, Schlagzüge und Drohungen.",
+    "refutationHint": "Du spielst mit {{color}}: den Figuren des Gegners, unten auf dem Brett. Suche Schachs, Schlagzüge und Drohungen.",
     "findPrompt": "{{color}} am Zug. Finde den besten Zug.",
     "findPromptOwn": "Aus deiner Partie (Zug {{n}}). Finde einen besseren Zug als deinen.",
     "refutationOwn": "Aus deiner Partie (Zug {{n}}): Du hast {{move}} gespielt. Wie hat dein Gegner das bestraft?",

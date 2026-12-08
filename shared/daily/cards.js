@@ -100,8 +100,9 @@ export function presentCard(card) {
   let candidate = null;
   if (card.candidateUci) candidate = applyUci(chess, card.candidateUci);
   const solverColor = chess.turn() === "w" ? "white" : "black";
-  // Refutation: board stays oriented to the side that considered the candidate.
-  const orientation = card.kind === "refutation" ? (solverColor === "white" ? "black" : "white") : solverColor;
+  // The side the solver moves always sits at the bottom, refutations included: with the mover's pieces on top,
+  // players read them as the opponent's (pilot feedback).
+  const orientation = solverColor;
   const last = card.candidateUci ?? card.lastMoveUci ?? null;
   return { fen: chess.fen(), solverColor, orientation, candidateSan: candidate?.san ?? null,
     lastMove: last ? { from: last.slice(0, 2), to: last.slice(2, 4) } : null, steps: Math.ceil(card.solution.length / 2) };

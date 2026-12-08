@@ -103,7 +103,7 @@ export function DailySessionView() {
       </div>
       <div className="daily-panel">
         <p className="daily-prompt" data-testid="daily-prompt">{prompt}</p>
-        {item.kind === "refutation" && item.status === "active" && <p className="muted small">{t("session.refutationHint")}</p>}
+        {item.kind === "refutation" && item.status === "active" && <p className="muted small">{t("session.refutationHint", { color: t(`colors.${item.solverColor}`) })}</p>}
         {planning && item.plan && <PlanQuestions questions={item.plan.questions} answers={answers} setAnswers={setAnswers}
           active={activeQ} setActive={setActiveQ} busy={busy} onSubmit={() => void act(() => submitDrillPlan(sessionId, answers))} />}
         {item.plan?.answered && item.status === "active" && item.plan.answers?.answers.plan && <p className="small muted" data-testid="plan-yours">{t("socratic.yourPlan", { plan: item.plan.answers.answers.plan })}</p>}
