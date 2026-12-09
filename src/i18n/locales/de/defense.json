@@ -21,7 +21,7 @@
   "stepResourceQuestion": "Welche Art von Ressource würdest du zuerst suchen?",
   "playOnBoard": "Am Brett spielen",
   "stepMoveTitle": "4. Deine Verteidigung spielen",
-  "stepMoveHint": "Ziehe eine Figur. Du kannst auch einen Zug eintippen und lokal prüfen.",
+  "stepMoveHint": "Ziehe die Figur oder tippe sie und dann das Feld an. Du kannst den Zug auch eintippen und prüfen.",
   "moveSanLabel": "Zug (Standardnotation)",
   "movePlaceholder": "z. B. ♘f3",
   "validateMove": "Zug prüfen",
@@ -87,5 +87,13 @@
     "rankingNotSelectedDetailCategories": "; Diversitätsboni ({{categories}}) haben die Qualitätslücke nicht ausgeglichen",
     "rankingNotSelectedDetailCoverage": "; für diese Kategorien gab es schon genug Abdeckung"
   },
-  "exercisePrompt": "Du verteidigst. Lies die Stellung, bevor du einen Zug spielst."
+  "exercisePrompt": "Du verteidigst. Lies die Stellung, bevor du einen Zug spielst.",
+  "boardAlwaysHint": "Wenn du die Verteidigung schon siehst, spiele sie direkt auf dem Brett (ziehen oder Figur und dann Feld antippen). Die Drohung vorher zu benennen ist optional.",
+  "pickThreatHint": "Kreuze mindestens eine Option an („Nicht sicher“ geht auch) oder spiele deine Verteidigung direkt auf dem Brett.",
+  "missingBeforeConfirm": "Zum Bestätigen fehlt noch: {{items}}",
+  "missing": {
+    "reply": "die Antwort deines Gegners",
+    "reason": "warum sie hält (ein paar Worte)",
+    "check": "das Prüf-Kästchen ankreuzen"
+  }
 }

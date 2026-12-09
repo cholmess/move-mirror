@@ -22,7 +22,7 @@
   "stepResourceQuestion": "What kind of resource would you look for first?",
   "playOnBoard": "Play on the board",
   "stepMoveTitle": "4. Play your defense",
-  "stepMoveHint": "Drag a piece. You can also type a move and validate it locally.",
+  "stepMoveHint": "Drag the piece, or tap it and then the square. You can also type the move and validate it.",
   "moveSanLabel": "Move (standard notation)",
   "movePlaceholder": "e.g. ♘f3",
   "validateMove": "Validate move",
@@ -87,5 +87,13 @@
     "rankingNotSelected": "Eligible but ranked {{rank}}. Not selected due to the quota of {{limit}}{{detail}}.",
     "rankingNotSelectedDetailCategories": "; diversity adjustments ({{categories}}) did not offset the quality gap",
     "rankingNotSelectedDetailCoverage": "; its categories already had enough coverage"
+  },
+  "boardAlwaysHint": "If you already see the defense, play it straight on the board (drag, or tap the piece and then the square). Naming the threat first is optional.",
+  "pickThreatHint": "Tick at least one option (\"Not sure\" is fine) or play your defense straight on the board.",
+  "missingBeforeConfirm": "Still needed to confirm: {{items}}",
+  "missing": {
+    "reply": "your opponent's reply",
+    "reason": "why it holds (a few words)",
+    "check": "tick the check box"
   }
 }

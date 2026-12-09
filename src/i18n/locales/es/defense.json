@@ -21,7 +21,7 @@
   "stepResourceQuestion": "¿Qué tipo de recurso buscarías primero?",
   "playOnBoard": "Jugar en el tablero",
   "stepMoveTitle": "4. Juega tu defensa",
-  "stepMoveHint": "Arrastra una pieza. También puedes escribir una jugada y validarla localmente.",
+  "stepMoveHint": "Arrastra la pieza o tócala y luego toca la casilla. También puedes escribir la jugada y validarla.",
   "moveSanLabel": "Jugada (notación estándar)",
   "movePlaceholder": "p. ej. ♘f3",
   "validateMove": "Validar jugada",
@@ -87,5 +87,13 @@
     "rankingNotSelectedDetailCategories": "; los ajustes de diversidad ({{categories}}) no compensaron la diferencia de calidad",
     "rankingNotSelectedDetailCoverage": "; ya había cobertura suficiente de sus categorías"
   },
-  "exercisePrompt": "Te toca defender. Lee la posición antes de elegir una jugada."
+  "exercisePrompt": "Te toca defender. Lee la posición antes de elegir una jugada.",
+  "boardAlwaysHint": "Si ya ves la defensa, juégala directamente en el tablero (arrastra o toca la pieza y luego la casilla). Nombrar la amenaza antes es opcional.",
+  "pickThreatHint": "Marca al menos una opción (vale «No estoy seguro») o juega tu defensa directamente en el tablero.",
+  "missingBeforeConfirm": "Para confirmar falta: {{items}}",
+  "missing": {
+    "reply": "la respuesta de tu rival",
+    "reason": "por qué aguanta (unas palabras)",
+    "check": "marcar la casilla de revisión"
+  }
 }
