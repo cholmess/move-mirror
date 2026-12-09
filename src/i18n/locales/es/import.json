@@ -126,5 +126,6 @@
   "pendingRefused": "El servidor no aceptó esta partida ({{error}}).",
   "discard": "Descartar",
   "printTitle": "Planilla de partida",
-  "printSignatures": "Firmas"
+  "printSignatures": "Firmas",
+  "draftKeptOffline": "Sin conexión: el borrador queda guardado en este dispositivo. Cuando termines, elige el resultado y pulsa «Confirmar partida»; si sigue sin haber señal, se subirá sola más tarde."
 }

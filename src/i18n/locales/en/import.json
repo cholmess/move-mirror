@@ -126,5 +126,6 @@
   "pendingRefused": "The server did not accept this game ({{error}}).",
   "discard": "Discard",
   "printTitle": "Game scoresheet",
-  "printSignatures": "Signatures"
+  "printSignatures": "Signatures",
+  "draftKeptOffline": "No connection: the draft stays saved on this device. When you finish, pick the result and press “Confirm game”; if there is still no signal, it will upload by itself later."
 }

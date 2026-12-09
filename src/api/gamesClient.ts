@@ -14,7 +14,13 @@ async function request<T>(url: string, init?: RequestInit, timeoutMs?: number): 
     headers: init?.body ? { "Content-Type": "application/json", ...init.headers } : init?.headers,
   };
   const response = timeoutMs ? await fetchWithTimeout(url, options, timeoutMs) : await fetch(url, options);
-  const payload = await response.json();
+  let payload: { error?: string };
+  try {
+    payload = await response.json();
+  } catch {
+    // Not our server answering (a Wi-Fi login page, a proxy error page): as good as no signal.
+    throw new TypeError("unexpected_response");
+  }
   if (!response.ok) throw new Error(payload.error ?? "request_failed");
   return payload as T;
 }

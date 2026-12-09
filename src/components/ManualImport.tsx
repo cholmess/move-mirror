@@ -78,6 +78,7 @@ export function ManualImport() {
   const [finished, setFinished] = useState(false);
   const [confirmingNew, setConfirmingNew] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
   const [live, setLive] = useState(false);
   const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
   const [pending, setPending] = useState<PendingGame[]>(() => loadPendingGames());
@@ -198,6 +199,7 @@ export function ManualImport() {
   const save = async (draft: boolean) => {
     if (saving) return;
     setError("");
+    setNotice("");
     setSaving(true);
     const body = payload(draft);
     try {
@@ -213,6 +215,11 @@ export function ManualImport() {
         setFinished(true);
         clearCurrentGame();
         setPending(loadPendingGames());
+        return;
+      }
+      // A draft without signal needs no upload: the game in progress is already kept on this device.
+      if (draft && isNetworkError(cause) && autosaved) {
+        setNotice(t("draftKeptOffline"));
         return;
       }
       const code = cause instanceof Error && !isNetworkError(cause) ? cause.message : "";
@@ -265,6 +272,11 @@ export function ManualImport() {
       {error && (
         <p className="card import-error" role="alert">
           {error}
+        </p>
+      )}
+      {notice && !error && (
+        <p className="card offline-banner" role="status" data-testid="draft-offline">
+          {notice}
         </p>
       )}
       {pending.length > 0 && !live && (
