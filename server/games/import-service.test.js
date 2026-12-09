@@ -99,6 +99,18 @@ describe("import jobs", () => {
     expect(store.getGame(draft.checkpoint.importedGameIds[0]).eligibility.reasons).toContain("draft");
   });
 
+  it("keeps the date of an over-the-board game", async () => {
+    const job = await service.importManual({
+      movesUci: ["e2e4", "c7c5"],
+      result: "0-1",
+      playerColor: "white",
+      metadata: { opponentName: "Club", date: "2026-12-06", timeControl: "5400+30" },
+    });
+    const game = store.getGame(job.checkpoint.importedGameIds[0]);
+    expect(game.timing.startedAt).toBe("2026-12-06T00:00:00.000Z");
+    expect(game.timing.datePrecision).toBe("day");
+  });
+
   it("rejects an illegal manual move", async () => {
     const job = await service.importManual({ movesUci: ["e2e5"], result: "1-0", playerColor: "white" });
     expect(job.status).toBe("failed");

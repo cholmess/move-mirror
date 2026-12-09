@@ -27,7 +27,7 @@ export function PilotGate({ children }: { children: ReactNode }) {
       if (session === null) return setState({ kind: "unauthorized" });
       if (!session || session.mode !== "pilot") return setState({ kind: "ready" });
       try {
-        const identity = await fetchIdentity();
+        const identity = await fetchIdentity(3000);
         if (!cancelled) setState(identity.onboardedAt ? { kind: "ready" } : { kind: "onboarding", session });
       } catch {
         if (!cancelled) setState({ kind: "ready" });

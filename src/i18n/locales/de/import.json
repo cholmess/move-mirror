@@ -89,6 +89,7 @@
   "notesDuplicateHint": "Notizen beeinflussen die Duplikaterkennung nicht.",
   "saveDraft": "Entwurf speichern",
   "confirmGame": "Partie bestätigen",
+  "savingGame": "Wird gespeichert…",
   "localPlayerName": "Lokaler Spieler",
   "jobStatus": {
     "queued": "In Warteschlange",
@@ -125,5 +126,6 @@
   "pendingRefused": "Der Server hat diese Partie nicht angenommen ({{error}}).",
   "discard": "Verwerfen",
   "printTitle": "Partieformular",
-  "printSignatures": "Unterschriften"
+  "printSignatures": "Unterschriften",
+  "draftKeptOffline": "Keine Verbindung: Der Entwurf bleibt auf diesem Gerät gespeichert. Wenn du fertig bist, wähle das Ergebnis und tippe auf „Partie bestätigen“; ohne Empfang wird sie später automatisch hochgeladen."
 }
