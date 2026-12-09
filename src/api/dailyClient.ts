@@ -4,8 +4,13 @@ export interface ExplainFacts {
     firstCaptureSquare: string | null; materialSwing: number; endsInMate: boolean; attackedAfter: Array<{ piece: string; square: string }> };
   best: null | { san: string[]; firstSan: string | null; materialSwing: number; endsInMate: boolean };
 }
+/** Why board answers are right: the piece on each accepted square and how many squares it can move to. */
+export interface PlanAnswerWhy { accepted: Array<{ square: string; piece?: string; moves?: number; undeveloped?: boolean }>; given: { piece: string; moves: number } | null }
+export interface LessonMove { san: string; line: string[]; targets: Array<{ piece: string; square: string; defended: boolean; by: { piece: string; square: string } }>; delta: number | null }
+/** Checked lesson after a plan card (no AI): why the engine's move, what the move made does, one idea to remember. */
+export interface PlanLesson { best: (LessonMove & { mate: boolean }) | null; played: LessonMove | null; idea: "mate" | "double-attack" | "win-material" | "tempo" | "compare" | null }
 export interface PlanAssessment { planMatchesEngine: boolean; alternativeValid: boolean; consideredOpponent: boolean }
-export interface ExplainResult { facts: ExplainFacts | null; planFacts?: unknown; llm: { status: string; text: string | null; model?: string; explanationId?: string; assessment?: PlanAssessment | null } }
+export interface ExplainResult { facts: ExplainFacts | null; planFacts?: unknown; lesson?: PlanLesson; llm: { status: string; text: string | null; model?: string; explanationId?: string; assessment?: PlanAssessment | null } }
 
 /** Pilot feedback on one shown explanation ("helped" / "didn't help" + an optional one-line comment). */
 export async function sendExplanationFeedback(explanationId: string, helpful: boolean, comment: string) {
@@ -27,7 +32,7 @@ export interface DrillFeedback {
   correct: boolean; revealed: boolean; alternative?: boolean; unverified?: boolean; grade: "again" | "hard" | "good" | "easy" | null;
   elapsedMs?: number; limitMs?: number; nextDue?: string; intervalDays?: number; solutionSan: string[]; startFen: string; playedSan: string | null;
   plan?: { decisionCorrect: boolean; reasoningCorrect: boolean | null; confidence: number | null;
-    results: Array<{ id: PlanQuestionId; given: string | null; accepted: string[]; correct: boolean }> };
+    results: Array<{ id: PlanQuestionId; given: string | null; accepted: string[]; correct: boolean; why?: PlanAnswerWhy }> };
 }
 export type PlanQuestionId = "worst-piece" | "weak-square" | "king-safe" | "king-target" | "undeveloped" | "opponent-idea" | "plan" | "confidence";
 export interface PlanQuestion { id: PlanQuestionId; kind: "square" | "choice" | "text"; options: string[] | null; accepted?: string[] }

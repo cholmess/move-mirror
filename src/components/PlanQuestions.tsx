@@ -52,11 +52,18 @@ export function PlanResult({ plan }: { plan: NonNullable<DrillFeedback["plan"]> 
       {plan.results.map(r => <li key={r.id} className={r.correct ? "ok" : "bad"}>
         {r.correct ? "✓" : "✗"} {t(`socratic.q.${r.id}`)}{" "}
         {r.given ? t("socratic.yours", { answer: label(t, r.id, r.given) }) : t("socratic.noAnswer")}
-        {!r.correct && <> · {t("socratic.accepted", { list: r.accepted.map(a => label(t, r.id, a)).join(", ") })}</>}
+        {!r.correct && <> · {t("socratic.accepted", { list: r.why ? r.why.accepted.map(a => pieceWhy(t, a)).join(", ") : r.accepted.map(a => label(t, r.id, a)).join(", ") })}</>}
+        {!r.correct && r.why && <div className="muted" data-testid={`plan-why-${r.id}`}>{r.given && !r.why.given ? `${t("socratic.worstPawn")} ` : ""}{t("socratic.worstRule")}</div>}
       </li>)}
     </ul>
     {plan.confidence && <p className="muted small">{t("socratic.confidenceWas", { level: t(`socratic.opt.confidence.${plan.confidence}`) })}</p>}
   </div>;
+}
+
+function pieceWhy(t: (k: string, o?: Record<string, unknown>) => string, a: { square: string; piece?: string; moves?: number; undeveloped?: boolean }) {
+  if (!a.piece) return a.square;
+  const piece = t(`pieces.${a.piece}`);
+  return a.undeveloped && a.moves ? t("socratic.pieceUndeveloped", { piece, square: a.square }) : t("socratic.pieceWhy", { piece, square: a.square, count: a.moves ?? 0 });
 }
 
 function label(t: (k: string) => string, id: string, value: string) {

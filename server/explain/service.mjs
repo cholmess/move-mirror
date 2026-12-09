@@ -11,7 +11,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { verifyExplanation } from "../../shared/daily/explain.js";
 import { verifyThinkingFeedback } from "../../shared/daily/thinking.js";
 import { verifyStrategyText } from "../../shared/strategy/themes.js";
-import { verifyPlanFeedback } from "../../shared/strategy/socratic.js";
+import { verifyPlanFeedback, planAssessmentConsistent } from "../../shared/strategy/socratic.js";
 import { CLAIMS_RULES, CLAIMS_SCHEMA, CONCRETE_REASON_RULES, NO_CONCRETE_REASON, citesConcreteReason, verifyClaims } from "../../shared/coach/claims.js";
 
 export const EXPLAIN_PROMPT_VERSION = "grounded-explain-v4";
@@ -81,7 +81,7 @@ positions. Rules:
 - Match depth and vocabulary to the player's rating range. Plain language, no headings, no lists.
 ${CLAIMS_RULES}`;
 
-export const PLAN_PROMPT_VERSION = "find-plan-coach-v2";
+export const PLAN_PROMPT_VERSION = "find-plan-coach-v3";
 
 // Socratic coach for "find the plan" cards. Byte-stable; facts, the player's words and language travel in the user turn.
 const PLAN_SYSTEM = `You are a chess coach teaching an adult club player to find plans in quiet positions, Socratic style.
@@ -95,11 +95,16 @@ Judge the plan, not the wording: a plan different from the engine line can still
 a plan valid if the position facts support it; if it ignores something concrete (a hanging piece, a threat), it is not.
 Rules for the claims (your feedback):
 - 3-4 short sentences, second person, warm and direct.
-- Say whether their plan matches the engine's idea, is a reasonable alternative, or misses the point, and why in one clause.
+- First say concretely what the engine's move does, from the facts: what it attacks (a fact may show two pieces
+  attacked at once), the material it wins, the mate. If a fact shows that, it is a tactic, not a matter of plans.
+- Then say what the player's move ("playedSan", facts about "the played move") does instead and what it misses or allows.
+- Say whether their plan matches the engine's idea, is a reasonable alternative, or misses the point. When their move
+  was wrong and the engine's move wins something concrete (material, a double attack, mate), their plan is not a valid
+  alternative: alternative_valid must be false.
 - If their move was right but the board answers were wrong (or the reverse), say so plainly: understanding counts.
-- End with one question they can ask themselves in similar positions.
+- End with one short idea to remember for similar positions (advice, citing no fact), not a question.
 - Mention ONLY moves in the facts or in "player_candidates", in the given SAN; squares only from those moves, the checks,
-  or where a piece stands. No engine numbers or evaluations. Plain language, no headings, no lists.
+  or where a piece stands (a piece may be named with its square, like "the bishop on c8"). No engine numbers or evaluations. Plain language, no headings, no lists.
 - Match depth and vocabulary to the player's rating range.
 ${CLAIMS_RULES}`;
 
@@ -221,6 +226,7 @@ export function createExplainService({ cacheFile, enabled = process.env.MOVE_MIR
       last = { status: "rejected", parsed, reason: !claimed.ok ? claimed.reason : !moves.ok ? moves.reason : more.reason, model: response.model, usage };
       note = `\n\nA previous answer was rejected (${last.reason})${claimed.claim ? `: "${claimed.claim}"` : ""}. `
         + "Every sentence about the position must cite facts that say it; name only moves and squares from the facts."
+        + (last.reason === "alternative_misses_concrete" ? " The player's move was wrong and the engine's move wins something concrete: alternative_valid must be false, and say what the engine's move does." : "")
         + (last.reason === "unsupported_concrete_reason" ? " concrete_reason may be true only if a claim cites a fact about material, a threat, check or mate, a loose piece or the king; otherwise set it to false." : "");
     }
     return { ...last, usage };
@@ -338,6 +344,7 @@ export function createExplainService({ cacheFile, enabled = process.env.MOVE_MIR
     const strip = (t) => String(t ?? "").replace(/<\/?player_[a-z_]+>/gi, "").trim();
     try {
       const out = await ask({ api, system: PLAN_SYSTEM, schema: PLAN_SCHEMA, facts, check: (text) => verifyPlanFeedback(text, facts, candidates),
+        extra: (parsed) => planAssessmentConsistent(parsed, facts),
         user: `Answer in ${language}. Player rating range: ${range[0]}-${range[1]}.\nFacts:\n${JSON.stringify(forPrompt(facts))}\nplayer_candidates: ${JSON.stringify(candidates)}\nplayer_confidence (1 low - 3 high): ${plan?.confidence ?? "none"}\n<player_opponent_idea>\n${strip(plan?.opponentIdea)}\n</player_opponent_idea>\n<player_plan>\n${strip(plan?.plan)}\n</player_plan>` });
       const p = out.parsed;
       const assessment = p ? { planMatchesEngine: Boolean(p.plan_matches_engine_idea), alternativeValid: Boolean(p.alternative_valid), consideredOpponent: Boolean(p.considered_opponent) } : null;

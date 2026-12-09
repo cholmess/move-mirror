@@ -313,7 +313,13 @@
       "matches": "Coach: your plan is the engine's idea.",
       "alternative": "Coach: your plan is different, but sound in this position.",
       "missed": "Coach: your plan does not fit what the position asks for."
-    }
+    },
+    "pieceWhy_one": "{{piece}} {{square}} ({{count}} square to go to)",
+    "pieceWhy_other": "{{piece}} {{square}} ({{count}} squares to go to)",
+    "pieceUndeveloped": "{{piece}} {{square}} (still on its starting square)",
+    "worstRule": "The worst-placed piece is the one with the fewest squares to go to: it is the one to improve first.",
+    "worstPawn": "Here only pieces count, not pawns or the king.",
+    "assessWrongMove": "Coach: your plan could make sense, but your move missed what the position offered right now."
   },
   "first": {
     "title": "Your first finding",
@@ -346,5 +352,30 @@
     "bannerTitle": "Your first finding.",
     "banner": "What I found in your games, and three of your positions to start.",
     "bannerCta": "See it"
+  },
+  "lesson": {
+    "title": "Why {{move}}",
+    "yours": "Your move {{move}}",
+    "attacksOne": "{{move}} attacks {{list}}.",
+    "attacksMany": "{{move}} attacks two pieces at once: {{list}}. Your opponent can only save one.",
+    "attacksNone": "{{move}} attacks nothing new.",
+    "target": "the {{piece}} on {{square}} (with your {{by}} on {{bySquare}})",
+    "and": " and ",
+    "winsMaterial_one": "In the line {{line}} you come out {{count}} pawn of material ahead.",
+    "winsMaterial_other": "In the line {{line}} you come out {{count}} pawns of material ahead.",
+    "mate": "The line {{line}} ends in checkmate.",
+    "level": "After {{line}} material stays level.",
+    "down_one": "After {{line}} you are {{count}} pawn down.",
+    "down_other": "After {{line}} you are {{count}} pawns down.",
+    "up_one": "After {{line}} you win {{count}} pawn, less than with {{best}}.",
+    "up_other": "After {{line}} you win {{count}} pawns, less than with {{best}}.",
+    "ideaTitle": "Idea to remember",
+    "idea": {
+      "double-attack": "Before a quiet move, look for a move that attacks two things at once: your opponent can only save one.",
+      "win-material": "Before choosing a plan, check every capture and every attack you have: if one wins material, it comes first.",
+      "mate": "Check every check first: a forced mate beats any plan.",
+      "tempo": "A move that improves your position and attacks something at the same time gains a tempo: prefer it.",
+      "compare": "Compare your move with the engine's: what does each one attack, and what does each one leave undefended?"
+    }
   }
 }

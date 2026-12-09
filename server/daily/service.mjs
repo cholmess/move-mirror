@@ -18,7 +18,7 @@ import { buildFacts } from "../../shared/daily/explain.js";
 import { normalizeThought, readThought, namedCandidates, THOUGHT_SOURCES } from "../../shared/daily/thinking.js";
 import { buildWeeklyPlan } from "../../shared/daily/plan.js";
 import { isoWeek } from "../../shared/daily/metrics.js";
-import { planQuestions, checkPlanAnswers, planGrade, CONFIDENCE } from "../../shared/strategy/socratic.js";
+import { planQuestions, checkPlanAnswers, planGrade, planLesson, CONFIDENCE } from "../../shared/strategy/socratic.js";
 import { positionFacts, lineSan } from "../../shared/strategy/themes.js";
 import { buildCoachBrain } from "../../shared/coach/brain.js";
 import { buildFirstFinding, FIRST_RULES } from "../../shared/coach/first-finding.js";
@@ -261,15 +261,18 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const probe = new Chess(fen); const played = applyUci(probe, String(moveUci ?? ""));
     if (!played) throw new Error("illegal_move");
     let result = checkStep(fen, card.solution, item.step, moveUci);
-    let alternative = false; let engineUnavailable = false;
+    let alternative = false; let engineUnavailable = false; let engineLines = null;
     if (!result.ok && card.allowEngineAlternatives && card.solution.length === 1) {
       const evaluation = await evaluate({ fen, moveUci });
       if (ACCEPTED.has(evaluation?.status)) { result = { ok: true }; alternative = true; }
       else if (!evaluation?.verified) engineUnavailable = true;
+      // The engine's lines for the move made in the drill, so the explanation can say what that move does and allows.
+      else if (isPlanCard(card)) engineLines = { bestPv: (evaluation.best?.pvUci ?? []).slice(0, 8), playedPv: (evaluation.played?.pvUci ?? []).slice(0, 8) };
     }
     return store.mutate(s => {
       const live = s.sessions.find(x => x.id === id); const it = live.items[live.index];
       it.moves.push(moveUci); it.playedSan = played.san;
+      if (engineLines) it.engineLines = engineLines;
       const liveCard = s.cards[it.cardId];
       if (result.ok && !alternative && !result.mate && liveCard.solution[it.step * 2 + 1]) {
         const reply = liveCard.solution[it.step * 2 + 1];
@@ -326,16 +329,26 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     if (isPlanCard(card)) {
       const questions = planQuestions({ fen: card.fen, theme: card.strategyTheme });
       const check = checkPlanAnswers(questions, item.plan?.answers ?? {});
+      // The move judged is the one made in this drill; the game move is used only when they are the same or the drill
+      // move has no engine line. The longer best line wins, so the facts can show what the solution actually does.
+      const drillUci = item.moves?.[0] ?? null; const gameUci = card.context?.playedUci ?? null;
+      const contextBest = card.context?.bestPv?.length ? card.context.bestPv : card.solution;
+      const bestUci = (item.engineLines?.bestPv?.length ?? 0) > contextBest.length && item.engineLines.bestPv[0] === contextBest[0] ? item.engineLines.bestPv : contextBest;
+      const [playedUci, replyUci] = drillUci && drillUci !== gameUci && item.engineLines?.playedPv?.[0] === drillUci
+        ? [drillUci, item.engineLines.playedPv.slice(1)]
+        : drillUci && drillUci !== gameUci ? [drillUci, []] : [gameUci, replyLine(card.context)];
+      const claims = buildClaimFacts({ fen: card.fen, playedUci, replyUci, bestUci, attacks: true });
       const facts = { theme: card.strategyTheme, side: new Chess(card.fen).turn() === "w" ? "white" : "black",
-        bestLine: lineSan(card.fen, card.context?.bestPv?.length ? card.context.bestPv : card.solution),
-        playedSan: item.playedSan ?? null, gameSan: lineSan(card.fen, card.context?.playedUci ? [card.context.playedUci] : [])[0] ?? null,
+        bestLine: lineSan(card.fen, bestUci),
+        playedSan: item.playedSan ?? null, gameSan: lineSan(card.fen, gameUci ? [gameUci] : [])[0] ?? null,
+        playedLine: lineSan(card.fen, playedUci ? [playedUci, ...replyUci] : []),
         position: positionFacts(card.fen), checks: check.results.map(r => ({ id: r.id, correct: r.correct, given: r.given, accepted: r.accepted })),
         decisionCorrect: item.status === "correct",
-        claims: buildClaimFacts({ fen: card.fen, playedUci: card.context?.playedUci ?? null, replyUci: replyLine(card.context), bestUci: card.context?.bestPv?.length ? card.context.bestPv : card.solution }) };
+        claims };
       const plan = { opponentIdea: item.plan?.answers?.["opponent-idea"] ?? null, plan: item.plan?.answers?.plan ?? null, confidence: item.plan?.confidence ?? null };
       const candidates = namedCandidates(plan.plan ?? "", card.fen);
       const llm = explain.coachPlan ? await explain.coachPlan({ facts, plan, candidates, locale }) : { status: "unavailable", text: null };
-      return { facts: null, planFacts: facts, llm };
+      return { facts: null, planFacts: facts, lesson: planLesson({ claims, decisionCorrect: facts.decisionCorrect, playedSan: item.playedSan ?? null }), llm: llm.status === "ok" ? llm : { ...llm, assessment: null } };
     }
     let facts;
     if (card.kind === "refutation") facts = buildFacts({ fen: card.fen, candidateUci: card.candidateUci, punishUci: card.solution, bestUci: card.context?.bestPv ?? [] });

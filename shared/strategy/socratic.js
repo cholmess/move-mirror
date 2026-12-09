@@ -10,6 +10,7 @@ import { kingShelter, pawnWeaknesses, strategyTokens } from "./themes.js";
 export const SOCRATIC_VERSION = "find-plan-v1";
 export const CONFIDENCE = [1, 2, 3];
 const MAX_MOVES = { n: 8, b: 13, r: 14, q: 27 };
+const PIECE_NAME = { n: "knight", b: "bishop", r: "rook", q: "queen" };
 const HOME_MINORS = { w: ["b1", "g1", "c1", "f1"], b: ["b8", "g8", "c8", "f8"] };
 const centreDistance = (sq) => Math.max(Math.abs(sq.charCodeAt(0) - 100.5), Math.abs(Number(sq[1]) - 4.5));
 
@@ -63,7 +64,8 @@ export function planQuestions({ fen, theme }) {
 
   const make = {
     // Several answers are fair: the three least mobile pieces, plus any minor piece still on its home square.
-    "worst-piece": () => activity.length >= 2 && { id: "worst-piece", kind: "square", accepted: [...new Set([...activity.slice(0, 3).map((a) => a.square), ...undeveloped])], detail: activity.slice(0, 3) },
+    "worst-piece": () => activity.length >= 2 && { id: "worst-piece", kind: "square", accepted: [...new Set([...activity.slice(0, 3).map((a) => a.square), ...undeveloped])], detail: activity.slice(0, 3),
+      pieces: Object.fromEntries(activity.map((a) => [a.square, { piece: PIECE_NAME[a.piece], moves: a.moves, undeveloped: undeveloped.includes(a.square) }])) },
     "weak-square": () => holes.length > 0 && { id: "weak-square", kind: "square", accepted: holes },
     "king-safe": () => ({ id: "king-safe", kind: "choice", options: ["safe", "attention"], accepted: [danger.needsAttention ? "attention" : "safe"], detail: danger }),
     "king-target": () => kingTargets.length > 0 && { id: "king-target", kind: "square", accepted: kingTargets },
@@ -94,7 +96,10 @@ export function planQuestions({ fen, theme }) {
 export function checkPlanAnswers(questions, answers = {}) {
   const results = questions.filter((q) => q.accepted).map((q) => {
     const given = answers[q.id] ?? null;
-    return { id: q.id, given, accepted: q.accepted, correct: given !== null && q.accepted.includes(String(given)) };
+    const correct = given !== null && q.accepted.includes(String(given));
+    // Why each answer is right: for the worst piece, the piece on the square and how many squares it can move to.
+    const why = q.pieces ? { accepted: q.accepted.map((sq) => ({ square: sq, ...(q.pieces[sq] ?? {}) })), given: given ? q.pieces[given] ?? null : null } : undefined;
+    return { id: q.id, given, accepted: q.accepted, correct, ...(why ? { why } : {}) };
   });
   // A question left blank shows nothing about understanding: the reading is then unknown (null), not wrong.
   const unanswered = results.filter((r) => r.given === null).length;
@@ -110,6 +115,10 @@ export function planGrade(baseGrade, { correct, reasoningCorrect }) {
 /** Moves and squares Claude may name when coaching a plan: the strategy facts, the board answers and the player's own legal moves. */
 export function planTokens(facts, candidates = []) {
   const tokens = strategyTokens(facts);
+  // The game move, the line after the move made, and pieces named by square ("Bc8", "Qf5") where they stand.
+  for (const san of [facts.gameSan, ...(facts.playedLine ?? [])]) if (san) { tokens.add(san); tokens.add(san.replace(/[+#]$/, "")); for (const sq of san.match(/[a-h][1-8]/g) ?? []) tokens.add(sq); }
+  for (const side of ["white", "black"]) for (const p of facts.position?.pieces?.[side] ?? []) if (/^[KQRBN][a-h][1-8]$/.test(p)) tokens.add(p);
+  for (const c of facts.claims ?? []) if (c.kind === "line") for (const san of [...(c.data?.best ?? []), ...(c.data?.played ?? [])]) { tokens.add(san); tokens.add(san.replace(/[+#]$/, "")); for (const sq of san.match(/[a-h][1-8]/g) ?? []) tokens.add(sq); }
   for (const c of facts.checks ?? []) for (const sq of [...(c.accepted ?? []), c.given]) if (typeof sq === "string" && /^[a-h][1-8]$/.test(sq)) tokens.add(sq);
   for (const san of candidates) { tokens.add(san); tokens.add(san.replace(/[+#]$/, "")); for (const sq of san.match(/[a-h][1-8]/g) ?? []) tokens.add(sq); }
   return tokens;
@@ -122,4 +131,41 @@ export function verifyPlanFeedback(text, facts, candidates = []) {
   const allowed = planTokens(facts, candidates);
   const unknown = (text.match(SAN_OR_SQUARE) ?? []).filter((t) => !allowed.has(t) && !allowed.has(t.replace(/[+#]$/, "")));
   return unknown.length ? { ok: false, reason: "unverified_move", unknown } : { ok: true };
+}
+
+/**
+ * The checked lesson after a plan card, from the claim facts alone (no AI): why the engine's move is good, what the
+ * move made does instead, and one idea to remember. Each part is null when the facts do not show it.
+ */
+export function planLesson({ claims = [], decisionCorrect, playedSan = null }) {
+  const find = (pred) => claims.find(pred)?.data ?? null;
+  const bestAttack = find((f) => f.kind === "threat" && f.data?.phase === "best-move");
+  const playedAttack = find((f) => f.kind === "threat" && f.data?.phase === "played-move");
+  const bestMaterial = find((f) => f.kind === "material" && f.data?.line === "best");
+  const playedMaterial = find((f) => f.kind === "material" && f.data?.line === "played");
+  const bestMate = find((f) => f.kind === "mate" && f.data?.line === "best" && !f.data?.against);
+  const line = find((f) => f.kind === "line");
+  const best = line?.best?.length ? { san: line.best[0], line: line.best.slice(0, 4), targets: bestAttack?.targets ?? [],
+    delta: bestMaterial ? bestMaterial.delta : null, mate: Boolean(bestMate) } : null;
+  const same = best && playedSan && best.san === playedSan;
+  const played = !decisionCorrect && playedSan && !same ? { san: playedSan, line: (line?.played ?? []).slice(0, 4), targets: playedAttack?.targets ?? [],
+    delta: playedMaterial ? playedMaterial.delta : null } : null;
+  const gap = best?.delta !== null && best?.delta !== undefined ? best.delta - (played?.delta ?? 0) : null;
+  const idea = !best ? null
+    : best.mate ? "mate"
+    : best.targets.length >= 2 && (played?.targets.length ?? 0) < 2 ? "double-attack"
+    : gap !== null && gap >= 2 ? "win-material"
+    : best.targets.length ? "tempo"
+    : "compare";
+  return { best, played, idea };
+}
+
+/**
+ * Whether Claude's assessment fits the facts: when the move was wrong and the engine's move wins something concrete
+ * (mate, a double attack the played move lacks, or 2+ pawns more material), the plan cannot be called a valid alternative.
+ */
+export function planAssessmentConsistent(parsed, facts) {
+  if (!parsed || facts?.decisionCorrect || !parsed.alternative_valid) return { ok: true };
+  const lesson = planLesson({ claims: facts?.claims ?? [], decisionCorrect: false, playedSan: facts?.playedSan ?? null });
+  return lesson.idea && lesson.idea !== "compare" && lesson.idea !== "tempo" ? { ok: false, reason: "alternative_misses_concrete" } : { ok: true };
 }
