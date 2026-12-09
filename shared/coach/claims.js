@@ -91,7 +91,7 @@ const sign = (n) => (n > 0 ? `+${n}` : `${n}`);
  * @param {string[]} [input.bestUci] the engine's best line from the position
  * @returns {Array<{ id: string, kind: string, text: string, data: object }>}
  */
-export function buildClaimFacts({ fen, playedUci = null, replyUci = [], bestUci = [] }) {
+export function buildClaimFacts({ fen, playedUci = null, replyUci = [], bestUci = [], attacks = false }) {
   let start; try { start = new Chess(fen); } catch { return []; }
   const color = start.turn(); const enemy = color === "w" ? "b" : "w";
   const facts = []; const add = (kind, text, data) => facts.push({ id: `F${facts.length + 1}`, kind, text, data });
@@ -157,7 +157,43 @@ export function buildClaimFacts({ fen, playedUci = null, replyUci = [], bestUci 
   }
   const lines = lineFact({ fen, playedUci, replyUci, bestUci });
   if (lines) add(lines.kind, lines.text, lines.data);
+  // What each first move attacks at once (after the line fact, so the numbering above stays the same).
+  if (attacks) {
+    for (const [which, uci] of [["best", bestUci?.[0]], ["played", playedUci]]) {
+      const a = moveAttacks(fen, uci);
+      if (!a?.targets.length) continue;
+      const list = a.targets.map((t) => `the ${t.piece} on ${t.square} (with the ${t.by.piece} on ${t.by.square})`).join(" and ");
+      const who = which === "best" ? `The engine's move ${a.san}` : `The played move ${a.san}`;
+      add("threat", `${who} attacks ${list}${a.targets.length >= 2 ? ": two pieces at once" : ""}.`,
+        { phase: `${which}-move`, line: which, san: a.san, pieces: a.targets.map((t) => t.piece), square: a.targets[0].square, targets: a.targets, double: a.targets.length >= 2 });
+    }
+  }
   return facts;
+}
+
+/**
+ * Enemy pieces (not pawns) that a move attacks and that were not attacked before it, with one attacker each:
+ * the moved piece itself, or a piece whose line the move opened (a discovered attack). A check counts as the king.
+ * @returns {{ san: string, targets: Array<{ piece: string, square: string, defended: boolean, by: { piece: string, square: string } }> } | null}
+ */
+export function moveAttacks(fen, uci) {
+  let chess; try { chess = new Chess(fen); } catch { return null; }
+  const color = chess.turn(); const enemy = color === "w" ? "b" : "w";
+  const before = new Map();
+  for (const row of chess.board()) for (const p of row) if (p && p.color === enemy && p.type !== "p") before.set(p.square, chess.attackers(p.square, color).length > 0);
+  const move = play(chess, uci); if (!move) return null;
+  const targets = [];
+  for (const row of chess.board()) for (const p of row) {
+    if (!p || p.color !== enemy || p.type === "p") continue;
+    const attackers = chess.attackers(p.square, color);
+    if (!attackers.length || before.get(p.square)) continue;
+    // Prefer the moved piece as the attacker; otherwise the piece whose line it opened.
+    const from = attackers.includes(move.to) ? move.to : attackers[0];
+    const by = chess.get(from);
+    targets.push({ piece: NAME[p.type], square: p.square, defended: chess.attackers(p.square, enemy).length > 0, by: { piece: NAME[by.type], square: from } });
+  }
+  targets.sort((a, b) => VALUE[Object.keys(NAME).find((k) => NAME[k] === b.piece)] - VALUE[Object.keys(NAME).find((k) => NAME[k] === a.piece)]);
+  return { san: move.san, targets };
 }
 
 /**

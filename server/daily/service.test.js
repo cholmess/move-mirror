@@ -208,6 +208,38 @@ describe("strategic positions in the daily loop", () => {
     expect(log).toMatchObject({ cardKind: "find-plan", reasoningCorrect: false, planAnswered: true, priorReps: 0, confidence: 3 });
   });
 
+  it("explains a missed plan card from the move made in the drill, with the engine's lines", async () => {
+    // The position from the pilot report: black played ...d6, but ...d5 attacks the queen (bishop c8) and the bishop c4 at once.
+    const FEN = "r1bq1rk1/ppppbppp/5n2/4pQB1/2B1P3/2N5/PPP2PPP/R4RK1 b - - 0 10";
+    const strategyRow = { gameId: "g1", ply: 20, moveNumber: 10, fen: FEN, moveUci: "h7h6", referenceUci: "d7d5", referencePv: ["d7d5"], loss: 250, patternId: null, strategyTheme: "piece-activity" };
+    const calls = [];
+    const explain = { explain: async () => ({ status: "disabled", text: null }),
+      coachPlan: async (args) => { calls.push(args); return { status: "rejected", reason: "unverified_move", text: null, assessment: { planMatchesEngine: false, alternativeValid: true } }; } };
+    const service = makeService({ patternIds: ["piece-loss"], strategyRows: () => [strategyRow], explain,
+      evaluate: async () => ({ verified: true, status: "incorrect",
+        best: { pvUci: ["d7d5", "f5e5", "d5c4", "a1d1", "e7d6", "e5a5", "h7h6", "g5h4"] }, played: { pvUci: ["d7d6", "f5f3", "c7c6", "a2a4", "a7a5"] } }),
+      strategySummary: () => ({ focus: "piece-activity", themes: [{ id: "piece-activity", errors: 4, per100: 2.1, practicePositions: 4 }] }) });
+    let session = service.startSession(); let guard = 0;
+    while (session.current && !session.current.plan && guard++ < 20) { await service.reveal(session.id); session = service.next(session.id); }
+    const item = session.current;
+    expect(item.kind).toBe("find-plan");
+    const answers = Object.fromEntries(item.plan.questions.map(q => [q.id, q.kind === "square" ? "e5" : q.kind === "text" ? "Defender e5" : q.options[1]]));
+    service.submitPlan(session.id, { answers });
+    const result = await service.move(session.id, "d7d6");
+    expect(result.item.feedback.correct).toBe(false);
+    const worst = result.item.feedback.plan.results.find(r => r.id === "worst-piece");
+    expect(worst.why.given).toBeNull();
+    expect(worst.why.accepted.find(a => a.square === "c8")).toMatchObject({ piece: "bishop", moves: 0 });
+    const explained = await service.explainItem(session.id, session.index, "es");
+    expect(explained.planFacts.playedLine.slice(0, 2)).toEqual(["d6", "Qf3"]);
+    expect(explained.planFacts.bestLine.slice(0, 3)).toEqual(["d5", "Qxe5", "dxc4"]);
+    expect(calls[0].facts.claims.some(f => f.data?.phase === "best-move" && f.data.double)).toBe(true);
+    expect(explained.lesson).toMatchObject({ idea: "double-attack", best: { san: "d5", delta: 2 }, played: { san: "d6", delta: 0 } });
+    expect(explained.lesson.best.targets.map(t => t.square)).toEqual(["f5", "c4"]);
+    // A rejected AI answer never shows its assessment.
+    expect(explained.llm.assessment).toBeNull();
+  });
+
   it("turns stored strategic find-move cards into plan cards", () => {
     const MID = "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 14";
     const strategyRow = { gameId: "g1", ply: 27, moveNumber: 14, fen: MID, moveUci: "g2g4", referenceUci: "c1g5", referencePv: ["c1g5"], loss: 90, patternId: null, strategyTheme: "plan" };

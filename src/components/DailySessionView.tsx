@@ -119,7 +119,7 @@ export function DailySessionView() {
           {fb.playedSan && !fb.correct && <p>{t("session.yourMove", { move: fb.playedSan })}</p>}
           <p className="mono" data-testid="daily-solution">{t("session.solution", { line: fb.solutionSan.join(" ") })}</p>
           {fb.nextDue && <p className="muted small">{days < 1 ? t("session.nextDueToday") : t("session.nextDue", { count: days })}</p>}
-          <DrillExplanation key={item.cardId} showFacts={!item.plan} load={() => explainDrill(sessionId, item.index, i18n.language)} />
+          <DrillExplanation key={item.cardId} showFacts={!item.plan} autoLoad={Boolean(item.plan) && !fb.correct && !fb.unverified} load={() => explainDrill(sessionId, item.index, i18n.language)} />
           {item.puzzleId && <p className="muted small">{t("session.puzzleCredit", { id: item.puzzleId })}</p>}
           <div className="btn-row">
             <button type="button" className="btn primary" disabled={busy} onClick={() => void advance()} data-testid="daily-next">{t("session.next")}</button>

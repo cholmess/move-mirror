@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildClaimFacts, citesConcreteReason, claimAssertions, isConcreteFact, verifyClaims } from "./claims.js";
+import { buildClaimFacts, citesConcreteReason, claimAssertions, isConcreteFact, moveAttacks, verifyClaims } from "./claims.js";
 
 // 1.e4 e5 2.Qh5 Nc6 3.Bc4, Black to move; Nf6?? allows Qxf7#.
 const SCHOLAR = "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3";
@@ -84,5 +84,21 @@ describe("claims must rest on the facts", () => {
     expect(verifyClaims([{ text: "Nf6 is fine.", fact_ids: ["F99"] }], facts)).toMatchObject({ ok: false, reason: "unknown_fact" });
     expect(verifyClaims([], facts)).toMatchObject({ ok: false, reason: "no_claims" });
     expect(verifyClaims(Array(7).fill({ text: "x", fact_ids: [] }), facts)).toMatchObject({ ok: false, reason: "too_many_claims" });
+  });
+});
+
+describe("what a move attacks at once", () => {
+  const FEN = "r1bq1rk1/ppppbppp/5n2/4pQB1/2B1P3/2N5/PPP2PPP/R4RK1 b - - 0 10";
+  it("finds a double attack, including a discovered one", () => {
+    expect(moveAttacks(FEN, "d7d5").targets).toEqual([
+      { piece: "queen", square: "f5", defended: true, by: { piece: "bishop", square: "c8" } },
+      { piece: "bishop", square: "c4", defended: false, by: { piece: "pawn", square: "d5" } }]);
+    expect(moveAttacks(FEN, "d7d6").targets.map(t => t.square)).toEqual(["f5"]);
+  });
+  it("adds attack facts only when asked, after the line fact", () => {
+    const base = buildClaimFacts({ fen: FEN, playedUci: "d7d6", bestUci: ["d7d5"] });
+    const more = buildClaimFacts({ fen: FEN, playedUci: "d7d6", bestUci: ["d7d5"], attacks: true });
+    expect(more.slice(0, base.length).map(f => f.text)).toEqual(base.map(f => f.text));
+    expect(more.at(-2)).toMatchObject({ kind: "threat", data: { phase: "best-move", double: true } });
   });
 });

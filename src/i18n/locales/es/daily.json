@@ -313,7 +313,13 @@
       "matches": "El coach: tu plan es la idea del motor.",
       "alternative": "El coach: tu plan es distinto, pero válido en esta posición.",
       "missed": "El coach: tu plan no encaja con lo que pide la posición."
-    }
+    },
+    "pieceWhy_one": "{{piece}} {{square}} ({{count}} casilla a donde ir)",
+    "pieceWhy_other": "{{piece}} {{square}} ({{count}} casillas a donde ir)",
+    "pieceUndeveloped": "{{piece}} {{square}} (sigue en su casilla inicial)",
+    "worstRule": "La pieza peor colocada es la que tiene menos casillas a donde ir: es la primera que conviene mejorar.",
+    "worstPawn": "Aquí solo cuentan las piezas, no los peones ni el rey.",
+    "assessWrongMove": "Coach: tu plan podría tener sentido, pero tu jugada se perdió lo que la posición ofrecía ahora mismo."
   },
   "first": {
     "title": "Tu primer hallazgo",
@@ -346,5 +352,30 @@
     "bannerTitle": "Tu primer hallazgo.",
     "banner": "Lo que encontré en tus partidas y tres posiciones tuyas para empezar.",
     "bannerCta": "Verlo"
+  },
+  "lesson": {
+    "title": "Por qué {{move}}",
+    "yours": "Tu jugada {{move}}",
+    "attacksOne": "{{move}} ataca {{list}}.",
+    "attacksMany": "{{move}} ataca dos piezas a la vez: {{list}}. Tu rival solo puede salvar una.",
+    "attacksNone": "{{move}} no ataca nada nuevo.",
+    "target": "{{piece}} en {{square}} (con tu {{by}} de {{bySquare}})",
+    "and": " y ",
+    "winsMaterial_one": "En la línea {{line}} quedas con {{count}} peón de material de ventaja.",
+    "winsMaterial_other": "En la línea {{line}} quedas con {{count}} peones de material de ventaja.",
+    "mate": "La línea {{line}} termina en jaque mate.",
+    "level": "Tras {{line}} el material queda igualado.",
+    "down_one": "Tras {{line}} quedas con {{count}} peón de material menos.",
+    "down_other": "Tras {{line}} quedas con {{count}} peones de material menos.",
+    "up_one": "Tras {{line}} ganas {{count}} peón, menos que con {{best}}.",
+    "up_other": "Tras {{line}} ganas {{count}} peones, menos que con {{best}}.",
+    "ideaTitle": "Idea para recordar",
+    "idea": {
+      "double-attack": "Antes de una jugada tranquila, busca una que ataque dos cosas a la vez: tu rival solo puede salvar una.",
+      "win-material": "Antes de elegir un plan, revisa todas tus capturas y ataques: si uno gana material, va primero.",
+      "mate": "Revisa primero todos los jaques: un mate forzado le gana a cualquier plan.",
+      "tempo": "Una jugada que mejora tu posición y a la vez ataca algo gana un tiempo: prefiérela.",
+      "compare": "Compara tu jugada con la del motor: ¿qué ataca cada una y qué deja sin defensa?"
+    }
   }
 }

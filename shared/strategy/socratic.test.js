@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { checkPlanAnswers, kingDanger, opponentHoles, pieceActivity, planGrade, planQuestions, verifyPlanFeedback } from "./socratic.js";
+import { checkPlanAnswers, kingDanger, opponentHoles, pieceActivity, planAssessmentConsistent, planGrade, planLesson, planQuestions, verifyPlanFeedback } from "./socratic.js";
+import { buildClaimFacts } from "../coach/claims.js";
+import { positionFacts } from "./themes.js";
 
 const MID = "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 14";
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -55,5 +57,30 @@ describe("socratic find-the-plan questions", () => {
     expect(verifyPlanFeedback("Tu idea con Bg5 y la casilla d5 es buena.", facts).ok).toBe(true);
     expect(verifyPlanFeedback("Mejor era h4.", facts)).toMatchObject({ ok: false, unknown: ["h4"] });
     expect(verifyPlanFeedback("Tu Nh4 era interesante.", facts, ["Nh4"]).ok).toBe(true);
+  });
+});
+
+describe("plan lesson and assessment coherence", () => {
+  const FEN = "r1bq1rk1/ppppbppp/5n2/4pQB1/2B1P3/2N5/PPP2PPP/R4RK1 b - - 0 10";
+  const claims = buildClaimFacts({ fen: FEN, playedUci: "d7d6", replyUci: ["f5f3", "c7c6", "a2a4", "a7a5"],
+    bestUci: ["d7d5", "f5e5", "d5c4", "a1d1", "e7d6", "e5a5", "h7h6", "g5h4"], attacks: true });
+  it("says why the engine's move is better and what the played move does", () => {
+    const lesson = planLesson({ claims, decisionCorrect: false, playedSan: "d6" });
+    expect(lesson.idea).toBe("double-attack");
+    expect(lesson.best).toMatchObject({ san: "d5", delta: 2 });
+    expect(lesson.played).toMatchObject({ san: "d6", delta: 0 });
+    expect(lesson.played.targets.map(t => t.square)).toEqual(["f5"]);
+    expect(planLesson({ claims, decisionCorrect: true, playedSan: "d5" }).played).toBeNull();
+  });
+  it("rejects calling the plan a valid alternative when the move missed a tactic", () => {
+    const facts = { claims, decisionCorrect: false, playedSan: "d6" };
+    expect(planAssessmentConsistent({ alternative_valid: true }, facts)).toMatchObject({ ok: false });
+    expect(planAssessmentConsistent({ alternative_valid: false }, facts)).toMatchObject({ ok: true });
+    expect(planAssessmentConsistent({ alternative_valid: true }, { ...facts, decisionCorrect: true })).toMatchObject({ ok: true });
+  });
+  it("lets the coach name pieces by square and the line after the move made", () => {
+    const facts = { position: positionFacts(FEN), bestLine: ["d5"], playedSan: "d6", playedLine: ["d6", "Qf3"], claims };
+    expect(verifyPlanFeedback("Con d5 tu Bc8 ataca la Qf5 y el peón ataca el Bc4; tras d6 Qf3 no pasa nada. Luego dxc4.", facts)).toMatchObject({ ok: true });
+    expect(verifyPlanFeedback("Mejor era Nh5.", facts)).toMatchObject({ ok: false });
   });
 });

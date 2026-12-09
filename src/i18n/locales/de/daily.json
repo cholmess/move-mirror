@@ -313,7 +313,13 @@
       "matches": "Trainer: dein Plan ist die Idee der Engine.",
       "alternative": "Trainer: dein Plan ist anders, aber in dieser Stellung stichhaltig.",
       "missed": "Trainer: dein Plan passt nicht zu dem, was die Stellung verlangt."
-    }
+    },
+    "pieceWhy_one": "{{piece}} {{square}} ({{count}} Feld zum Ziehen)",
+    "pieceWhy_other": "{{piece}} {{square}} ({{count}} Felder zum Ziehen)",
+    "pieceUndeveloped": "{{piece}} {{square}} (noch auf dem Ausgangsfeld)",
+    "worstRule": "Die am schlechtesten stehende Figur ist die mit den wenigsten Zielfeldern: sie verbessert man zuerst.",
+    "worstPawn": "Hier zählen nur Figuren, nicht Bauern oder der König.",
+    "assessWrongMove": "Coach: dein Plan könnte Sinn ergeben, aber dein Zug hat verpasst, was die Stellung gerade bot."
   },
   "first": {
     "title": "Deine erste Erkenntnis",
@@ -346,5 +352,30 @@
     "bannerTitle": "Deine erste Erkenntnis.",
     "banner": "Was ich in deinen Partien gefunden habe, und drei deiner Stellungen zum Start.",
     "bannerCta": "Ansehen"
+  },
+  "lesson": {
+    "title": "Warum {{move}}",
+    "yours": "Dein Zug {{move}}",
+    "attacksOne": "{{move}} greift {{list}} an.",
+    "attacksMany": "{{move}} greift zwei Figuren gleichzeitig an: {{list}}. Dein Gegner kann nur eine retten.",
+    "attacksNone": "{{move}} greift nichts Neues an.",
+    "target": "{{piece}} auf {{square}} (mit deinem {{by}} auf {{bySquare}})",
+    "and": " und ",
+    "winsMaterial_one": "In der Variante {{line}} stehst du {{count}} Bauer Material besser.",
+    "winsMaterial_other": "In der Variante {{line}} stehst du {{count}} Bauern Material besser.",
+    "mate": "Die Variante {{line}} endet mit Schachmatt.",
+    "level": "Nach {{line}} bleibt das Material ausgeglichen.",
+    "down_one": "Nach {{line}} hast du {{count}} Bauer Material weniger.",
+    "down_other": "Nach {{line}} hast du {{count}} Bauern Material weniger.",
+    "up_one": "Nach {{line}} gewinnst du {{count}} Bauer, weniger als mit {{best}}.",
+    "up_other": "Nach {{line}} gewinnst du {{count}} Bauern, weniger als mit {{best}}.",
+    "ideaTitle": "Merke dir",
+    "idea": {
+      "double-attack": "Suche vor einem ruhigen Zug einen Zug, der zwei Dinge gleichzeitig angreift: dein Gegner kann nur eines retten.",
+      "win-material": "Prüfe vor der Planwahl alle deine Schlagzüge und Angriffe: gewinnt einer Material, geht er vor.",
+      "mate": "Prüfe zuerst alle Schachgebote: ein erzwungenes Matt schlägt jeden Plan.",
+      "tempo": "Ein Zug, der deine Stellung verbessert und gleichzeitig etwas angreift, gewinnt ein Tempo: bevorzuge ihn.",
+      "compare": "Vergleiche deinen Zug mit dem der Engine: was greift jeder an, und was lässt jeder ungedeckt?"
+    }
   }
 }
