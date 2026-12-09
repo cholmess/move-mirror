@@ -129,3 +129,33 @@ test("Defense Lab oculta solución, confirma una jugada y no altera la dosis", a
   await page.getByRole("button", { name: "Siguiente posición adaptada" }).click();
   await expect(page.getByTestId("defense-selection-reason")).toHaveText(/Variedad adaptativa/i);
 });
+
+test("Defense Lab deja jugar la defensa en el tablero desde el primer paso, también tocando casillas", async ({ page }) => {
+  await page.route("**/api/defense/next", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        ok: true,
+        exercise: {
+          exerciseId: "def-game-1-1",
+          fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+          orientation: "white",
+          phase: "opening",
+          sourceContext: { playedAt: "2026-01-01T00:00:00Z", playerColor: "white", moveNumber: 1, opening: null },
+          previousMoveSan: null,
+          promptKey: "default",
+          selectionReason: { key: "lowDomainEvidence" },
+        },
+      }),
+    });
+  });
+  await page.goto("/defense");
+  await expect(page.getByTestId("defense-board-hint")).toBeVisible();
+  await page.locator('[data-square="e2"]').click();
+  await page.locator('[data-square="e4"]').click();
+  await expect(page.getByText(/Jugada elegida/)).toBeVisible();
+  await page.getByRole("button", { name: "Comprobación mental" }).click();
+  await expect(page.getByTestId("defense-missing")).toContainText("la respuesta de tu rival");
+  await expect(page.getByTestId("defense-confirm")).toBeDisabled();
+});

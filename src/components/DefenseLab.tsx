@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Chess } from "chess.js";
-import { Chessboard } from "react-chessboard";
 import { fetchNextDefense, confirmDefense } from "../api/defenseClient";
 import { useApp } from "../context/AppContext";
 import type {
@@ -21,6 +20,7 @@ import {
 } from "../i18n/presenters";
 import type { SupportedLocale } from "../i18n/types";
 import { TechnicalDetails, TechnicalRow } from "./TechnicalDetails";
+import { PlayBoard } from "./PlayBoard";
 
 type Phase = "read" | "threat" | "resource" | "move" | "verify" | "feedback";
 type FullFeedback = DefenseFeedbackDto & {
@@ -108,15 +108,23 @@ export function DefenseLab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onDrop = (source: string, target: string) => {
-    if (!prompt || phase !== "move") return false;
+  // The board is live from the first step: you can name the threat first, or play your defense straight away.
+  const boardOpen = phase === "read" || phase === "threat" || phase === "resource" || phase === "move";
+  const onDrop = (source: string, target: string, promotion?: string) => {
+    if (!prompt || !boardOpen || loading) return false;
     const chess = new Chess(prompt.fen);
-    const move = chess.move({ from: source, to: target, promotion: "q" });
+    let move;
+    try {
+      move = chess.move({ from: source, to: target, promotion: promotion ?? "q" });
+    } catch {
+      return false;
+    }
     if (!move) return false;
     setMoveUci(`${move.from}${move.to}${move.promotion ?? ""}`);
     setMoveSan(move.san);
     setTypedSan(move.san);
     setBoardFen(chess.fen());
+    setPhase("move");
     return true;
   };
 
@@ -128,7 +136,7 @@ export function DefenseLab() {
       const result = await confirmDefense({
         exerciseId: prompt.exerciseId,
         moveUci,
-        perceivedThreat: threats,
+        perceivedThreat: threats.length ? threats : ["not_sure"],
         perceivedThreatText: threatText,
         selectedResource: resource,
         predictedOpponentReply: predictedReply,
@@ -138,7 +146,7 @@ export function DefenseLab() {
       const attempt = recordDefenseLabAttempt({
         exerciseId: prompt.exerciseId,
         startedAt,
-        perceivedThreat: threats,
+        perceivedThreat: threats.length ? threats : ["not_sure"],
         perceivedThreatText: threatText,
         selectedResource: resource,
         predictedOpponentReply: predictedReply,
@@ -187,6 +195,11 @@ export function DefenseLab() {
   }
   if (!prompt) return null;
 
+  const missing = [
+    ...(predictedReply.trim().length < 2 ? ["reply"] : []),
+    ...(reasoning.trim().length < 4 ? ["reason"] : []),
+    ...(!checked ? ["check"] : []),
+  ];
   const openingSuffix = prompt.sourceContext.opening ? ` · ${prompt.sourceContext.opening}` : "";
 
   return (
@@ -214,11 +227,11 @@ export function DefenseLab() {
       </div>
       <div className="train-grid">
         <section className="card board-panel">
-          <Chessboard
-            position={boardFen}
-            boardOrientation={prompt.orientation}
-            onPieceDrop={onDrop}
-            arePiecesDraggable={phase === "move"}
+          <PlayBoard
+            fen={boardFen}
+            orientation={prompt.orientation}
+            disabled={!boardOpen || loading || Boolean(moveUci)}
+            onMove={onDrop}
           />
           {moveSan && (
             <p className="mono center">
@@ -250,6 +263,7 @@ export function DefenseLab() {
                 {prompt.promptKey ? t("exercisePrompt") : (prompt.prompt ?? t("exercisePrompt"))}
               </p>
               <p className="muted small">{t("stepReadHint")}</p>
+              <p className="muted small" data-testid="defense-board-hint">{t("boardAlwaysHint")}</p>
               <button className="btn primary" onClick={() => setPhase("threat")}>
                 {t("stepReadDone")}
               </button>
@@ -288,6 +302,7 @@ export function DefenseLab() {
               <button className="btn primary" disabled={!threats.length} onClick={() => setPhase("resource")}>
                 {t("chooseResource")}
               </button>
+              {!threats.length && <p className="muted small">{t("pickThreatHint")}</p>}
             </>
           )}
           {phase === "resource" && (
@@ -393,12 +408,7 @@ export function DefenseLab() {
                 <button
                   className="btn primary"
                   data-testid="defense-confirm"
-                  disabled={
-                    !checked ||
-                    predictedReply.trim().length < 2 ||
-                    reasoning.trim().length < 4 ||
-                    loading
-                  }
+                  disabled={missing.length > 0 || loading}
                   onClick={() => void submit()}
                 >
                   {loading ? t("training:submitting") : t("confirmDefense")}
@@ -407,6 +417,11 @@ export function DefenseLab() {
                   {t("training:changeMove")}
                 </button>
               </div>
+              {missing.length > 0 && (
+                <p className="muted small" data-testid="defense-missing">
+                  {t("missingBeforeConfirm", { items: missing.map((key) => t(`missing.${key}`)).join(" · ") })}
+                </p>
+              )}
               {error && <p className="warn">{error}</p>}
             </>
           )}
