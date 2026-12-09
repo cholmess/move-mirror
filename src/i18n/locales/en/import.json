@@ -89,6 +89,7 @@
   "notesDuplicateHint": "Notes do not affect duplicate detection.",
   "saveDraft": "Save draft",
   "confirmGame": "Confirm game",
+  "savingGame": "Saving…",
   "localPlayerName": "Local player",
   "jobStatus": {
     "queued": "Queued",

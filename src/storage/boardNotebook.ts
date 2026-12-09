@@ -115,9 +115,14 @@ export function queuePendingGame(payload: ManualImportPayload, store = defaultSt
   return writeJson(store, PENDING_GAMES_KEY, [...loadPendingGames(store), entry]) ? entry : null;
 }
 
-/** A failed fetch (no signal, server unreachable) rejects with a TypeError; a server answer never does. */
+/**
+ * A failed fetch (no signal, server unreachable) rejects with a TypeError, and a request cut short because the signal
+ * is too weak to answer in time rejects with an AbortError or TimeoutError; a server answer never does.
+ */
 export function isNetworkError(error: unknown): boolean {
-  return error instanceof TypeError;
+  if (error instanceof TypeError) return true;
+  const name = (error as { name?: unknown } | null)?.name;
+  return name === "AbortError" || name === "TimeoutError";
 }
 
 let flushing: Promise<number> | null = null;

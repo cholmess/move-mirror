@@ -6,12 +6,14 @@ import type {
   PgnPreview,
   ReconcileSummary,
 } from "../types/games";
+import { fetchWithTimeout } from "./fetchWithTimeout";
 
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
+async function request<T>(url: string, init?: RequestInit, timeoutMs?: number): Promise<T> {
+  const options = {
     ...init,
     headers: init?.body ? { "Content-Type": "application/json", ...init.headers } : init?.headers,
-  });
+  };
+  const response = timeoutMs ? await fetchWithTimeout(url, options, timeoutMs) : await fetch(url, options);
   const payload = await response.json();
   if (!response.ok) throw new Error(payload.error ?? "request_failed");
   return payload as T;
@@ -45,8 +47,11 @@ export function importPlatform(platform: "chess-com" | "lichess", input: { usern
   return request<ImportJob>(`/api/import/${platform}`, { method: "POST", body: JSON.stringify(input) });
 }
 
+/** Gives up after a few seconds, so with a weak signal the board notebook keeps the game in its offline queue. */
+const MANUAL_UPLOAD_TIMEOUT_MS = 10_000;
+
 export function importManual(input: unknown) {
-  return request<ImportJob>("/api/import/manual", { method: "POST", body: JSON.stringify(input) });
+  return request<ImportJob>("/api/import/manual", { method: "POST", body: JSON.stringify(input) }, MANUAL_UPLOAD_TIMEOUT_MS);
 }
 
 export function cancelJob(id: string) {
@@ -91,8 +96,8 @@ export function deleteRaw(id: string) {
   return request<{ rawAvailable: boolean }>(`/api/games/sources/${id}/raw`, { method: "DELETE" });
 }
 
-export function fetchIdentity() {
-  return request<PlayerIdentityPublic>("/api/player-identity");
+export function fetchIdentity(timeoutMs?: number) {
+  return request<PlayerIdentityPublic>("/api/player-identity", undefined, timeoutMs);
 }
 
 export function updateIdentity(patch: Partial<PlayerIdentityPublic>) {

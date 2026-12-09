@@ -279,7 +279,9 @@ export function evaluateEligibility(game, { draft = false, policy: policySet = D
 export function normalizeTiming(headers = {}, overrides = {}) {
   const raw = nullable(overrides.timeControl ?? headers.TimeControl);
   const timeControl = parseTimeControl(raw);
-  const date = String(overrides.date ?? headers.UTCDate ?? headers.Date ?? "").replace(/\?/g, "");
+  // PGN headers write dates as 2026.12.09; the board notebook sends the date field's 2026-12-09. Both count.
+  const date = String(overrides.date ?? headers.UTCDate ?? headers.Date ?? "").replace(/\?/g, "")
+    .replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$1.$2.$3");
   const time = String(overrides.time ?? headers.UTCTime ?? "").replace(/\?/g, "");
   let startedAt = nullable(overrides.startedAt);
   let datePrecision = overrides.datePrecision ?? "unknown";

@@ -3,6 +3,7 @@
  * go to the network, so data is never served stale. The notebook keeps moves and queued games in localStorage.
  */
 const CACHE = "movemirror-shell-v1";
+const NAVIGATION_TIMEOUT_MS = 3000;
 const SHELL = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 
 async function precache() {
@@ -34,17 +35,25 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin") || url.pathname.startsWith("/join/") || url.pathname === "/health") return;
 
   if (request.mode === "navigate") {
-    // Network first, so a deploy shows up at once; the cached shell when there is no signal.
+    // Network first, so a deploy shows up at once; the cached shell when there is no signal, or when a weak signal
+    // has not answered within NAVIGATION_TIMEOUT_MS (otherwise the page stays blank for minutes).
+    const network = fetch(request).then((response) => {
+      if (response.ok) {
+        const copy = response.clone();
+        void caches.open(CACHE).then((cache) => cache.put("/", copy));
+      }
+      return response;
+    });
+    event.waitUntil(network.catch(() => undefined));
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            void caches.open(CACHE).then((cache) => cache.put("/", copy));
-          }
-          return response;
-        })
-        .catch(async () => (await caches.match("/")) ?? Response.error()),
+      (async () => {
+        const timeout = new Promise((resolve) => setTimeout(resolve, NAVIGATION_TIMEOUT_MS, null));
+        const fast = await Promise.race([network.catch(() => null), timeout]);
+        if (fast) return fast;
+        const cached = await caches.match("/");
+        if (cached) return cached;
+        return network.catch(() => Response.error());
+      })(),
     );
     return;
   }
@@ -68,6 +77,15 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (SHELL.includes(url.pathname)) {
-    event.respondWith(fetch(request).catch(async () => (await caches.match(url.pathname)) ?? Response.error()));
+    // Cached copy first for the small shell files (manifest, icons); the network refreshes it in the background.
+    const network = fetch(request).then((response) => {
+      if (response.ok) {
+        const copy = response.clone();
+        void caches.open(CACHE).then((cache) => cache.put(url.pathname, copy));
+      }
+      return response;
+    });
+    event.waitUntil(network.catch(() => undefined));
+    event.respondWith(caches.match(url.pathname).then((hit) => hit ?? network.catch(() => Response.error())));
   }
 });

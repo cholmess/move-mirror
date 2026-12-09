@@ -73,6 +73,8 @@ describe("canonical game model", () => {
     expect(parseTimeControl(null).category).toBe("unknown");
     expect(normalizeTiming({ Date: "2026.10.10" }).datePrecision).toBe("day");
     expect(normalizeTiming({ UTCDate: "2026.10.10", UTCTime: "12:00:00" }).datePrecision).toBe("exact");
+    // The board notebook sends the date field as YYYY-MM-DD.
+    expect(normalizeTiming({}, { date: "2026-12-09" })).toMatchObject({ startedAt: "2026-12-09T00:00:00.000Z", datePrecision: "day" });
   });
 
   it("decodes latin1 PGN when UTF-8 is not valid", () => {

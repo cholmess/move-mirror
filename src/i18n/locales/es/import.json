@@ -89,6 +89,7 @@
   "notesDuplicateHint": "Las notas no afectan la detección de duplicados.",
   "saveDraft": "Guardar borrador",
   "confirmGame": "Confirmar partida",
+  "savingGame": "Guardando…",
   "localPlayerName": "Jugador local",
   "jobStatus": {
     "queued": "En cola",

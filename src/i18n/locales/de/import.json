@@ -89,6 +89,7 @@
   "notesDuplicateHint": "Notizen beeinflussen die Duplikaterkennung nicht.",
   "saveDraft": "Entwurf speichern",
   "confirmGame": "Partie bestätigen",
+  "savingGame": "Wird gespeichert…",
   "localPlayerName": "Lokaler Spieler",
   "jobStatus": {
     "queued": "In Warteschlange",

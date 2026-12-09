@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   discardPendingGame,
   flushPendingGames,
+  isNetworkError,
   loadCurrentGame,
   loadPendingGames,
   queuePendingGame,
@@ -28,6 +29,13 @@ const payload = (tag: string): ManualImportPayload => ({
 });
 
 describe("board notebook", () => {
+  it("treats a request cut short by a weak signal like no signal, but not a server refusal", () => {
+    expect(isNetworkError(new TypeError("Failed to fetch"))).toBe(true);
+    expect(isNetworkError(Object.assign(new Error("request_timeout"), { name: "TimeoutError" }))).toBe(true);
+    expect(isNetworkError(new DOMException("aborted", "AbortError"))).toBe(true);
+    expect(isNetworkError(new Error("invalid_manual_game"))).toBe(false);
+  });
+
   it("restores the game in progress and drops corrupt moves", () => {
     const store = memoryStore();
     saveCurrentGame({
