@@ -153,3 +153,16 @@ Every coach explanation from Claude (move explanations, feedback on your own ana
 - **Claims cite facts.** Claude answers as a list of sentences, each with the ids of the facts it rests on. Advice and questions cite none.
 - **Checked beyond moves.** A sentence that says a side wins or loses material (or a named piece), that a king is exposed, that there is mate, or that something is threatened is rejected unless one of its cited facts says so. The check reads Spanish, English and German.
 - **One retry.** A rejected answer is asked for once more with the reason. If the second answer also fails, only the checked summary is shown. Both calls count in the token usage.
+
+## Serious calculation (`/calc`, `serious-calc-v1`)
+
+Long calculation the way strong coaches train it (Kotov, Dvoretsky, Aagaard): few hard positions, plenty of time, no moving the pieces, the whole tree written down before the move. Rules in `shared/calculation/tree.js`, service in `server/calculation/`.
+
+- **Positions.** 3 per session: the player's own clear, costly mistakes (≥ 1.5 pawns or a missed mate) whose engine line has at least 3 plies, one per game, the week's focus pattern first; long Lichess puzzles (≥ 3 solver moves, a little above the puzzle level) fill the gaps. A position is never offered twice.
+- **Time.** About 15 minutes per position. The clock only counts up; there is no penalty.
+- **The tree.** Up to 8 lines in SAN (English, Spanish or German piece letters, `R` read as rook or king, whichever is legal), each with a verdict at the end (winning / better / equal / worse / losing), then the chosen move. Lines are checked with chess.js as they are typed.
+- **Engine tree.** Root MultiPV 3 at 500k nodes, the best reply to each of the player's candidates (up to 4) at 300k, the end of each line at 150k. About 3 s per tree with Stockfish 16.
+- **Four checks, graded apart.** Candidates (one of them within 0.8 pawns of the best move), defence (the player's lines after the chosen move include the engine's best reply), evaluation (the verdict at the end of the main line, the longest line of the chosen move, is within one step of the engine's; optimistic misjudgements of two steps or more are listed), decision (the chosen move is within 0.8 pawns of the best).
+- **Coach comment.** Claude (`serious-calc-coach-v1`, claims rest on numbered facts, moves only from the two trees) comments on the process: what the tree did well, the main gap, one habit. Cached and counted in the daily LLM cap.
+- **Week.** Two sessions a week (a session counts with at least 2 positions corrected). It is a commitment in the weekly plan, and "Hoy" recommends it after the daily session while the week needs one, at most once a day.
+- Stored in the daily state under `calc`. Descriptive only: it does not claim that calculation in real games improves.

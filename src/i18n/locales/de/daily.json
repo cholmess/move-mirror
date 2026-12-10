@@ -260,7 +260,8 @@
         "supported": "Durch deine Antworten bestätigt: Brettlesung nur in {{right}} von {{total}} richtig.",
         "contradicted": "Deine Antworten zeigen, dass du dieses Thema verstehst ({{right}} von {{total}}); der Trainer geht weiter."
       }
-    }
+    },
+    "calculation": "{{target}} Sessions ernsthaftes Rechnen: bisher {{done}}"
   },
   "socratic": {
     "prompt": "Aus deiner Partie (Zug {{n}}). Bevor du ziehst, lies die Stellung wie dein Trainer.",
@@ -376,6 +377,137 @@
       "mate": "Prüfe zuerst alle Schachgebote: ein erzwungenes Matt schlägt jeden Plan.",
       "tempo": "Ein Zug, der deine Stellung verbessert und gleichzeitig etwas angreift, gewinnt ein Tempo: bevorzuge ihn.",
       "compare": "Vergleiche deinen Zug mit dem der Engine: was greift jeder an, und was lässt jeder ungedeckt?"
+    }
+  },
+  "calc": {
+    "title": "Ernsthaftes Rechnen",
+    "lede": "So trainieren gute Trainer das Rechnen: wenige schwere Stellungen, viel Zeit, keine Figuren ziehen und der ganze Variantenbaum aufgeschrieben, bevor du entscheidest. Danach baut die Engine ihren eigenen Baum und deiner wird korrigiert.",
+    "how": {
+      "title": "So funktioniert es",
+      "steps": [
+        "Du bekommst 3 Stellungen: teure Fehler aus deinen Partien, oder lange Aufgaben, solange es nicht genug gibt.",
+        "Etwa 15 Minuten pro Stellung. Es gibt kein Limit: Die Uhr zeigt nur, wie lange du schon dran bist.",
+        "Du schreibst deine Varianten: alle Kandidatenzüge, die beste Antwort des Gegners auf jeden, und wie die Stellung am Ende aussieht.",
+        "Du wählst deinen Zug, und die Engine prüft vier Dinge: ob ein guter Kandidat dabei war, ob du die beste Verteidigung angeschaut hast, ob du das Ende deiner Variante richtig bewertet hast und ob der Zug gut ist."
+      ],
+      "why": "Zwei Sessions pro Woche. Schnelle Puzzles trainieren Mustererkennung; das hier trainiert Rechnen, eine andere Fähigkeit."
+    },
+    "week": "Diese Woche: {{done}} von {{target}} Sessions",
+    "start": "Session starten",
+    "continue": "Session fortsetzen ({{done}} von {{total}} korrigiert)",
+    "loading": "Lädt…",
+    "back": "Zurück zu Ernsthaftes Rechnen",
+    "positions": "Stellungen",
+    "positionOf": "Stellung {{n}} von {{total}}",
+    "fromGame": "Aus einer deiner Partien (Zug {{n}}). Hier hast du einen teuren Fehler gemacht.",
+    "fromPuzzle": "Lange Lichess-Aufgabe (Wertung {{rating}}).",
+    "toMove": {
+      "white": "Weiß am Zug. Rechne und schreib deinen Baum auf.",
+      "black": "Schwarz am Zug. Rechne und schreib deinen Baum auf."
+    },
+    "overTime": "Die empfohlene Zeit ist um. Entscheide mit dem, was du hast, wie in einer Partie.",
+    "rulesTitle": "Die Regeln",
+    "rules": [
+      "Zieh keine Figuren: alles im Kopf.",
+      "Schreib zuerst alle Kandidaten auf, beginnend mit Schachs, Schlagzügen und Drohungen.",
+      "Such für jeden Kandidaten die beste Antwort des Gegners, nicht die, die dir passt.",
+      "Verfolge jede Variante bis zu einer ruhigen Stellung und sag, wie sie aussieht.",
+      "Zum Schluss wähle deinen Zug."
+    ],
+    "notation": "Eine Variante pro Zeile, mit Zügen beider Seiten: „Sxe5 dxe5 Dh5+ g6“. Deutsche (K, D, T, L, S), englische oder spanische Figurenbuchstaben gehen. Zugnummern sind optional.",
+    "yourTree": "Dein Baum",
+    "lineLabel": "Variante {{n}}",
+    "placeholder": "Z. B. Sxe5 dxe5 Dh5+ g6",
+    "evalLabel": "Wie es am Ende steht",
+    "evalPrompt": "Am Ende…",
+    "eval": {
+      "winning": "ich gewinne",
+      "better": "ich stehe besser",
+      "equal": "ausgeglichen",
+      "worse": "ich stehe schlechter",
+      "losing": "ich verliere"
+    },
+    "evalHint": "Sag, wie die Stellung am Ende jeder Variante aussieht: Das Ende richtig zu bewerten ist die Hälfte des Rechnens.",
+    "removeLine": "Variante entfernen",
+    "addLine": "Weitere Variante",
+    "choose": "Dein Zug",
+    "noteLabel": "Was macht dir an der Stellung Sorgen? (optional)",
+    "submit": "Meinen Baum abgeben",
+    "grading": "Die Engine baut ihren Baum…",
+    "stop": "Hier aufhören",
+    "parse": {
+      "illegal": "„{{token}}“ ist an dieser Stelle nicht legal. Bis dahin: {{ok}}.",
+      "empty": "Schreib mindestens einen Zug.",
+      "too_long": "Die Variante ist zu lang: kürze bei „{{token}}“."
+    },
+    "score": "Dein Baum: {{ok}} von {{of}}",
+    "check": {
+      "candidates": {
+        "title": "Kandidaten",
+        "short": "Kandidaten",
+        "ok": "Unter deinen Kandidaten war ein Zug, der funktioniert: {{list}}.",
+        "no": "Keiner deiner Kandidaten funktioniert. Diese schon: {{list}}."
+      },
+      "defence": {
+        "title": "Verteidigung des Gegners",
+        "short": "Verteidigung",
+        "ok_one": "Du hast die beste Antwort des Gegners auf {{move}} angeschaut: {{reply}}. Deine Variante folgt der Engine {{count}} Zug lang.",
+        "ok_other": "Du hast die beste Antwort des Gegners auf {{move}} angeschaut: {{reply}}. Deine Variante folgt der Engine {{count}} Züge lang.",
+        "no": "Du hast die beste Antwort des Gegners auf {{move}} nicht angeschaut: {{reply}}.",
+        "none": "Nach {{move}} gibt es keine Antwort anzuschauen."
+      },
+      "evaluation": {
+        "title": "Bewertung",
+        "short": "Bewertung",
+        "exact": "Am Ende deiner Hauptvariante hast du „{{given}}“ gesagt, und die Engine stimmt zu.",
+        "close": "Am Ende deiner Hauptvariante hast du „{{given}}“ gesagt; die Engine sagt „{{engine}}“. Knapp.",
+        "no": "Am Ende deiner Hauptvariante hast du „{{given}}“ gesagt, aber die Engine sieht „{{engine}}“.",
+        "none": "Du hast nicht gesagt, wie das Ende deiner Hauptvariante aussieht.",
+        "optimistic_one": "In {{count}} Variante warst du zu optimistisch.",
+        "optimistic_other": "In {{count}} Varianten warst du zu optimistisch."
+      },
+      "decision": {
+        "title": "Entscheidung",
+        "short": "Entscheidung",
+        "best": "{{move}} ist der beste Zug oder fast.",
+        "good": "{{move}} ist ein guter Zug.",
+        "dubious": "{{move}} ist zweifelhaft: Es gibt klar Besseres.",
+        "bad": "{{move}} ist ein Fehler.",
+        "unknown": "{{move}} konnte nicht bewertet werden."
+      }
+    },
+    "inGame": "In der Partie hast du {{move}} gespielt.",
+    "verdict": {
+      "best": "bester",
+      "good": "gut",
+      "dubious": "zweifelhaft",
+      "bad": "Fehler",
+      "unknown": "unbewertet"
+    },
+    "endEval": "Am Ende: du „{{given}}“, Engine „{{engine}}“",
+    "engineTree": "Der Baum der Engine",
+    "afterChosen": "Nach {{move}} spielt die Engine weiter:",
+    "clickLine": "Tippe auf eine Variante, um sie auf dem Brett zu sehen.",
+    "prev": "Vorheriger Zug",
+    "next": "Nächster Zug",
+    "resetBoard": "Zurück zur Stellung",
+    "startPos": "Ausgangsstellung",
+    "coachTitle": "Dein Coach",
+    "coachAsk": "Was hält der Coach von meinem Baum?",
+    "coachLoading": "Der Coach liest deinen Baum…",
+    "nextPosition": "Nächste Stellung",
+    "done": "Session beendet. Schau in die Tabelle deiner Sessions: Mit der Zeit siehst du, welcher Teil deines Rechnens besser wird.",
+    "history": {
+      "title": "Deine Sessions",
+      "date": "Datum",
+      "note": "Wie viele Stellungen jeden Teil des Baums bestanden haben. Beschreibend: Es sagt noch nicht, ob du in deinen Partien besser rechnest."
+    },
+    "errors": {
+      "engine_unavailable": "Die Engine ist gerade nicht verfügbar. Versuch es später.",
+      "no_positions": "Keine neuen Stellungen mehr: spiel und importiere Partien oder lade die Aufgabenbank.",
+      "invalid_line": "Eine Variante ist nicht legal. Prüf sie.",
+      "no_lines": "Schreib mindestens eine Variante.",
+      "request_failed": "Etwas ist schiefgegangen. Versuch es nochmal."
     }
   }
 }

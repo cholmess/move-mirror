@@ -260,7 +260,8 @@
         "supported": "Confirmado por tus respuestas: lectura del tablero bien en solo {{right}} de {{total}}.",
         "contradicted": "Tus respuestas dicen que este tema ya lo entiendes ({{right}} de {{total}}); el coach pasa a otro."
       }
-    }
+    },
+    "calculation": "Hacer {{target}} sesiones de cálculo serio: llevas {{done}}"
   },
   "socratic": {
     "prompt": "De tu partida (jugada {{n}}). Antes de mover, lee la posición como lo haría tu coach.",
@@ -376,6 +377,137 @@
       "mate": "Revisa primero todos los jaques: un mate forzado le gana a cualquier plan.",
       "tempo": "Una jugada que mejora tu posición y a la vez ataca algo gana un tiempo: prefiérela.",
       "compare": "Compara tu jugada con la del motor: ¿qué ataca cada una y qué deja sin defensa?"
+    }
+  },
+  "calc": {
+    "title": "Cálculo serio",
+    "lede": "Así entrenan el cálculo los buenos entrenadores: pocas posiciones difíciles, mucho tiempo, sin mover las piezas y con todo el árbol de variantes escrito antes de decidir. Después el motor construye su propio árbol y se corrige el tuyo.",
+    "how": {
+      "title": "Cómo funciona",
+      "steps": [
+        "Te damos 3 posiciones: errores caros de tus partidas, o problemas largos si todavía no hay suficientes.",
+        "Unos 15 minutos por posición. No hay límite: el reloj solo te dice cuánto llevas.",
+        "Escribes tus líneas: todas tus jugadas candidatas, la mejor respuesta del rival a cada una, y cómo queda la posición al final.",
+        "Eliges tu jugada y el motor revisa cuatro cosas: si tenías una candidata buena, si miraste la mejor defensa, si valoraste bien el final de tu línea y si la jugada es buena."
+      ],
+      "why": "Dos sesiones por semana. Los puzzles rápidos entrenan reconocer patrones; esto entrena calcular, que es otra habilidad."
+    },
+    "week": "Esta semana: {{done}} de {{target}} sesiones",
+    "start": "Empezar una sesión",
+    "continue": "Continuar la sesión ({{done}} de {{total}} corregidas)",
+    "loading": "Cargando…",
+    "back": "Volver a Cálculo serio",
+    "positions": "Posiciones",
+    "positionOf": "Posición {{n}} de {{total}}",
+    "fromGame": "De una de tus partidas (jugada {{n}}). Ahí cometiste un error caro.",
+    "fromPuzzle": "Problema largo de Lichess (nivel {{rating}}).",
+    "toMove": {
+      "white": "Juegan las blancas. Calcula y escribe tu árbol.",
+      "black": "Juegan las negras. Calcula y escribe tu árbol."
+    },
+    "overTime": "Ya llevas el tiempo recomendado. Decide con lo que tienes, como en una partida.",
+    "rulesTitle": "Las reglas",
+    "rules": [
+      "No muevas las piezas: todo en la cabeza.",
+      "Primero apunta todas las candidatas, empezando por jaques, capturas y amenazas.",
+      "Para cada candidata, busca la mejor respuesta del rival, no la que te conviene.",
+      "Sigue cada línea hasta una posición tranquila y di cómo queda.",
+      "Al final, elige tu jugada."
+    ],
+    "notation": "Una línea por renglón, con jugadas de los dos bandos: «Cxe5 dxe5 Dh5+ g6». Sirven las letras en español (R, D, T, A, C) o en inglés (K, Q, R, B, N). Los números de jugada son opcionales.",
+    "yourTree": "Tu árbol",
+    "lineLabel": "Línea {{n}}",
+    "placeholder": "Ej.: Cxe5 dxe5 Dh5+ g6",
+    "evalLabel": "Cómo queda al final",
+    "evalPrompt": "Al final…",
+    "eval": {
+      "winning": "gano",
+      "better": "estoy mejor",
+      "equal": "igualado",
+      "worse": "estoy peor",
+      "losing": "pierdo"
+    },
+    "evalHint": "Di cómo queda la posición al final de cada línea: valorar bien el final es la mitad del cálculo.",
+    "removeLine": "Quitar línea",
+    "addLine": "Añadir otra línea",
+    "choose": "Tu jugada",
+    "noteLabel": "¿Qué te preocupa de la posición? (opcional)",
+    "submit": "Entregar mi árbol",
+    "grading": "El motor está construyendo su árbol…",
+    "stop": "Terminar aquí",
+    "parse": {
+      "illegal": "«{{token}}» no es legal en ese punto. Hasta ahí: {{ok}}.",
+      "empty": "Escribe al menos una jugada.",
+      "too_long": "La línea es muy larga: corta en «{{token}}»."
+    },
+    "score": "Tu árbol: {{ok}} de {{of}}",
+    "check": {
+      "candidates": {
+        "title": "Candidatas",
+        "short": "Candidatas",
+        "ok": "Entre tus candidatas había una jugada que funciona: {{list}}.",
+        "no": "Ninguna de tus candidatas funciona. Las que sí: {{list}}."
+      },
+      "defence": {
+        "title": "Defensa del rival",
+        "short": "Defensa",
+        "ok_one": "Miraste la mejor respuesta del rival a {{move}}: {{reply}}. Tu línea sigue al motor {{count}} jugada.",
+        "ok_other": "Miraste la mejor respuesta del rival a {{move}}: {{reply}}. Tu línea sigue al motor {{count}} jugadas.",
+        "no": "No miraste la mejor respuesta del rival a {{move}}: {{reply}}.",
+        "none": "Después de {{move}} no hay respuesta que mirar."
+      },
+      "evaluation": {
+        "title": "Valoración",
+        "short": "Valoración",
+        "exact": "Al final de tu línea principal dijiste «{{given}}» y el motor está de acuerdo.",
+        "close": "Al final de tu línea principal dijiste «{{given}}»; el motor dice «{{engine}}». Cerca.",
+        "no": "Al final de tu línea principal dijiste «{{given}}», pero el motor ve «{{engine}}».",
+        "none": "No dijiste cómo queda el final de tu línea principal.",
+        "optimistic_one": "En {{count}} línea fuiste demasiado optimista.",
+        "optimistic_other": "En {{count}} líneas fuiste demasiado optimista."
+      },
+      "decision": {
+        "title": "Decisión",
+        "short": "Decisión",
+        "best": "{{move}} es la mejor jugada o casi.",
+        "good": "{{move}} es una buena jugada.",
+        "dubious": "{{move}} es dudosa: hay algo claramente mejor.",
+        "bad": "{{move}} es un error.",
+        "unknown": "No se pudo valorar {{move}}."
+      }
+    },
+    "inGame": "En la partida jugaste {{move}}.",
+    "verdict": {
+      "best": "la mejor",
+      "good": "buena",
+      "dubious": "dudosa",
+      "bad": "error",
+      "unknown": "sin valorar"
+    },
+    "endEval": "Al final: tú «{{given}}», motor «{{engine}}»",
+    "engineTree": "El árbol del motor",
+    "afterChosen": "Después de {{move}}, el motor sigue:",
+    "clickLine": "Toca una línea para verla en el tablero.",
+    "prev": "Jugada anterior",
+    "next": "Jugada siguiente",
+    "resetBoard": "Volver a la posición",
+    "startPos": "Posición inicial",
+    "coachTitle": "Tu coach",
+    "coachAsk": "¿Qué opina el coach de mi árbol?",
+    "coachLoading": "El coach está leyendo tu árbol…",
+    "nextPosition": "Siguiente posición",
+    "done": "Sesión terminada. Mira la tabla de tus sesiones: con el tiempo verás qué parte del cálculo mejora.",
+    "history": {
+      "title": "Tus sesiones",
+      "date": "Fecha",
+      "note": "Cuántas posiciones aprobaron cada parte del árbol. Descriptivo: no dice todavía si calculas mejor en tus partidas."
+    },
+    "errors": {
+      "engine_unavailable": "El motor no está disponible ahora. Prueba más tarde.",
+      "no_positions": "No quedan posiciones nuevas: juega e importa partidas, o carga el banco de problemas.",
+      "invalid_line": "Hay una línea que no es legal. Revísala.",
+      "no_lines": "Escribe al menos una línea.",
+      "request_failed": "Algo falló. Prueba otra vez."
     }
   }
 }

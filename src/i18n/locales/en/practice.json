@@ -147,8 +147,18 @@
         "title": "Done for today",
         "cta": "Play a practice game"
       },
-      "whyGeneral": "Puzzles close to your level. Once you record your own games, you will also review your own mistakes."
+      "whyGeneral": "Puzzles close to your level. Once you record your own games, you will also review your own mistakes.",
+      "whyCalc": "You did the quick session. This week still needs serious calculation ({{done}} of {{target}}): a few positions, plenty of time, and the whole tree written down. It is the work quick puzzles cannot replace.",
+      "calc": {
+        "title": "Calculate for real",
+        "time": "About 45 minutes, no rush",
+        "cta": "Start serious calculation"
+      }
     },
-    "otherWays": "Other ways to train"
+    "otherWays": "Other ways to train",
+    "calc": {
+      "title": "Serious calculation",
+      "body": "3 hard positions, 15 minutes each. You write the whole tree of variations and the tree is corrected, not just the move."
+    }
   }
 }

@@ -147,8 +147,18 @@
         "title": "Listo por hoy",
         "cta": "Jugar una partida de práctica"
       },
-      "whyGeneral": "Puzzles cerca de tu nivel. Cuando anotes partidas tuyas, también repasarás tus propios errores."
+      "whyGeneral": "Puzzles cerca de tu nivel. Cuando anotes partidas tuyas, también repasarás tus propios errores.",
+      "whyCalc": "Ya hiciste la sesión rápida. Esta semana te faltan sesiones de cálculo serio ({{done}} de {{target}}): pocas posiciones, mucho tiempo y todo el árbol escrito. Es el trabajo que los puzzles rápidos no reemplazan.",
+      "calc": {
+        "title": "Calcula en serio",
+        "time": "Unos 45 minutos, sin prisa",
+        "cta": "Empezar cálculo serio"
+      }
     },
-    "otherWays": "Otras formas de entrenar"
+    "otherWays": "Otras formas de entrenar",
+    "calc": {
+      "title": "Cálculo serio",
+      "body": "3 posiciones difíciles, 15 minutos cada una. Escribes todo el árbol de variantes y se corrige el árbol, no solo la jugada."
+    }
   }
 }
