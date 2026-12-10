@@ -261,7 +261,26 @@
         "contradicted": "Deine Antworten zeigen, dass du dieses Thema verstehst ({{right}} von {{total}}); der Trainer geht weiter."
       }
     },
-    "calculation": "{{target}} Sessions ernsthaftes Rechnen: bisher {{done}}"
+    "calculation": "{{target}} Sessions ernsthaftes Rechnen: bisher {{done}}",
+    "format": {
+      "title": "Dein Format für dein Niveau",
+      "levelTyped": "Niveau ~{{level}} (von dir angegeben).",
+      "levelGames": "Niveau ~{{level}} (aus deinen letzten Partien).",
+      "levelUnknown": "Wir kennen dein Niveau noch nicht, deshalb bekommst du das Vereinsformat.",
+      "setLevel": "Im Profil angeben",
+      "band": {
+        "base": "Bis ~1400 entscheiden meist hängende Figuren und Schläge in ein, zwei Zügen die Partie, deshalb ist schnelle Taktik der größte Teil. Aber nicht alles: Jeden Tag gibt es eine Stellung zum Planfinden und jede Woche eine Einheit langes Rechnen.",
+        "club": "Zwischen ~1400 und ~1700 zählt Taktik weiterhin, aber du verlierst auch Punkte durch zu kurzes Rechnen und Spiel ohne Plan. Die Zeit verteilt sich auf alle drei.",
+        "advanced": "Ab ~1700 bringen schnelle Karten weniger: Partien entscheiden sich durch langes Rechnen, Pläne und Endspiele. Es gibt wenige schnelle Karten mit mehr Bedenkzeit, und ernsthaftes Rechnen kommt zuerst.",
+        "expert": "Ab ~2000 sind langes Rechnen, Pläne und Endspiele die Hauptarbeit. Schnelle Taktik dient der Pflege, mit großzügiger Uhr."
+      },
+      "quick": "Schnelle Taktik: {{minutes}} Min. pro Woche ({{pct}} %), {{cards}} Karten am Tag, {{seconds}} s Bedenkzeit",
+      "plans": "Plan finden: {{minutes}} Min. ({{pct}} %), bis zu {{cards}} eigene Stellungen am Tag",
+      "calc_one": "Ernsthaftes Rechnen: {{minutes}} Min. ({{pct}} %), {{count}} Einheit pro Woche",
+      "calc_other": "Ernsthaftes Rechnen: {{minutes}} Min. ({{pct}} %), {{count}} Einheiten pro Woche",
+      "endgames": "Endspiele: {{pct}} % der neuen Puzzles",
+      "note": "Das ist der Plan, keine Messung. Hast du keine eigenen Planstellungen, werden diese Minuten nicht mit mehr schneller Taktik aufgefüllt."
+    }
   },
   "socratic": {
     "prompt": "Aus deiner Partie (Zug {{n}}). Bevor du ziehst, lies die Stellung wie dein Trainer.",

@@ -130,7 +130,7 @@
       "week": "Diese Woche: {{done}} von {{target}} Tagen",
       "daily": {
         "title": "Mach deine heutige Einheit",
-        "time": "Etwa 20 Minuten",
+        "time": "Etwa {{minutes}} Minuten",
         "cta": "Jetzt starten"
       },
       "resume": {
@@ -153,7 +153,9 @@
         "title": "Richtig rechnen",
         "time": "Etwa 45 Minuten, ohne Eile",
         "cta": "Ernsthaftes Rechnen starten"
-      }
+      },
+      "whyCalcFirst": "Auf deinem Niveau (~{{level}}) ist langes Rechnen die Hauptarbeit der Woche ({{done}} von {{target}} Einheiten). Mach es zuerst, mit frischem Kopf; die schnelle Einheit kommt danach.",
+      "dailyInstead": "Heute lieber die schnelle Einheit"
     },
     "otherWays": "Weitere Trainingsarten",
     "calc": {

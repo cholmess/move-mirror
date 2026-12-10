@@ -26,7 +26,9 @@ export function CoachPick({ overview }: { overview: DailyOverview }) {
     ? focusName && plan?.focus
       ? t("hub.pick.whyFocus", { name: focusName, count: plan.focus.why.errors })
       : (overview.games?.analyzed ?? 1) === 0 ? t("hub.pick.whyGeneral") : t("hub.pick.whyDefault")
-    : kind === "calc" ? t("hub.pick.whyCalc", { done: overview.calc?.done ?? 0, target: overview.calc?.target ?? 2 })
+    : kind === "calc" ? (!overview.finishedToday && overview.format?.calcFirst
+      ? t("hub.pick.whyCalcFirst", { level: overview.format.level ?? "", done: overview.calc?.done ?? 0, target: overview.calc?.target ?? 3 })
+      : t("hub.pick.whyCalc", { done: overview.calc?.done ?? 0, target: overview.calc?.target ?? 2 }))
     : kind === "review" ? t("hub.pick.whyReview") : t("hub.pick.whyDone");
 
   return <section className={`card coach-pick coach-pick-${kind}`} data-testid="coach-pick" data-kind={kind}>
@@ -34,13 +36,14 @@ export function CoachPick({ overview }: { overview: DailyOverview }) {
     <h2>{t(`hub.pick.${kind}.title`)}</h2>
     <p className="coach-pick-why">{why}</p>
     <ul className="coach-pick-facts">
-      {kind !== "done" && <li>{t(`hub.pick.${kind}.time`)}</li>}
+      {kind !== "done" && <li>{t(`hub.pick.${kind}.time`, { minutes: overview.format?.minutes ?? 20 })}</li>}
       {(kind === "daily" || kind === "resume") && <li>{overview.streak ? t("hub.pick.streak", { count: overview.streak }) : t("hub.pick.streakNone")}</li>}
       {days && <li>{t("hub.pick.week", { done: Math.min(days.done, days.target), target: days.target })}</li>}
     </ul>
     <div className="btn-row">
       {(kind === "daily" || kind === "resume") && <button type="button" className="btn primary" disabled={busy} onClick={() => void startSession()} data-testid="coach-pick-start">{t(`hub.pick.${kind}.cta`)}</button>}
       {kind === "calc" && <Link className="btn primary" to="/calc" data-testid="coach-pick-start">{t("hub.pick.calc.cta")}</Link>}
+      {kind === "calc" && !overview.finishedToday && <button type="button" className="btn ghost" disabled={busy} onClick={() => void startSession()} data-testid="coach-pick-daily-instead">{t("hub.pick.dailyInstead")}</button>}
       {kind === "review" && <Link className="btn primary" to="/review" data-testid="coach-pick-start">{t("hub.pick.review.cta")}</Link>}
       {kind === "done" && <Link className="btn" to="/sparring" data-testid="coach-pick-start">{t("hub.pick.done.cta")}</Link>}
     </div>

@@ -73,7 +73,12 @@
     "ambiguous": "Ambiguous",
     "skippedProtected": "Protected (locked groups)",
     "skippedVerified": "Manual confirmations kept",
-    "resolvedNow": "Resolved now"
+    "resolvedNow": "Resolved now",
+    "rating": "Your approximate level (Chess.com or FIDE/federation rating)",
+    "ratingHint": "It sets the format of your training: how much quick tactics and how much long calculation, plans and endgames. Leave it empty and we take it from your recent games.",
+    "ratingSave": "Save level",
+    "ratingClear": "Use the one from my games",
+    "ratingError": "The level could not be saved."
   },
   "accountTitle": "Chess accounts and name",
   "accountHint": "The Chess.com and Lichess usernames we use to fetch your games, and your display name."

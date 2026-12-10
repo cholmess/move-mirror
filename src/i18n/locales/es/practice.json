@@ -130,7 +130,7 @@
       "week": "Esta semana: {{done}} de {{target}} días",
       "daily": {
         "title": "Haz tu sesión de hoy",
-        "time": "Unos 20 minutos",
+        "time": "Unos {{minutes}} minutos",
         "cta": "Empezar ahora"
       },
       "resume": {
@@ -153,7 +153,9 @@
         "title": "Calcula en serio",
         "time": "Unos 45 minutos, sin prisa",
         "cta": "Empezar cálculo serio"
-      }
+      },
+      "whyCalcFirst": "A tu nivel (~{{level}}), el cálculo largo es el trabajo principal de la semana ({{done}} de {{target}} sesiones). Hazlo primero, con la cabeza fresca; la sesión rápida va después.",
+      "dailyInstead": "Hoy prefiero la sesión rápida"
     },
     "otherWays": "Otras formas de entrenar",
     "calc": {

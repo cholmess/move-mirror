@@ -21,4 +21,12 @@ describe("chooseCoachPick", () => {
     expect(chooseCoachPick({ ...done, calc: { done: 2, target: 2, today: false } })).toBe("review");
     expect(chooseCoachPick({ session: null, finishedToday: false, pendingReviews: 0, calc: { done: 0, target: 2, today: false } })).toBe("daily");
   });
+  it("puts long calculation before the quick cards when the level's format says so", () => {
+    const fresh = { session: null, finishedToday: false, pendingReviews: 0, format: { calcFirst: true } };
+    expect(chooseCoachPick({ ...fresh, calc: { done: 0, target: 3, today: false } })).toBe("calc");
+    expect(chooseCoachPick({ ...fresh, calc: { done: 1, target: 3, today: true } })).toBe("daily");
+    expect(chooseCoachPick({ ...fresh, calc: { done: 3, target: 3, today: false } })).toBe("daily");
+    expect(chooseCoachPick({ ...fresh, session: { finishedAt: null }, calc: { done: 0, target: 3, today: false } })).toBe("resume");
+    expect(chooseCoachPick({ ...fresh, format: { calcFirst: false }, calc: { done: 0, target: 2, today: false } })).toBe("daily");
+  });
 });

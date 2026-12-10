@@ -73,7 +73,12 @@
     "ambiguous": "Mehrdeutig",
     "skippedProtected": "Geschützt (gesperrte Gruppen)",
     "skippedVerified": "Manuelle Bestätigungen beibehalten",
-    "resolvedNow": "Jetzt aufgelöst"
+    "resolvedNow": "Jetzt aufgelöst",
+    "rating": "Dein ungefähres Niveau (Chess.com- oder Elo/DWZ-Zahl)",
+    "ratingHint": "Es bestimmt das Format deines Trainings: wie viel schnelle Taktik und wie viel langes Rechnen, Pläne und Endspiele. Lass es leer, dann nehmen wir es aus deinen letzten Partien.",
+    "ratingSave": "Niveau speichern",
+    "ratingClear": "Das aus meinen Partien nehmen",
+    "ratingError": "Das Niveau konnte nicht gespeichert werden."
   },
   "accountTitle": "Schachkonten und Name",
   "accountHint": "Die Chess.com- und Lichess-Namen, mit denen wir deine Partien holen, und dein Anzeigename."

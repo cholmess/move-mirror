@@ -32,6 +32,18 @@ beforeEach(() => { root = fs.mkdtempSync(path.join(os.tmpdir(), "daily-")); });
 afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
 describe("daily training service", () => {
+  it("shapes the session by the player's level: a strong player gets fewer quick cards with a longer clock", () => {
+    const low = makeService().startSession();
+    expect(low.current.limitMs).toBe(low.current.kind === "refutation" ? 30_000 : 45_000);
+    fs.rmSync(root, { recursive: true, force: true }); root = fs.mkdtempSync(path.join(os.tmpdir(), "daily-"));
+    const strong = makeService({ approxRating: () => 2150 });
+    const session = strong.startSession();
+    expect(session.total).toBeLessThan(low.total);
+    expect(session.current.limitMs).toBe(session.current.kind === "refutation" ? 60_000 : 90_000);
+    expect(strong.overview().format).toMatchObject({ band: "expert", level: 2150, calcFirst: true });
+    expect(strong.plan().format).toMatchObject({ band: "expert", levelSource: "typed" });
+  });
+
   it("builds today's session from own mistakes and the puzzle bank, and resumes it", () => {
     const service = makeService();
     const overview = service.overview();

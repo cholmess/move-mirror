@@ -77,4 +77,12 @@ describe("calc service", () => {
     expect(() => svc.start()).toThrow("engine_unavailable");
     expect(svc.overview().engine).toBe(false);
   });
+
+  it("takes the sessions a week from the player's level when it is known", () => {
+    const store = { data: {}, read() { return this.data; }, mutate(fn) { return fn(this.data); } };
+    const patterns = { decisionRows: () => [], personalGames: () => [] };
+    expect(createCalcService({ store, patterns, weeklyTarget: () => 3 }).week().target).toBe(3);
+    expect(createCalcService({ store, patterns, weeklyTarget: () => null }).week().target).toBe(2);
+    expect(createCalcService({ store, patterns, weeklyTarget: () => { throw new Error("x"); } }).week().target).toBe(2);
+  });
 });

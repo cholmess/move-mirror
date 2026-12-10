@@ -12,6 +12,7 @@ export function PlayerIdentitySection() {
   const locale = i18n.language as SupportedLocale;
   const [identity, setIdentity] = useState<PlayerIdentityPublic | null>(null);
   const [displayName, setDisplayName] = useState("");
+  const [rating, setRating] = useState("");
   const [drafts, setDrafts] = useState({ chess_com: "", lichess: "", pgn: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -22,6 +23,7 @@ export function PlayerIdentitySection() {
       .then((result) => {
         setIdentity(result);
         setDisplayName(result.displayName);
+        setRating(result.approxRating ? String(result.approxRating) : "");
       })
       .catch(() => setError(t("identity.loadError")));
   }, [t]);
@@ -39,6 +41,22 @@ export function PlayerIdentitySection() {
     } catch (cause) {
       const code = cause instanceof Error ? cause.message : "";
       setError(code ? formatErrorCode(code, locale) : t("identity.saveNameError"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** The level the coach uses for the training format (shared/coach/format.js). Empty = from the player's games. */
+  const saveRating = async (value: string) => {
+    setError("");
+    setBusy(true);
+    try {
+      const next = await updateIdentity({ approxRating: value.trim() ? Number(value) : null });
+      setIdentity(next);
+      setRating(next.approxRating ? String(next.approxRating) : "");
+    } catch (cause) {
+      const code = cause instanceof Error ? cause.message : "";
+      setError(code ? formatErrorCode(code, locale) : t("identity.ratingError"));
     } finally {
       setBusy(false);
     }
@@ -148,6 +166,31 @@ export function PlayerIdentitySection() {
       <button type="button" className="btn" disabled={busy || !displayName.trim()} onClick={() => void saveDisplayName()}>
         {t("identity.saveName")}
       </button>
+
+      <label className="field">
+        <span>{t("identity.rating")}</span>
+        <input
+          className="input"
+          type="number"
+          inputMode="numeric"
+          min={100}
+          max={3500}
+          data-testid="identity-rating"
+          value={rating}
+          onChange={(event) => setRating(event.target.value)}
+        />
+      </label>
+      <p className="muted small">{t("identity.ratingHint")}</p>
+      <div className="btn-row">
+        <button type="button" className="btn" disabled={busy || !rating.trim()} onClick={() => void saveRating(rating)} data-testid="identity-rating-save">
+          {t("identity.ratingSave")}
+        </button>
+        {identity.approxRating ? (
+          <button type="button" className="btn ghost" disabled={busy} onClick={() => void saveRating("")} data-testid="identity-rating-clear">
+            {t("identity.ratingClear")}
+          </button>
+        ) : null}
+      </div>
 
       <AliasList
         platform="chess_com"

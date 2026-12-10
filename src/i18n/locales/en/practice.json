@@ -130,7 +130,7 @@
       "week": "This week: {{done}} of {{target}} days",
       "daily": {
         "title": "Do today's session",
-        "time": "About 20 minutes",
+        "time": "About {{minutes}} minutes",
         "cta": "Start now"
       },
       "resume": {
@@ -153,7 +153,9 @@
         "title": "Calculate for real",
         "time": "About 45 minutes, no rush",
         "cta": "Start serious calculation"
-      }
+      },
+      "whyCalcFirst": "At your level (~{{level}}), long calculation is the main work of the week ({{done}} of {{target}} sessions). Do it first, with a fresh head; the quick session comes after.",
+      "dailyInstead": "Today I'd rather do the quick session"
     },
     "otherWays": "Other ways to train",
     "calc": {

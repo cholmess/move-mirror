@@ -261,7 +261,26 @@
         "contradicted": "Tus respuestas dicen que este tema ya lo entiendes ({{right}} de {{total}}); el coach pasa a otro."
       }
     },
-    "calculation": "Hacer {{target}} sesiones de cálculo serio: llevas {{done}}"
+    "calculation": "Hacer {{target}} sesiones de cálculo serio: llevas {{done}}",
+    "format": {
+      "title": "Tu formato según tu nivel",
+      "levelTyped": "Nivel ~{{level}} (el que indicaste).",
+      "levelGames": "Nivel ~{{level}} (de tus últimas partidas).",
+      "levelUnknown": "Aún no sabemos tu nivel: usamos el formato de club.",
+      "setLevel": "Indícalo en tu perfil",
+      "band": {
+        "base": "Hasta ~1400, la mayoría de las partidas se deciden por piezas colgadas y golpes de una o dos jugadas, así que la táctica rápida es la mayor parte. Aun así no es todo: cada día hay una posición para encontrar el plan y cada semana una sesión de cálculo largo.",
+        "club": "Entre ~1400 y ~1700 la táctica sigue pesando, pero ya pierdes puntos por calcular corto y jugar sin plan. El tiempo se reparte entre las tres cosas.",
+        "advanced": "Desde ~1700 las tarjetas rápidas rinden menos: las partidas se deciden por cálculo largo, planes y finales. Hay pocas tarjetas rápidas, con más reloj, y el cálculo serio va primero.",
+        "expert": "Desde ~2000 el trabajo principal es el cálculo largo, los planes y los finales. La táctica rápida queda como mantenimiento, con reloj holgado."
+      },
+      "quick": "Táctica rápida: {{minutes}} min a la semana ({{pct}} %), {{cards}} tarjetas al día, {{seconds}} s de reloj",
+      "plans": "Encontrar el plan: {{minutes}} min ({{pct}} %), hasta {{cards}} posiciones tuyas al día",
+      "calc_one": "Cálculo serio: {{minutes}} min ({{pct}} %), {{count}} sesión a la semana",
+      "calc_other": "Cálculo serio: {{minutes}} min ({{pct}} %), {{count}} sesiones a la semana",
+      "endgames": "Finales: {{pct}} % de los puzzles nuevos",
+      "note": "Es el plan, no una medición. Si no tienes posiciones de planes propias, esos minutos no se rellenan con más táctica rápida."
+    }
   },
   "socratic": {
     "prompt": "De tu partida (jugada {{n}}). Antes de mover, lee la posición como lo haría tu coach.",

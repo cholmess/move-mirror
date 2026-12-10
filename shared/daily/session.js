@@ -4,6 +4,7 @@
  * Deterministic for a given seed so tests and reloads are stable.
  */
 import { isDue } from "./srs.js";
+import { isEndgamePuzzle } from "../coach/format.js";
 
 export const SESSION_DEFAULTS = { size: 30, maxNewOwn: 8, maxNewOpening: 3, maxNewContext: 2, maxNewStrategy: 2, maxNewPuzzles: 15, minutes: 20 };
 
@@ -27,7 +28,10 @@ export function buildDailySession({ cards, puzzles = [], patternWeights = {}, ra
     .sort((a, b) => (a.source === b.source ? 0 : a.source === "own" ? -1 : 1) || Date.parse(a.state.due) - Date.parse(b.state.due));
   // Strategic positions keep a reserved slot or two, so a full queue of due reviews cannot squeeze them out.
   const strategyReserve = Math.min(opts.maxNewStrategy ?? 0, cards.filter(c => !c.state && c.source === "own" && c.strategyTheme && !c.openingId && !c.contextId).length);
-  const picked = due.slice(0, Math.max(0, opts.size - strategyReserve));
+  // Short tactics are capped by the training format (shared/coach/format.js): when there are no plan cards, the
+  // free slots stay empty instead of filling up with more quick cards.
+  const quickRoom = Math.max(0, Math.min(opts.size - strategyReserve, opts.quickCards ?? Infinity));
+  const picked = due.slice(0, quickRoom);
 
   const weight = id => (patternWeights[id] ?? 0) + 1;
   const freshOwn = cards.filter(c => !c.state && c.source === "own" && !c.openingId && !c.contextId && !c.strategyTheme)
@@ -35,7 +39,7 @@ export function buildDailySession({ cards, puzzles = [], patternWeights = {}, ra
     .map(c => ({ c, tie: random() }))
     .sort((a, b) => weight(b.c.patternId) - weight(a.c.patternId) || (a.c.kind === b.c.kind ? 0 : a.c.kind === "refutation" ? -1 : 1) || a.tie - b.tie)
     .map(x => x.c);
-  const room = () => picked.length < opts.size - strategyReserve;
+  const room = () => picked.length < quickRoom;
   for (const card of freshOwn.slice(0, opts.maxNewOwn)) if (room()) picked.push(card);
   // Opening positions get their own small quota so recurrent tactical patterns cannot crowd them out.
   const freshOpening = cards.filter(c => !c.state && c.source === "own" && c.openingId)
@@ -48,20 +52,25 @@ export function buildDailySession({ cards, puzzles = [], patternWeights = {}, ra
   // Quiet strategic positions ("find the plan"), with the week's strategic theme first when there is one.
   const freshStrategy = cards.filter(c => !c.state && c.source === "own" && c.strategyTheme && !c.openingId && !c.contextId)
     .map(c => ({ c, tie: random() })).sort((a, b) => (b.c.strategyTheme === opts.strategyFocus) - (a.c.strategyTheme === opts.strategyFocus) || a.tie - b.tie).map(x => x.c);
-  for (const card of freshStrategy.slice(0, opts.maxNewStrategy)) if (picked.length < opts.size) picked.push(card);
+  let pickedStrategy = 0;
+  for (const card of freshStrategy.slice(0, opts.maxNewStrategy)) if (picked.length < opts.size) { picked.push(card); pickedStrategy++; }
 
   const target = rating ?? 1300;
   const scored = puzzles.map(p => ({ p, score: weight(p.patternId) / (1 + Math.abs((p.rating ?? target) - (target - 50)) / 150) * (0.5 + random()) }))
     .sort((a, b) => b.score - a.score);
-  let newPuzzles = 0;
-  for (const { p } of scored) {
-    if (picked.length >= opts.size || newPuzzles >= opts.maxNewPuzzles) break;
-    picked.push(p); newPuzzles++;
+  // Endgames get a share of the new puzzles that grows with the level (shared/coach/format.js), picked first.
+  const endgameQuota = Math.round((opts.maxNewPuzzles ?? 0) * (opts.endgameShare ?? 0));
+  const endgames = scored.filter(x => isEndgamePuzzle(x.p)).slice(0, endgameQuota);
+  const chosen = new Set(endgames.map(x => x.p.id));
+  let newPuzzles = 0, newEndgames = 0;
+  for (const { p } of [...endgames, ...scored.filter(x => !chosen.has(x.p.id))]) {
+    if (picked.length >= opts.size || picked.length - pickedStrategy >= quickRoom || newPuzzles >= opts.maxNewPuzzles) break;
+    picked.push(p); newPuzzles++; if (isEndgamePuzzle(p)) newEndgames++;
   }
   // Interleave kinds so attention does not drift into one mode.
   const ref = picked.filter(c => c.kind === "refutation"), find = picked.filter(c => c.kind !== "refutation");
   const ordered = []; while (ref.length || find.length) { if (ref.length) ordered.push(ref.shift()); if (ref.length) ordered.push(ref.shift()); if (find.length) ordered.push(find.shift()); }
-  return { cardIds: ordered.map(c => c.id), dueCount: due.length, newOwn: Math.min(freshOwn.length, opts.maxNewOwn), newOpening: Math.min(freshOpening.length, opts.maxNewOpening), newContext: Math.min(freshContext.length, opts.maxNewContext), newStrategy: Math.min(freshStrategy.length, opts.maxNewStrategy), newPuzzles, minutes: opts.minutes };
+  return { cardIds: ordered.map(c => c.id), dueCount: due.length, newOwn: Math.min(freshOwn.length, opts.maxNewOwn), newOpening: Math.min(freshOpening.length, opts.maxNewOpening), newContext: Math.min(freshContext.length, opts.maxNewContext), newStrategy: Math.min(freshStrategy.length, opts.maxNewStrategy), newPuzzles, newEndgames, minutes: opts.minutes };
 }
 
 /** Rating used to pick puzzles: the player's rating in their most recent game, when known. */

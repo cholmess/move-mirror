@@ -73,7 +73,12 @@
     "ambiguous": "Ambiguas",
     "skippedProtected": "Protegidas (grupos bloqueados)",
     "skippedVerified": "Confirmaciones manuales conservadas",
-    "resolvedNow": "Resueltas ahora"
+    "resolvedNow": "Resueltas ahora",
+    "rating": "Tu nivel aproximado (rating de Chess.com o FIDE/federación)",
+    "ratingHint": "Define el formato de tu entrenamiento: cuánta táctica rápida y cuánto cálculo largo, planes y finales. Déjalo vacío y lo sacamos de tus últimas partidas.",
+    "ratingSave": "Guardar nivel",
+    "ratingClear": "Usar el de mis partidas",
+    "ratingError": "No se pudo guardar el nivel."
   },
   "accountTitle": "Cuentas de ajedrez y nombre",
   "accountHint": "Los usuarios de Chess.com y Lichess que usamos para traer tus partidas, y tu nombre visible."
