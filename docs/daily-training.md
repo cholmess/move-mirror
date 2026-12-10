@@ -166,3 +166,19 @@ Long calculation the way strong coaches train it (Kotov, Dvoretsky, Aagaard): fe
 - **Coach comment.** Claude (`serious-calc-coach-v1`, claims rest on numbered facts, moves only from the two trees) comments on the process: what the tree did well, the main gap, one habit. Cached and counted in the daily LLM cap.
 - **Week.** Two sessions a week (a session counts with at least 2 positions corrected). It is a commitment in the weekly plan, and "Hoy" recommends it after the daily session while the week needs one, at most once a day.
 - Stored in the daily state under `calc`. Descriptive only: it does not claim that calculation in real games improves.
+
+## Training format by level (`training-format-v1`)
+
+The weekly focus adapts *what* is trained. `shared/coach/format.js` adapts *how*: the mix of quick tactics, plans, long calculation and endgames changes with the player's level (typed in the profile, otherwise the median of the last rated games; unknown → club).
+
+| Band | Level | Quick cards/day (clock) | Plan cards/day | Endgame share of new puzzles | "Cálculo serio"/week | Week split quick · plans · calc |
+|---|---|---|---|---|---|---|
+| base | < 1400 | 20 (30/45 s) | 1 | 10 % | 1 | 52 · 17 · 31 % |
+| club | 1400–1699 | 16 (30/45 s) | 2 | 20 % | 2 | 30 · 25 · 45 % |
+| advanced | 1700–1999 | 10 (45/75 s) | 3 | 35 % | 3 | 19 · 29 · 52 % |
+| expert | ≥ 2000 | 8 (60/90 s) | 3 | 40 % | 3 | 16 · 30 · 54 % |
+
+- Quick tactics are capped: missing plan cards are not replaced by more quick cards.
+- From 1700, "Hoy" recommends long calculation before the quick session on days the week still needs one.
+- The clocks are stored with each session, so a level change never moves a session in progress.
+- The split is the plan (minutes planned), not a measurement of time spent.

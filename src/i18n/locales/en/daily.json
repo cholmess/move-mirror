@@ -261,7 +261,26 @@
         "contradicted": "Your answers say you understand this theme ({{right}} of {{total}}); the coach moves on."
       }
     },
-    "calculation": "Do {{target}} serious calculation sessions: {{done}} so far"
+    "calculation": "Do {{target}} serious calculation sessions: {{done}} so far",
+    "format": {
+      "title": "Your format for your level",
+      "levelTyped": "Level ~{{level}} (the one you entered).",
+      "levelGames": "Level ~{{level}} (from your recent games).",
+      "levelUnknown": "We don't know your level yet, so you get the club format.",
+      "setLevel": "Set it in your profile",
+      "band": {
+        "base": "Up to ~1400, most games are decided by hanging pieces and one- or two-move shots, so quick tactics are most of the work. Still not all of it: every day has one find-the-plan position and every week one long calculation session.",
+        "club": "Between ~1400 and ~1700 tactics still matter, but you also lose points by calculating short and playing without a plan. The time is split across all three.",
+        "advanced": "From ~1700 quick cards pay off less: games are decided by long calculation, plans and endgames. There are few quick cards, with more time on the clock, and serious calculation comes first.",
+        "expert": "From ~2000 the main work is long calculation, plans and endgames. Quick tactics are maintenance, with a generous clock."
+      },
+      "quick": "Quick tactics: {{minutes}} min a week ({{pct}}%), {{cards}} cards a day, {{seconds}} s on the clock",
+      "plans": "Find the plan: {{minutes}} min ({{pct}}%), up to {{cards}} of your positions a day",
+      "calc_one": "Serious calculation: {{minutes}} min ({{pct}}%), {{count}} session a week",
+      "calc_other": "Serious calculation: {{minutes}} min ({{pct}}%), {{count}} sessions a week",
+      "endgames": "Endgames: {{pct}}% of the new puzzles",
+      "note": "This is the plan, not a measurement. If you have no plan positions of your own, those minutes are not filled with more quick tactics."
+    }
   },
   "socratic": {
     "prompt": "From your game (move {{n}}). Before you move, read the position the way your coach would.",

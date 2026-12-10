@@ -532,6 +532,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       puzzleRows: () => dailyRef?.bankRows() ?? [],
       puzzleTarget: () => dailyRef?.puzzleTargetNow() ?? null,
       focusPattern: () => dailyRef?.focusPattern() ?? null,
+      weeklyTarget: () => dailyRef?.formatNow().calcPerWeek ?? null,
       analyse: engineAvailable && engine
         ? (fen, { multiPv, nodes }) => ownedQueue.enqueue((ctx) => (ctx.worker ?? engine).analyseMultiPv(fen, { multiPv, nodes, threads: 1, hashMb: 128, signal: ctx.signal }))
         : null,

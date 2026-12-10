@@ -1,7 +1,27 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { fetchWeeklyPlan, type WeeklyPlan } from "../api/dailyClient";
+import { fetchWeeklyPlan, type TrainingFormat, type WeeklyPlan } from "../api/dailyClient";
+
+/** The mix of the week for the player's level: how the time splits, and why (shared/coach/format.js). */
+export function TrainingMix({ format }: { format: TrainingFormat }) {
+  const { t } = useTranslation("daily");
+  const levelLine = format.level === null ? t("plan.format.levelUnknown")
+    : t(format.levelSource === "typed" ? "plan.format.levelTyped" : "plan.format.levelGames", { level: format.level });
+  const calcSessions = format.calcPerWeek;
+  return <div className="coach-plan-format" data-testid="coach-plan-format" data-band={format.band}>
+    <h3>{t("plan.format.title")}</h3>
+    <p className="small">{levelLine}{format.level === null && <> <Link to="/profile">{t("plan.format.setLevel")}</Link></>}</p>
+    <p className="small">{t(`plan.format.band.${format.band}`)}</p>
+    <ul className="coach-plan-mix small">
+      <li data-testid="coach-plan-mix-quick">{t("plan.format.quick", { minutes: format.week.quick, pct: format.shares.quick, cards: format.daily.quickCards, seconds: Math.round((format.limitMs.refutation ?? 30_000) / 1000) })}</li>
+      <li data-testid="coach-plan-mix-plans">{t("plan.format.plans", { minutes: format.week.plans, pct: format.shares.plans, cards: format.daily.maxNewStrategy })}</li>
+      <li data-testid="coach-plan-mix-calc">{t("plan.format.calc", { minutes: format.week.calc, pct: format.shares.calc, count: calcSessions })}</li>
+      <li data-testid="coach-plan-mix-endgames">{t("plan.format.endgames", { pct: Math.round(format.daily.endgameShare * 100) })}</li>
+    </ul>
+    <p className="muted small">{t("plan.format.note")}</p>
+  </div>;
+}
 
 /** The coach's week: one focus, its drills, the commitments and whether the focus is going down in real games. */
 export function CoachWeekPlan({ onStart, busy }: { onStart: () => void; busy?: boolean }) {
@@ -12,6 +32,7 @@ export function CoachWeekPlan({ onStart, busy }: { onStart: () => void; busy?: b
   if (!plan.focus) return <section className="card coach-plan" data-testid="coach-plan">
     <h2>{t("plan.title")}</h2>
     <p className="muted">{t("plan.noFocus")}</p>
+    {plan.format && <TrainingMix format={plan.format} />}
   </section>;
   const focusName = t(`patterns:catalog.${plan.focus.patternId}.title`);
   const p = plan.progress; const c = plan.commitments; const th = plan.thinking.week;
@@ -41,6 +62,8 @@ export function CoachWeekPlan({ onStart, busy }: { onStart: () => void; busy?: b
         <tbody><tr><th scope="row">{t("plan.per100")}</th>{p.history.map(h => <td key={h.week}>{h.decisions ? fmt(h.per100) : "—"}</td>)}</tr></tbody>
       </table>
     </div>}
+
+    {plan.format && <TrainingMix format={plan.format} />}
 
     <h3>{t("plan.commitTitle")}</h3>
     <ul className="coach-plan-commitments">

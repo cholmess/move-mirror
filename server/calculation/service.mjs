@@ -20,7 +20,7 @@ function applyUci(chess, uci) {
   try { return chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch { return null; }
 }
 
-export function createCalcService({ store, patterns, puzzleRows = () => [], puzzleTarget = () => null, focusPattern = () => null, analyse = null, explain = null, now = () => Date.now() }) {
+export function createCalcService({ store, patterns, puzzleRows = () => [], puzzleTarget = () => null, focusPattern = () => null, weeklyTarget = () => null, analyse = null, explain = null, now = () => Date.now() }) {
   const state = () => store.read().calc ?? { sessions: [] };
   const mutate = (fn) => store.mutate((s) => { s.calc ??= { sessions: [] }; return fn(s.calc); });
 
@@ -35,7 +35,9 @@ export function createCalcService({ store, patterns, puzzleRows = () => [], puzz
   function week() {
     const current = isoWeek(now());
     const done = state().sessions.filter((s) => countsForWeek(s) && isoWeek(sessionAt(s)) === current);
-    return { week: current, done: done.length, target: CALC_RULES.weeklyTarget,
+    // Sessions a week depend on the player's level (shared/coach/format.js); the rules' default otherwise.
+    let target = null; try { target = weeklyTarget(); } catch { target = null; }
+    return { week: current, done: done.length, target: Number.isInteger(target) && target > 0 ? target : CALC_RULES.weeklyTarget,
       today: done.some((s) => localDay(sessionAt(s)) === localDay(now())) };
   }
 
