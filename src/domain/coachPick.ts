@@ -1,4 +1,4 @@
-export type CoachPickKind = "resume" | "daily" | "calc" | "review" | "done";
+export type CoachPickKind = "resume" | "monthly" | "daily" | "calc" | "review" | "done";
 
 export interface CoachPickInput {
   session: { finishedAt?: string | null } | null;
@@ -6,6 +6,7 @@ export interface CoachPickInput {
   pendingReviews: number;
   calc?: { done: number; target: number; today: boolean } | null;
   format?: { calcFirst: boolean } | null;
+  cycle?: { reviewDue: boolean } | null;
 }
 
 /**
@@ -14,9 +15,11 @@ export interface CoachPickInput {
  * is the work quick drills cannot replace. Then a fresh game to review; after that, the right advice is to stop.
  * From about 1700 (training format "calcFirst", shared/coach/format.js) long calculation comes before the quick
  * cards on the days the week still needs it: at that level it is the main work and the quick cards the warm-down.
+ * When a month of the study cycle is over, its review comes first: five minutes that set the next four weeks.
  */
 export function chooseCoachPick(overview: CoachPickInput): CoachPickKind {
   if (overview.session && !overview.session.finishedAt) return "resume";
+  if (overview.cycle?.reviewDue) return "monthly";
   const calcPending = Boolean(overview.calc && overview.calc.done < overview.calc.target && !overview.calc.today);
   if (calcPending && overview.format?.calcFirst) return "calc";
   if (!overview.finishedToday) return "daily";

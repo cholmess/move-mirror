@@ -29,4 +29,10 @@ describe("chooseCoachPick", () => {
     expect(chooseCoachPick({ ...fresh, session: { finishedAt: null }, calc: { done: 0, target: 3, today: false } })).toBe("resume");
     expect(chooseCoachPick({ ...fresh, format: { calcFirst: false }, calc: { done: 0, target: 2, today: false } })).toBe("daily");
   });
+  it("puts the monthly review of the study cycle first, after a session in progress", () => {
+    const fresh = { session: null, finishedToday: false, pendingReviews: 1, format: { calcFirst: true }, calc: { done: 0, target: 3, today: false } };
+    expect(chooseCoachPick({ ...fresh, cycle: { reviewDue: true } })).toBe("monthly");
+    expect(chooseCoachPick({ ...fresh, cycle: { reviewDue: false } })).toBe("calc");
+    expect(chooseCoachPick({ ...fresh, session: { finishedAt: null }, cycle: { reviewDue: true } })).toBe("resume");
+  });
 });

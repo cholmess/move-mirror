@@ -155,7 +155,13 @@
         "cta": "Empezar cálculo serio"
       },
       "whyCalcFirst": "A tu nivel (~{{level}}), el cálculo largo es el trabajo principal de la semana ({{done}} de {{target}} sesiones). Hazlo primero, con la cabeza fresca; la sesión rápida va después.",
-      "dailyInstead": "Hoy prefiero la sesión rápida"
+      "dailyInstead": "Hoy prefiero la sesión rápida",
+      "whyMonthly": "Terminó el mes {{n}} de tu plan. Antes de seguir, mira con el coach qué mejoró, qué no y qué cambia en las próximas cuatro semanas.",
+      "monthly": {
+        "title": "Revisa el mes con tu coach",
+        "time": "Unos 5 minutos",
+        "cta": "Hacer la revisión del mes"
+      }
     },
     "otherWays": "Otras formas de entrenar",
     "calc": {

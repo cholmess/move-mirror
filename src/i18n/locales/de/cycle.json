@@ -1,0 +1,172 @@
+{
+  "title": "Mein Trainingsplan",
+  "error": "Der Plan konnte nicht geladen oder gespeichert werden. Bitte versuch es noch einmal.",
+  "none": "kein Thema",
+  "month": "Monat {{n}}",
+  "blockFocus": "Taktik: „{{pattern}}“ · Strategie: „{{theme}}“.",
+  "blockLater": "Der Schwerpunkt dieses Monats wird in der Rückschau des Vormonats festgelegt.",
+  "reviewImproved": "Verbessert: {{list}}.",
+  "reviewNothing": "Kein Ziel hat sich deutlich verbessert.",
+  "timeline": "Die Monate des Zyklus",
+  "objectivesTitle": "Ziele des Zyklus",
+  "objectivesNote": "Ausgangspunkt sind deine Partien der 8 Wochen vor dem Start. Die Zahlen beschreiben, was passiert ist; sie beweisen nicht, dass das Training es bewirkt hat.",
+  "phase": {
+    "foundation": {
+      "name": "Grundlage",
+      "short": "Ein taktisches Thema jeden Tag und die Gewohnheit, schriftlich zu rechnen.",
+      "long": "Diesen Monat legen wir die Grundlage: jeden Tag dasselbe taktische Thema, in deinen eigenen Stellungen, bis du es siehst, ohne danach zu suchen. Ernsthaftes Rechnen kommt als Gewohnheit dazu, nicht als Prüfung."
+    },
+    "consolidate": {
+      "name": "Festigen",
+      "short": "Das taktische Thema bleibt, Pläne und langes Rechnen bekommen mehr Gewicht.",
+      "long": "Diesen Monat festigen wir: Das taktische Thema bleibt, aber mehr Zeit geht in Pläne finden und lange Varianten rechnen, ohne die Figuren zu bewegen."
+    },
+    "transfer": {
+      "name": "In deine Partien",
+      "short": "Spiel langsamere Partien, analysiere alle und schau, ob der Fehler in echten Partien seltener wird.",
+      "long": "Diesen Monat bringen wir es in deine Partien: Spiel mindestens 8 Partien mit Zeit (10 Minuten oder mehr) und analysiere jede, bevor du die Engine ansiehst. Hier zeigt sich, ob das Training beim Spielen ankommt."
+    }
+  },
+  "area": {
+    "tactical": "das taktische Thema",
+    "strategy": "das strategische Lesen",
+    "calc": "das ernsthafte Rechnen",
+    "habit": "die Regelmäßigkeit"
+  },
+  "objective": {
+    "tactical": "„{{name}}“ in Partien von {{from}} auf {{to}} pro 100 deiner Züge senken.",
+    "tacticalNoBase": "„{{name}}“ in deinen Partien senken. Es braucht noch Partien, um den Ausgangspunkt in Zahlen festzulegen.",
+    "tacticalNone": "In deinen Partien gibt es noch keinen klaren taktischen Fehler: Der Plan beginnt mit Aufgaben auf deinem Niveau und passt sich in der ersten Rückschau an.",
+    "strategy": "„{{name}}“-Stellungen in mindestens {{target}} % der neuen Stellungen richtig lesen.",
+    "calc": "{{count}} Einheiten ernsthaftes Rechnen, jede Prüfung des Baums in mindestens {{pct}} % der Stellungen richtig.",
+    "habit": "{{days}} Tage pro Woche trainieren."
+  },
+  "start": {
+    "title": "Ein Plan mit Horizont",
+    "why": "Ein Trainer gibt dir keine losen Übungen: Er setzt Ziele für mehrere Monate, arbeitet jeden Monat an einem Thema und schaut am Monatsende mit dir, was besser wurde und was sich ändert. Das hier ist genau das, mit deinen Daten.",
+    "objectives": "Mein Vorschlag, nach deinen Partien",
+    "length": "Dauer",
+    "weeks8": "8 Wochen (2 Monate)",
+    "weeks12": "12 Wochen (3 Monate)",
+    "goal": "Dein Ziel, in deinen Worten (optional)",
+    "goalPlaceholder": "Zum Beispiel: in 10-Minuten-Partien keine Figuren mehr einstellen",
+    "note": "Der Schwerpunkt dieser Woche ändert sich beim Start nicht. Jeder Monat endet mit einer 5-minütigen Rückschau.",
+    "cta": "Den {{weeks}}-Wochen-Plan starten"
+  },
+  "header": {
+    "eyebrow": "{{weeks}}-Wochen-Plan",
+    "week": "Woche {{week}} von {{weeks}}",
+    "goal": "Dein Ziel: „{{goal}}“",
+    "thisMonth": "Diesen Monat:",
+    "days": "{{days}} Trainingstage pro Woche.",
+    "calcBonus": "Eine Einheit ernsthaftes Rechnen mehr pro Woche.",
+    "nextReview": "Monatsrückschau: {{date}}.",
+    "today": "Zum heutigen Training"
+  },
+  "soFar": {
+    "title": "Monat {{n}} bisher",
+    "note": "Dieselben Zahlen wie in der Monatsrückschau. Mit wenigen Partien sagen sie noch wenig."
+  },
+  "results": {
+    "objective": "Ziel",
+    "start": "Zu Beginn",
+    "month": "Diesen Monat",
+    "target": "Zielwert",
+    "verdict": "Ergebnis",
+    "tactical": "„{{name}}“ in Partien",
+    "strategy": "„{{name}}“ lesen",
+    "calc": "Ernsthaftes Rechnen",
+    "habit": "Trainingstage",
+    "per100": "{{value}} pro 100",
+    "decisions_one": "{{count}} Zug",
+    "decisions_other": "{{count}} Züge",
+    "sessions": "{{done}} von {{target}}",
+    "sessionsTarget_one": "{{count}} Einheit",
+    "sessionsTarget_other": "{{count}} Einheiten",
+    "days": "{{done}} von {{target}}",
+    "checks_one": "Prüfungen des Baums ({{count}} Stellung): Kandidaten {{candidates}}, Verteidigung {{defence}}, Bewertung {{evaluation}}, Entscheidung {{decision}}.",
+    "checks_other": "Prüfungen des Baums ({{count}} Stellungen): Kandidaten {{candidates}}, Verteidigung {{defence}}, Bewertung {{evaluation}}, Entscheidung {{decision}}.",
+    "games_one": "{{count}} Partie diesen Monat (gedacht sind etwa {{target}}).",
+    "games_other": "{{count}} Partien diesen Monat (gedacht sind etwa {{target}}).",
+    "reviews": "Du hast {{done}} von {{total}} analysiert.",
+    "rating": "Wertung: {{before}} → {{after}}.",
+    "notEnoughTactical": "Zum Vergleichen braucht es mindestens {{need}} Züge auf jeder Seite (zu Beginn: {{start}}, diesen Monat: {{month}}).",
+    "since": "Ausgangspunkt: deine Partien seit {{date}}.",
+    "daysTarget_one": "{{count}} Tag pro Woche",
+    "daysTarget_other": "{{count}} Tage pro Woche"
+  },
+  "verdict": {
+    "tactical": {
+      "achieved": "Ziel erreicht",
+      "better": "Gesunken",
+      "same": "Gleich",
+      "worse": "Gestiegen",
+      "not_enough": "Zu wenig Daten"
+    },
+    "strategy": {
+      "achieved": "Beherrscht",
+      "better": "Im Ziel",
+      "not_yet": "Noch nicht",
+      "not_enough": "Zu wenig Stellungen"
+    },
+    "done": "Erledigt",
+    "missing": "Zu wenig"
+  },
+  "habit": {
+    "candidates": "schreib vor dem Rechnen mindestens drei Kandidaten auf, auch die forcierenden Züge",
+    "defence": "schreib nach deinem Zug immer zuerst die beste Antwort des Gegners auf",
+    "evaluation": "zähl am Ende jeder Variante das Material und schau auf beide Könige, bevor du bewertest",
+    "decision": "vergleiche deine zwei besten Varianten nebeneinander, bevor du den Zug wählst"
+  },
+  "change": {
+    "focus_next": "Taktik: „{{from}}“ hat das Ziel erreicht. Nächsten Monat arbeiten wir an „{{to}}“, das alte Thema bleibt in der Wiederholung.",
+    "focus_keep_maintain": "Taktik: „{{name}}“ hat das Ziel erreicht und es gibt kein anderes klares Thema. Wir bleiben dran, um es zu festigen.",
+    "focus_keep_working": "Taktik: „{{name}}“ geht zurück. Noch einen Monat dasselbe.",
+    "focus_keep_data": "Taktik: Wir bleiben bei „{{name}}“. Du hast diesen Monat {{games}} Partien gespielt; mit etwa {{gamesTarget}} lässt sich messen, ob es weniger wird.",
+    "focus_keep_volume": "Taktik: Wir bleiben bei „{{name}}“. Du hast an weniger Tagen trainiert als geplant, also liegt es noch nicht am Plan.",
+    "focus_keep_method": "Taktik: „{{name}}“ geht nicht zurück, obwohl du den Plan gemacht hast. Wir bleiben beim Thema; analysiere jede Partie, in der es vorkommt, bevor du die Engine ansiehst.",
+    "calc_more": "Taktik: „{{name}}“ geht nicht zurück, obwohl du den Plan gemacht hast. Wir ändern die Methode, nicht das Ziel: {{perWeek}} Einheiten ernsthaftes Rechnen pro Woche, zuerst mit deinen Stellungen zu diesem Thema.",
+    "theme_next": "Strategie: „{{from}}“ liest du jetzt gut. Nächsten Monat: „{{to}}“.",
+    "theme_new": "Strategie: Wir beginnen mit „{{to}}“.",
+    "theme_keep": "Strategie: Wir bleiben bei „{{name}}“, bis du es in den meisten neuen Stellungen richtig liest.",
+    "theme_keep_data": "Strategie: Wir bleiben bei „{{name}}“. Du hast {{readings}} neue Stellungen gemacht; {{needed}} braucht es für eine Aussage.",
+    "calc_habit": "Rechnen: Die Prüfung, die du am häufigsten verfehlst, gibt die Gewohnheit des Monats: {{habit}}.",
+    "days_down": "Regelmäßigkeit: Du hast an {{done}} von {{target}} Tagen trainiert. Wir senken das Ziel auf {{to}} Tage pro Woche: lieber ein Plan, den du einhältst.",
+    "days_up": "Regelmäßigkeit: Du hast fast jeden geplanten Tag trainiert. Wir gehen auf {{to}} Tage pro Woche.",
+    "review_games": "Partien: Du hast {{done}} von {{total}} analysiert. Alle zu analysieren bringt am meisten."
+  },
+  "review": {
+    "eyebrow": "Monatsrückschau",
+    "title": "So lief Monat {{n}}",
+    "intro": "Was ein Trainer am Monatsende macht: mit dir die Zahlen ansehen, sagen, was besser wurde und was nicht, und den Plan anpassen.",
+    "improved": "Was besser wurde",
+    "notYet": "Was noch nicht besser wurde",
+    "nothingYet": "Diesen Monat wurde nichts deutlich besser.",
+    "changes": "Was sich in Monat {{n}} ändert",
+    "lastChanges": "Für den nächsten Zyklus",
+    "noChanges": "Nichts: Der Plan bleibt gleich.",
+    "note": "Wie hast du es erlebt? (optional)",
+    "notePlaceholder": "Was schwer war, was dir in deinen Partien aufgefallen ist…",
+    "apply": "Änderungen übernehmen und Monat {{n}} starten",
+    "keep": "Mit demselben Plan weitermachen",
+    "finish": "Zyklus abschließen",
+    "descriptive": "Die Zahlen beschreiben, was passiert ist; sie beweisen nicht, dass das Training es bewirkt hat."
+  },
+  "end": {
+    "cta": "Zyklus jetzt beenden",
+    "confirm": "Zyklus beenden? Er bleibt in deinem Verlauf.",
+    "yes": "Ja, beenden",
+    "no": "Nein, weitermachen"
+  },
+  "past": {
+    "title": "Frühere Zyklen",
+    "row": "{{weeks}} Wochen, {{from}} bis {{to}}",
+    "abandoned": "vorzeitig beendet"
+  },
+  "strip": {
+    "none": "Du hast noch keinen Plan für 8 bis 12 Wochen.",
+    "noneCta": "Meinen Plan erstellen",
+    "cta": "Meinen Plan ansehen",
+    "review": "Monatsrückschau machen"
+  }
+}

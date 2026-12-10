@@ -1,0 +1,172 @@
+{
+  "title": "Mi plan de estudio",
+  "error": "No se pudo cargar o guardar el plan. Inténtalo de nuevo.",
+  "none": "sin tema",
+  "month": "Mes {{n}}",
+  "blockFocus": "Táctica: «{{pattern}}» · Estrategia: «{{theme}}».",
+  "blockLater": "El foco de este mes se decide en la revisión del mes anterior.",
+  "reviewImproved": "Mejoró: {{list}}.",
+  "reviewNothing": "Ningún objetivo mejoró con claridad.",
+  "timeline": "Los meses del ciclo",
+  "objectivesTitle": "Objetivos del ciclo",
+  "objectivesNote": "El punto de partida son tus 8 semanas de partidas antes de empezar. Las cifras describen lo que pasó; no prueban que el entrenamiento lo causó.",
+  "phase": {
+    "foundation": {
+      "name": "Base",
+      "short": "Un solo tema táctico todos los días y el hábito del cálculo escrito.",
+      "long": "Este mes construimos la base: el mismo tema táctico cada día, en tus propias posiciones, hasta que lo veas sin buscarlo. El cálculo serio entra como hábito, no como examen."
+    },
+    "consolidate": {
+      "name": "Consolidar",
+      "short": "El tema táctico sigue, y ganan peso los planes y el cálculo largo.",
+      "long": "Este mes consolidamos: el tema táctico sigue, pero más del tiempo va a encontrar planes y a calcular líneas largas sin mover las piezas."
+    },
+    "transfer": {
+      "name": "Llevarlo a tus partidas",
+      "short": "Juega partidas lentas, revísalas todas y mide si el error baja en partidas de verdad.",
+      "long": "Este mes lo llevamos a tus partidas: juega al menos 8 partidas con tiempo (10 minutos o más) y revisa cada una antes de mirar el motor. Aquí se ve si lo entrenado aparece cuando juegas."
+    }
+  },
+  "area": {
+    "tactical": "el tema táctico",
+    "strategy": "la lectura estratégica",
+    "calc": "el cálculo serio",
+    "habit": "la constancia"
+  },
+  "objective": {
+    "tactical": "Bajar «{{name}}» de {{from}} a {{to}} por cada 100 jugadas tuyas en partidas.",
+    "tacticalNoBase": "Bajar «{{name}}» en tus partidas. Todavía faltan partidas para fijar el punto de partida con cifras.",
+    "tacticalNone": "Todavía no hay un error táctico claro en tus partidas: el plan empieza con problemas de tu nivel y se ajusta en la primera revisión.",
+    "strategy": "Leer bien las posiciones de «{{name}}» en al menos el {{target}} % de las posiciones nuevas.",
+    "calc": "{{count}} sesiones de cálculo serio, con cada control del árbol bien en al menos el {{pct}} % de las posiciones.",
+    "habit": "Entrenar {{days}} días por semana."
+  },
+  "start": {
+    "title": "Un plan con horizonte",
+    "why": "Un coach no te da ejercicios sueltos: te pone objetivos para varios meses, trabaja un tema cada mes y al final de cada mes revisa contigo qué mejoró y qué se cambia. Esto es eso, con tus datos.",
+    "objectives": "Lo que te propongo, según tus partidas",
+    "length": "Duración",
+    "weeks8": "8 semanas (2 meses)",
+    "weeks12": "12 semanas (3 meses)",
+    "goal": "Tu objetivo, con tus palabras (opcional)",
+    "goalPlaceholder": "Por ejemplo: dejar de colgar piezas en partidas de 10 minutos",
+    "note": "El foco de esta semana no cambia al empezar. Cada mes termina con una revisión de 5 minutos.",
+    "cta": "Empezar el plan de {{weeks}} semanas"
+  },
+  "header": {
+    "eyebrow": "Plan de {{weeks}} semanas",
+    "week": "Semana {{week}} de {{weeks}}",
+    "goal": "Tu objetivo: «{{goal}}»",
+    "thisMonth": "Este mes:",
+    "days": "{{days}} días de entrenamiento por semana.",
+    "calcBonus": "Una sesión más de cálculo serio por semana.",
+    "nextReview": "Revisión del mes: {{date}}.",
+    "today": "Ir al entrenamiento de hoy"
+  },
+  "soFar": {
+    "title": "Mes {{n}} hasta ahora",
+    "note": "Las mismas cifras que verás en la revisión del mes. Con pocas partidas todavía no dicen mucho."
+  },
+  "results": {
+    "objective": "Objetivo",
+    "start": "Al empezar",
+    "month": "Este mes",
+    "target": "Meta",
+    "verdict": "Resultado",
+    "tactical": "«{{name}}» en partidas",
+    "strategy": "Lectura de «{{name}}»",
+    "calc": "Cálculo serio",
+    "habit": "Días de entrenamiento",
+    "per100": "{{value}} por 100",
+    "decisions_one": "{{count}} jugada",
+    "decisions_other": "{{count}} jugadas",
+    "sessions": "{{done}} de {{target}}",
+    "sessionsTarget_one": "{{count}} sesión",
+    "sessionsTarget_other": "{{count}} sesiones",
+    "days": "{{done}} de {{target}}",
+    "checks_one": "Controles del árbol ({{count}} posición): candidatas {{candidates}}, defensa {{defence}}, evaluación {{evaluation}}, decisión {{decision}}.",
+    "checks_other": "Controles del árbol ({{count}} posiciones): candidatas {{candidates}}, defensa {{defence}}, evaluación {{evaluation}}, decisión {{decision}}.",
+    "games_one": "{{count}} partida este mes (la idea es jugar unas {{target}}).",
+    "games_other": "{{count}} partidas este mes (la idea es jugar unas {{target}}).",
+    "reviews": "Revisaste {{done}} de {{total}}.",
+    "rating": "Tu rating pasó de {{before}} a {{after}}.",
+    "notEnoughTactical": "Para comparar hacen falta al menos {{need}} jugadas en cada lado (al empezar: {{start}}, este mes: {{month}}).",
+    "since": "Punto de partida: tus partidas desde el {{date}}.",
+    "daysTarget_one": "{{count}} día por semana",
+    "daysTarget_other": "{{count}} días por semana"
+  },
+  "verdict": {
+    "tactical": {
+      "achieved": "Meta cumplida",
+      "better": "Bajó",
+      "same": "Igual",
+      "worse": "Subió",
+      "not_enough": "Faltan datos"
+    },
+    "strategy": {
+      "achieved": "Dominado",
+      "better": "En la meta",
+      "not_yet": "Todavía no",
+      "not_enough": "Faltan posiciones"
+    },
+    "done": "Hecho",
+    "missing": "Faltó"
+  },
+  "habit": {
+    "candidates": "antes de calcular, escribe al menos tres candidatas, incluidas las jugadas que fuerzan",
+    "defence": "después de tu jugada, escribe siempre la mejor respuesta del rival antes de seguir",
+    "evaluation": "al final de cada línea, cuenta material y mira los reyes antes de dar el veredicto",
+    "decision": "compara tus dos mejores líneas lado a lado antes de elegir la jugada"
+  },
+  "change": {
+    "focus_next": "Táctica: «{{from}}» cumplió la meta. El mes que viene trabajamos «{{to}}», y lo anterior queda en repaso.",
+    "focus_keep_maintain": "Táctica: «{{name}}» cumplió la meta y no hay otro tema claro. Seguimos con él para asentarlo.",
+    "focus_keep_working": "Táctica: «{{name}}» va bajando. Seguimos un mes más con lo mismo.",
+    "focus_keep_data": "Táctica: seguimos con «{{name}}». Este mes jugaste {{games}} partidas; con unas {{gamesTarget}} se podrá medir si baja.",
+    "focus_keep_volume": "Táctica: seguimos con «{{name}}». Entrenaste menos días de los previstos, así que todavía no se puede culpar al plan.",
+    "focus_keep_method": "Táctica: «{{name}}» no baja aunque hiciste el plan. Seguimos con el tema y revisa cada partida donde aparece antes de mirar el motor.",
+    "calc_more": "Táctica: «{{name}}» no baja aunque hiciste el plan. Cambiamos el método, no el objetivo: {{perWeek}} sesiones de cálculo serio por semana, empezando por tus posiciones de ese tema.",
+    "theme_next": "Estrategia: ya lees bien «{{from}}». El mes que viene: «{{to}}».",
+    "theme_new": "Estrategia: empezamos con «{{to}}».",
+    "theme_keep": "Estrategia: seguimos con «{{name}}» hasta leerlo bien en la mayoría de posiciones nuevas.",
+    "theme_keep_data": "Estrategia: seguimos con «{{name}}». Hiciste {{readings}} posiciones nuevas; hacen falta {{needed}} para saber cómo vas.",
+    "calc_habit": "Cálculo: el control que más fallas da el hábito del mes: {{habit}}.",
+    "days_down": "Constancia: entrenaste {{done}} de {{target}} días. Bajamos la meta a {{to}} días por semana: mejor un plan que cumples.",
+    "days_up": "Constancia: cumpliste casi todos los días. Subimos a {{to}} días por semana.",
+    "review_games": "Partidas: revisaste {{done}} de {{total}}. Revisarlas todas es lo que más enseña."
+  },
+  "review": {
+    "eyebrow": "Revisión del mes",
+    "title": "Cómo fue el mes {{n}}",
+    "intro": "Lo que haría un coach al final del mes: mirar las cifras contigo, decir qué mejoró y qué no, y ajustar el plan.",
+    "improved": "Qué mejoró",
+    "notYet": "Qué no mejoró todavía",
+    "nothingYet": "Nada mejoró con claridad este mes.",
+    "changes": "Qué cambia en el mes {{n}}",
+    "lastChanges": "Para el próximo ciclo",
+    "noChanges": "Nada: el plan sigue igual.",
+    "note": "¿Cómo lo viviste tú? (opcional)",
+    "notePlaceholder": "Qué te costó, qué notaste en tus partidas…",
+    "apply": "Aplicar los cambios y empezar el mes {{n}}",
+    "keep": "Seguir con el mismo plan",
+    "finish": "Cerrar el ciclo",
+    "descriptive": "Las cifras describen lo que pasó; no prueban que el entrenamiento lo causó."
+  },
+  "end": {
+    "cta": "Terminar el ciclo ahora",
+    "confirm": "¿Terminar el ciclo? Queda guardado en tu historial.",
+    "yes": "Sí, terminar",
+    "no": "No, seguir"
+  },
+  "past": {
+    "title": "Ciclos anteriores",
+    "row": "{{weeks}} semanas, del {{from}} al {{to}}",
+    "abandoned": "terminado antes"
+  },
+  "strip": {
+    "none": "Todavía no tienes un plan de 8 a 12 semanas.",
+    "noneCta": "Crear mi plan",
+    "cta": "Ver mi plan",
+    "review": "Hacer la revisión del mes"
+  }
+}

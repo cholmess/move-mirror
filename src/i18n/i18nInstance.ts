@@ -28,6 +28,7 @@ import enDaily from "./locales/en/daily.json";
 import enOpenings from "./locales/en/openings.json";
 import enContexts from "./locales/en/contexts.json";
 import enStrategy from "./locales/en/strategy.json";
+import enCycle from "./locales/en/cycle.json";
 
 import esCommon from "./locales/es/common.json";
 import esNavigation from "./locales/es/navigation.json";
@@ -54,6 +55,7 @@ import esDaily from "./locales/es/daily.json";
 import esOpenings from "./locales/es/openings.json";
 import esContexts from "./locales/es/contexts.json";
 import esStrategy from "./locales/es/strategy.json";
+import esCycle from "./locales/es/cycle.json";
 
 import deCommon from "./locales/de/common.json";
 import deNavigation from "./locales/de/navigation.json";
@@ -80,6 +82,7 @@ import deDaily from "./locales/de/daily.json";
 import deOpenings from "./locales/de/openings.json";
 import deContexts from "./locales/de/contexts.json";
 import deStrategy from "./locales/de/strategy.json";
+import deCycle from "./locales/de/cycle.json";
 
 const resources = {
   en: {
@@ -108,6 +111,7 @@ const resources = {
     openings: enOpenings,
     contexts: enContexts,
     strategy: enStrategy,
+    cycle: enCycle,
   },
   es: {
     common: esCommon,
@@ -135,6 +139,7 @@ const resources = {
     openings: esOpenings,
     contexts: esContexts,
     strategy: esStrategy,
+    cycle: esCycle,
   },
   de: {
     common: deCommon,
@@ -162,6 +167,7 @@ const resources = {
     openings: deOpenings,
     contexts: deContexts,
     strategy: deStrategy,
+    cycle: deCycle,
   },
 } as const;
 
@@ -196,6 +202,7 @@ void i18n.use(initReactI18next).init({
     "openings",
     "contexts",
     "strategy",
+    "cycle",
   ],
   interpolation: { escapeValue: false },
   returnNull: false,

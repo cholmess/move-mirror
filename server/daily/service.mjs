@@ -16,7 +16,7 @@ import { buildDailySession, latestRating, SESSION_DEFAULTS } from "../../shared/
 import { weeklyMetrics, streakDays, controlLabel, localDay } from "../../shared/daily/metrics.js";
 import { buildFacts } from "../../shared/daily/explain.js";
 import { normalizeThought, readThought, namedCandidates, THOUGHT_SOURCES } from "../../shared/daily/thinking.js";
-import { buildWeeklyPlan } from "../../shared/daily/plan.js";
+import { buildWeeklyPlan, PLAN_RULES } from "../../shared/daily/plan.js";
 import { isoWeek } from "../../shared/daily/metrics.js";
 import { planQuestions, checkPlanAnswers, planGrade, planLesson, CONFIDENCE } from "../../shared/strategy/socratic.js";
 import { positionFacts, lineSan } from "../../shared/strategy/themes.js";
@@ -24,6 +24,7 @@ import { buildCoachBrain } from "../../shared/coach/brain.js";
 import { buildFirstFinding, FIRST_RULES } from "../../shared/coach/first-finding.js";
 import { gameLevel, playerLevel, puzzleTarget } from "../../shared/coach/level.js";
 import { trainingFormat } from "../../shared/coach/format.js";
+import { cycleNow, CYCLE_RULES } from "../../shared/coach/cycle.js";
 import { buildClaimFacts } from "../../shared/coach/claims.js";
 
 export const REVIEW_CAUSES = ["not_seen", "seen_misjudged", "time_pressure", "no_plan", "other"];
@@ -464,10 +465,13 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const rows = patterns.decisionRows(); const state = store.read(); const week = isoWeek(now());
     const games = playerGames();
     const { value: coach, strategy } = brain();
-    const value = buildWeeklyPlan({ rows, games, log: state.log, reviews: state.reviews, patternIds, locked: state.plans?.[week] ?? null, preferred: coach.preferredFocus, now: now() });
-    // The strategic theme of the week comes from the brain (supported hypotheses first), also locked for the week.
+    // A study cycle in force sets the focus, the theme and the training days for its four-week block (shared/coach/cycle.js).
+    const cycle = cycleNowSafe();
+    const rules = cycle ? { ...PLAN_RULES, targetTrainingDays: cycle.trainingDays } : PLAN_RULES;
+    const value = buildWeeklyPlan({ rows, games, log: state.log, reviews: state.reviews, patternIds, locked: state.plans?.[week] ?? null, preferred: cycle?.patternId ?? coach.preferredFocus, now: now(), rules });
+    // The strategic theme of the week comes from the cycle's block, else the brain (supported hypotheses first), also locked for the week.
     const lockedTheme = state.plans?.[week]?.strategyTheme ?? null;
-    const themeId = lockedTheme ?? coach.strategy.themeId ?? null;
+    const themeId = lockedTheme ?? cycle?.themeId ?? coach.strategy.themeId ?? null;
     const themeRow = strategy?.themes?.find(t => t.id === themeId) ?? null;
     value.strategy = themeId ? { themeId, errors: themeRow?.errors ?? 0, per100: themeRow?.per100 ?? null, practicePositions: themeRow?.practicePositions ?? 0 } : null;
     const strategyAnswers = state.log.filter(e => e.kind === "answer" && isoWeek(e.at) === week && e.strategyTheme && e.strategyTheme === themeId);
@@ -494,6 +498,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     if (calc) value.commitments.calculation = { done: calc.done, target: calc.target };
     // The mix of the week for the player's level (shared/coach/format.js).
     value.format = format();
+    value.cycle = cycle;
     return { ...value, drills: { total: cards.length, due: cards.filter(c => c.state && Date.parse(c.state.due) <= now()).length, fresh: cards.filter(c => !c.state).length },
       exampleGameId: recentGame?.id ?? null };
   }
@@ -511,6 +516,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
       analysis: patterns.summary().job, lastSyncAt: lastSyncAt(), autoSync,
       calc: (() => { try { return calcWeek ? calcWeek() : null; } catch { return null; } })(),
       format: (() => { const f = format(); return { band: f.band, level: f.level, calcFirst: f.calcFirst, minutes: f.daily.minutes }; })(),
+      cycle: cycleNowSafe(),
       // Until this many games are analysed the plan is general: puzzles and foundations, never an invented weakness.
       games: { analyzed: patterns.summary().analyzedGames ?? 0, needed: FIRST_RULES.minGames, online: hasOnlineAccount() } };
   }
@@ -532,6 +538,10 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
   const bankRows = () => loadBank().rows;
   const puzzleTargetNow = () => puzzleTarget(levelNow());
   const focusPattern = () => store.read().plans?.[isoWeek(now())]?.patternId ?? null;
+  /** The block of the study cycle in force, or null. */
+  function cycleNowSafe() { try { return cycleNow(store.read().cycles?.current ?? null, now()); } catch { return null; } }
+  /** "Cálculo serio" sessions a week: the level's format plus the cycle block's extra session, if a review added one. */
+  const calcTargetNow = () => Math.min(CYCLE_RULES.maxCalcPerWeek, format().calcPerWeek + (cycleNowSafe()?.calcBonus ?? 0));
 
-  return { formatNow: format, bankRows, puzzleTargetNow, focusPattern, overview, firstFinding, startFirstSession, startSession, sessionView, submitPlan, move, reveal, next, finish, explainItem, reviewList, reviewGame, answerMoment, explainMoment, coachMoment, plan, weekly, sync };
+  return { formatNow: format, calcTargetNow, cycleNow: cycleNowSafe, coachBrain: brain, playerGames, bankRows, puzzleTargetNow, focusPattern, overview, firstFinding, startFirstSession, startSession, sessionView, submitPlan, move, reveal, next, finish, explainItem, reviewList, reviewGame, answerMoment, explainMoment, coachMoment, plan, weekly, sync };
 }
