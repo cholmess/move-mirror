@@ -155,7 +155,13 @@
         "cta": "Start serious calculation"
       },
       "whyCalcFirst": "At your level (~{{level}}), long calculation is the main work of the week ({{done}} of {{target}} sessions). Do it first, with a fresh head; the quick session comes after.",
-      "dailyInstead": "Today I'd rather do the quick session"
+      "dailyInstead": "Today I'd rather do the quick session",
+      "whyMonthly": "Month {{n}} of your plan is over. Before going on, look with the coach at what improved, what didn't and what changes for the next four weeks.",
+      "monthly": {
+        "title": "Review the month with your coach",
+        "time": "About 5 minutes",
+        "cta": "Do the monthly review"
+      }
     },
     "otherWays": "Other ways to train",
     "calc": {

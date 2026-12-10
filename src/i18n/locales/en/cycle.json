@@ -1,0 +1,172 @@
+{
+  "title": "My study plan",
+  "error": "The plan could not be loaded or saved. Please try again.",
+  "none": "no theme",
+  "month": "Month {{n}}",
+  "blockFocus": "Tactics: “{{pattern}}” · Strategy: “{{theme}}”.",
+  "blockLater": "This month's focus is set in the review of the month before.",
+  "reviewImproved": "Improved: {{list}}.",
+  "reviewNothing": "No objective clearly improved.",
+  "timeline": "The months of the cycle",
+  "objectivesTitle": "Cycle objectives",
+  "objectivesNote": "The starting point is your 8 weeks of games before the start. The numbers describe what happened; they do not prove the training caused it.",
+  "phase": {
+    "foundation": {
+      "name": "Foundation",
+      "short": "One tactical theme every day and the habit of written calculation.",
+      "long": "This month we build the foundation: the same tactical theme every day, in your own positions, until you see it without looking for it. Serious calculation comes in as a habit, not a test."
+    },
+    "consolidate": {
+      "name": "Consolidate",
+      "short": "The tactical theme continues, and plans and long calculation get more weight.",
+      "long": "This month we consolidate: the tactical theme continues, but more of the time goes to finding plans and calculating long lines without moving the pieces."
+    },
+    "transfer": {
+      "name": "Into your games",
+      "short": "Play slower games, review all of them and see whether the mistake goes down in real games.",
+      "long": "This month we take it into your games: play at least 8 games with time (10 minutes or more) and review each one before looking at the engine. This is where you see whether the training shows up when you play."
+    }
+  },
+  "area": {
+    "tactical": "the tactical theme",
+    "strategy": "strategic reading",
+    "calc": "serious calculation",
+    "habit": "consistency"
+  },
+  "objective": {
+    "tactical": "Bring “{{name}}” down from {{from}} to {{to}} per 100 of your moves in games.",
+    "tacticalNoBase": "Bring “{{name}}” down in your games. More games are needed to set the starting point in numbers.",
+    "tacticalNone": "There is no clear tactical mistake in your games yet: the plan starts with puzzles at your level and adjusts at the first review.",
+    "strategy": "Read “{{name}}” positions right in at least {{target}}% of new positions.",
+    "calc": "{{count}} serious calculation sessions, with each tree check right in at least {{pct}}% of positions.",
+    "habit": "Train {{days}} days a week."
+  },
+  "start": {
+    "title": "A plan with a horizon",
+    "why": "A coach doesn't hand you loose exercises: they set objectives for several months, work on one theme each month and, at the end of each month, review with you what improved and what changes. This is that, with your data.",
+    "objectives": "What I suggest, from your games",
+    "length": "Length",
+    "weeks8": "8 weeks (2 months)",
+    "weeks12": "12 weeks (3 months)",
+    "goal": "Your goal, in your own words (optional)",
+    "goalPlaceholder": "For example: stop hanging pieces in 10-minute games",
+    "note": "This week's focus does not change when you start. Each month ends with a 5-minute review.",
+    "cta": "Start the {{weeks}}-week plan"
+  },
+  "header": {
+    "eyebrow": "{{weeks}}-week plan",
+    "week": "Week {{week}} of {{weeks}}",
+    "goal": "Your goal: “{{goal}}”",
+    "thisMonth": "This month:",
+    "days": "{{days}} training days a week.",
+    "calcBonus": "One more serious calculation session a week.",
+    "nextReview": "Monthly review: {{date}}.",
+    "today": "Go to today's training"
+  },
+  "soFar": {
+    "title": "Month {{n}} so far",
+    "note": "The same numbers you will see in the monthly review. With few games they don't say much yet."
+  },
+  "results": {
+    "objective": "Objective",
+    "start": "At the start",
+    "month": "This month",
+    "target": "Target",
+    "verdict": "Result",
+    "tactical": "“{{name}}” in games",
+    "strategy": "Reading “{{name}}”",
+    "calc": "Serious calculation",
+    "habit": "Training days",
+    "per100": "{{value}} per 100",
+    "decisions_one": "{{count}} move",
+    "decisions_other": "{{count}} moves",
+    "sessions": "{{done}} of {{target}}",
+    "sessionsTarget_one": "{{count}} session",
+    "sessionsTarget_other": "{{count}} sessions",
+    "days": "{{done}} of {{target}}",
+    "checks_one": "Tree checks ({{count}} position): candidates {{candidates}}, defence {{defence}}, evaluation {{evaluation}}, decision {{decision}}.",
+    "checks_other": "Tree checks ({{count}} positions): candidates {{candidates}}, defence {{defence}}, evaluation {{evaluation}}, decision {{decision}}.",
+    "games_one": "{{count}} game this month (the idea is to play about {{target}}).",
+    "games_other": "{{count}} games this month (the idea is to play about {{target}}).",
+    "reviews": "You reviewed {{done}} of {{total}}.",
+    "rating": "Rating: {{before}} → {{after}}.",
+    "notEnoughTactical": "Comparing needs at least {{need}} moves on each side (at the start: {{start}}, this month: {{month}}).",
+    "since": "Starting point: your games since {{date}}.",
+    "daysTarget_one": "{{count}} day a week",
+    "daysTarget_other": "{{count}} days a week"
+  },
+  "verdict": {
+    "tactical": {
+      "achieved": "Target met",
+      "better": "Down",
+      "same": "Same",
+      "worse": "Up",
+      "not_enough": "Not enough data"
+    },
+    "strategy": {
+      "achieved": "Mastered",
+      "better": "On target",
+      "not_yet": "Not yet",
+      "not_enough": "Not enough positions"
+    },
+    "done": "Done",
+    "missing": "Short"
+  },
+  "habit": {
+    "candidates": "before calculating, write at least three candidates, including the forcing moves",
+    "defence": "after your move, always write the opponent's best reply before going on",
+    "evaluation": "at the end of each line, count material and look at both kings before giving the verdict",
+    "decision": "compare your two best lines side by side before choosing the move"
+  },
+  "change": {
+    "focus_next": "Tactics: “{{from}}” met its target. Next month we work on “{{to}}”, and the old theme stays in review.",
+    "focus_keep_maintain": "Tactics: “{{name}}” met its target and there is no other clear theme. We keep it to settle it.",
+    "focus_keep_working": "Tactics: “{{name}}” is going down. One more month of the same.",
+    "focus_keep_data": "Tactics: we keep “{{name}}”. You played {{games}} games this month; with about {{gamesTarget}} we can measure whether it goes down.",
+    "focus_keep_volume": "Tactics: we keep “{{name}}”. You trained fewer days than planned, so the plan can't be blamed yet.",
+    "focus_keep_method": "Tactics: “{{name}}” is not going down although you did the plan. We keep the theme; review every game where it shows up before looking at the engine.",
+    "calc_more": "Tactics: “{{name}}” is not going down although you did the plan. We change the method, not the goal: {{perWeek}} serious calculation sessions a week, starting with your positions of that theme.",
+    "theme_next": "Strategy: you read “{{from}}” well now. Next month: “{{to}}”.",
+    "theme_new": "Strategy: we start with “{{to}}”.",
+    "theme_keep": "Strategy: we keep “{{name}}” until you read it right in most new positions.",
+    "theme_keep_data": "Strategy: we keep “{{name}}”. You did {{readings}} new positions; {{needed}} are needed to tell how you are doing.",
+    "calc_habit": "Calculation: the check you miss most gives the habit of the month: {{habit}}.",
+    "days_down": "Consistency: you trained {{done}} of {{target}} days. We lower the goal to {{to}} days a week: better a plan you keep.",
+    "days_up": "Consistency: you trained almost every planned day. We go up to {{to}} days a week.",
+    "review_games": "Games: you reviewed {{done}} of {{total}}. Reviewing all of them teaches the most."
+  },
+  "review": {
+    "eyebrow": "Monthly review",
+    "title": "How month {{n}} went",
+    "intro": "What a coach would do at the end of the month: look at the numbers with you, say what improved and what didn't, and adjust the plan.",
+    "improved": "What improved",
+    "notYet": "What hasn't improved yet",
+    "nothingYet": "Nothing clearly improved this month.",
+    "changes": "What changes in month {{n}}",
+    "lastChanges": "For the next cycle",
+    "noChanges": "Nothing: the plan stays the same.",
+    "note": "How did it feel to you? (optional)",
+    "notePlaceholder": "What was hard, what you noticed in your games…",
+    "apply": "Apply the changes and start month {{n}}",
+    "keep": "Keep the same plan",
+    "finish": "Close the cycle",
+    "descriptive": "The numbers describe what happened; they do not prove the training caused it."
+  },
+  "end": {
+    "cta": "End the cycle now",
+    "confirm": "End the cycle? It stays in your history.",
+    "yes": "Yes, end it",
+    "no": "No, keep it"
+  },
+  "past": {
+    "title": "Earlier cycles",
+    "row": "{{weeks}} weeks, {{from}} to {{to}}",
+    "abandoned": "ended early"
+  },
+  "strip": {
+    "none": "You don't have an 8- to 12-week plan yet.",
+    "noneCta": "Create my plan",
+    "cta": "See my plan",
+    "review": "Do the monthly review"
+  }
+}

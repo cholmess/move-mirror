@@ -155,7 +155,13 @@
         "cta": "Ernsthaftes Rechnen starten"
       },
       "whyCalcFirst": "Auf deinem Niveau (~{{level}}) ist langes Rechnen die Hauptarbeit der Woche ({{done}} von {{target}} Einheiten). Mach es zuerst, mit frischem Kopf; die schnelle Einheit kommt danach.",
-      "dailyInstead": "Heute lieber die schnelle Einheit"
+      "dailyInstead": "Heute lieber die schnelle Einheit",
+      "whyMonthly": "Monat {{n}} deines Plans ist vorbei. Schau vor dem Weitermachen mit dem Trainer, was besser wurde, was nicht und was sich in den nächsten vier Wochen ändert.",
+      "monthly": {
+        "title": "Schau mit deinem Trainer auf den Monat",
+        "time": "Etwa 5 Minuten",
+        "cta": "Monatsrückschau machen"
+      }
     },
     "otherWays": "Weitere Trainingsarten",
     "calc": {

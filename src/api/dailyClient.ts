@@ -1,3 +1,4 @@
+import type { CycleNow } from "./cycleClient";
 export interface ExplainFacts {
   side: "white" | "black"; candidateSan: string | null;
   punish: null | { san: string[]; firstSan: string | null; firstIsCheck: boolean; firstIsMate: boolean; firstCaptures: string | null;
@@ -55,6 +56,7 @@ export interface DailyOverview {
   calc?: { week: string; done: number; target: number; today: boolean } | null;
   format?: { band: FormatBand; level: number | null; calcFirst: boolean; minutes: number } | null;
   games?: { analyzed: number; needed: number; online: boolean };
+  cycle?: CycleNow | null;
 }
 export type FormatBand = "base" | "club" | "advanced" | "expert";
 /** The mix of the week for the player's level (shared/coach/format.js). */
@@ -98,6 +100,7 @@ export interface WeeklyPlan {
   rules: { recentDays: number; baselineDays: number; minRecentDecisions: number; minBaselineDecisions: number };
   drills: { total: number; due: number; fresh: number }; exampleGameId: string | null;
   format?: TrainingFormat;
+  cycle?: CycleNow | null;
   brain?: { version: string; focusSource: "curriculum" | "recent_errors" | null; support: string | null; maintenance: string | null;
     tactical: null | { action: string; reasonKey: string; hypothesis: null | { category: string; statement: string; status: string; confidence: string } };
     strategy: null | { themeId: string; status: "candidate" | "tentative" | "supported" | "contradicted";

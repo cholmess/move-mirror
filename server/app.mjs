@@ -54,6 +54,8 @@ import { createStrategyService } from "./strategy/service.mjs";
 import { createStrategyRouter } from "./strategy/routes.mjs";
 import { createCalcService } from "./calculation/service.mjs";
 import { createCalcRouter } from "./calculation/routes.mjs";
+import { createCycleService } from "./cycle/service.mjs";
+import { createCycleRouter } from "./cycle/routes.mjs";
 import { createExplainService, DEFAULT_RATING_RANGE, ratingRangeAround } from "./explain/service.mjs";
 import { createImportService } from "./games/import-service.mjs";
 import { createUserRegistry, LOCAL_USER_ID, isValidUserId } from "./auth/users.mjs";
@@ -532,7 +534,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       puzzleRows: () => dailyRef?.bankRows() ?? [],
       puzzleTarget: () => dailyRef?.puzzleTargetNow() ?? null,
       focusPattern: () => dailyRef?.focusPattern() ?? null,
-      weeklyTarget: () => dailyRef?.formatNow().calcPerWeek ?? null,
+      weeklyTarget: () => dailyRef?.calcTargetNow() ?? null,
       analyse: engineAvailable && engine
         ? (fen, { multiPv, nodes }) => ownedQueue.enqueue((ctx) => (ctx.worker ?? engine).analyseMultiPv(fen, { multiPv, nodes, threads: 1, hashMb: 128, signal: ctx.signal }))
         : null,
@@ -585,12 +587,14 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     };
     dailyRef = dailyService;
     const handleDaily = createDailyRouter(trackedDaily);
+    const cycleService = createCycleService({ store: dailyStore, patterns: patternService, daily: dailyService });
+    const handleCycle = createCycleRouter(cycleService);
 
     if (engineAvailable) patternService.schedule();
 
     return {
       userId, paths, gamesStore, patternService, openingsService, dailyService, importService, validationService, startOnboardingImport, onboardingDone: () => onboardingBackground, lastSyncAt, ratingRange, events, record, explain,
-      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleCalc, handleOpenings, handleContexts, handleStrategy, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
+      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleCycle, handleCalc, handleOpenings, handleContexts, handleStrategy, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
     };
   }
 
@@ -670,6 +674,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     if (url.startsWith("/api/contexts") && (await h.handleContexts(req, res))) return true;
     if (url.startsWith("/api/strategy") && (await h.handleStrategy(req, res))) return true;
     if (url.startsWith("/api/calc") && (await h.handleCalc(req, res))) return true;
+    if (url.startsWith("/api/cycle") && (await h.handleCycle(req, res))) return true;
     if (url.startsWith("/api/defense") && (await h.handleDefense(req, res))) return true;
     if (url.startsWith("/api/sparring") && (await h.handleSparring(req, res))) return true;
     if (url.startsWith("/api/validation") && (await h.handleValidation(req, res))) return true;

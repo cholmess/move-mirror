@@ -10,7 +10,7 @@ import { BrandMark } from "./BrandMark";
 import { hasStoredLocalePreference } from "../i18n/localeStorage";
 
 const MY_GAME = ["/first", "/patterns", "/openings", "/contexts", "/strategy"];
-const TRAIN = ["/practice", "/train", "/sparring", "/defense", "/lesson", "/coach"];
+const TRAIN = ["/practice", "/train", "/sparring", "/defense", "/lesson", "/coach", "/plan"];
 
 /**
  * Four places, ordered by the coaching loop: today (the coach's one recommendation plus every other way to train), review after a game,

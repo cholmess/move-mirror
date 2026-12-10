@@ -3,6 +3,7 @@ import { AppProvider } from "./context/AppContext";
 import { LocaleHtmlSync } from "./components/LocaleHtmlSync";
 import { Layout } from "./components/Layout";
 import { CoachHome } from "./components/CoachHome";
+import { StudyCycle } from "./components/StudyCycle";
 import { PersonalPatterns } from "./components/PersonalPatterns";
 import { ContextsView } from "./components/ContextsView";
 import { StrategyView } from "./components/StrategyView";
@@ -44,6 +45,7 @@ export default function App() {
             <Route path="review" element={<ReviewList />} />
             <Route path="review/:gameId" element={<GameReview />} />
             <Route path="coach" element={<CoachHome />} />
+            <Route path="plan" element={<StudyCycle />} />
             <Route path="patterns" element={<PersonalPatterns />} />
             <Route path="openings" element={<OpeningsView />} />
             <Route path="contexts" element={<ContextsView />} />

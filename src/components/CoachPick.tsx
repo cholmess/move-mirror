@@ -29,6 +29,7 @@ export function CoachPick({ overview }: { overview: DailyOverview }) {
     : kind === "calc" ? (!overview.finishedToday && overview.format?.calcFirst
       ? t("hub.pick.whyCalcFirst", { level: overview.format.level ?? "", done: overview.calc?.done ?? 0, target: overview.calc?.target ?? 3 })
       : t("hub.pick.whyCalc", { done: overview.calc?.done ?? 0, target: overview.calc?.target ?? 2 }))
+    : kind === "monthly" ? t("hub.pick.whyMonthly", { n: (overview.cycle?.blockIndex ?? 0) + 1 })
     : kind === "review" ? t("hub.pick.whyReview") : t("hub.pick.whyDone");
 
   return <section className={`card coach-pick coach-pick-${kind}`} data-testid="coach-pick" data-kind={kind}>
@@ -45,6 +46,8 @@ export function CoachPick({ overview }: { overview: DailyOverview }) {
       {kind === "calc" && <Link className="btn primary" to="/calc" data-testid="coach-pick-start">{t("hub.pick.calc.cta")}</Link>}
       {kind === "calc" && !overview.finishedToday && <button type="button" className="btn ghost" disabled={busy} onClick={() => void startSession()} data-testid="coach-pick-daily-instead">{t("hub.pick.dailyInstead")}</button>}
       {kind === "review" && <Link className="btn primary" to="/review" data-testid="coach-pick-start">{t("hub.pick.review.cta")}</Link>}
+      {kind === "monthly" && <Link className="btn primary" to="/plan#review" data-testid="coach-pick-start">{t("hub.pick.monthly.cta")}</Link>}
+      {kind === "monthly" && !overview.finishedToday && <button type="button" className="btn ghost" disabled={busy} onClick={() => void startSession()} data-testid="coach-pick-daily-instead">{t("hub.pick.dailyInstead")}</button>}
       {kind === "done" && <Link className="btn" to="/sparring" data-testid="coach-pick-start">{t("hub.pick.done.cta")}</Link>}
     </div>
   </section>;

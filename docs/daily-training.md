@@ -182,3 +182,14 @@ The weekly focus adapts *what* is trained. `shared/coach/format.js` adapts *how*
 - From 1700, "Hoy" recommends long calculation before the quick session on days the week still needs one.
 - The clocks are stored with each session, so a level change never moves a session in progress.
 - The split is the plan (minutes planned), not a measurement of time spent.
+
+## Study cycle and monthly review (`/plan`, `study-cycle-v1`)
+
+A plan with a horizon, the way a coach sets one. Rules in `shared/coach/cycle.js`, service in `server/cycle/`, state in the daily store under `cycles`.
+
+- **Length.** 8 or 12 weeks, in four-week blocks ("months"). Phases: foundation → (consolidate) → transfer into real games.
+- **Objectives**, measured from the 8 weeks of games before the start: the tactical focus per 100 own moves down to 70 % of the starting point; board readings on new "find the plan" positions ≥ 60 %; "Cálculo serio" sessions (format's sessions/week × weeks) with each tree check ≥ 60 %; training days per week. The player can add a goal in their own words.
+- **One focus per block.** The block's tactical pattern and strategic theme feed the weekly plan (`preferred` focus, theme), so the week's focus stays for the month. Starting a cycle keeps the week's locked focus. The block's training-day target replaces the weekly 5.
+- **Monthly review** when a block ends (Hoy's coach pick shows it first, after a session in progress). Same numbers as "this month so far": tactical rate vs the starting point (≥ 80 moves on both sides, else "not enough data"; better ≤ 0.8×, worse ≥ 1.2× and +0.5), readings, calc sessions and check pass shares, training days, games played and reviewed, rating before/after.
+- **What changes** (deterministic): target met → next pattern (curriculum support, then most errors); not enough data → keep and play games; going down → keep; flat with the plan done (≥ 60 % of days) → keep the goal and add one "Cálculo serio" a week (max 3), which already starts with the focus pattern's own positions; flat with the plan not done → keep, it can't be blamed yet. Theme mastered (≥ 75 % readings and moves) → next theme. The weakest calculation check gives the habit of the month. Under 60 % of training days → one day less (min 3); ≥ 90 % → one day more (max 5). The player applies the changes or keeps the plan, and may write how the month felt.
+- A late review moves the following blocks so a month is always four weeks. Descriptive only: no claim that the training caused the change.

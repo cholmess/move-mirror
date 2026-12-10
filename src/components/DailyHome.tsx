@@ -5,6 +5,7 @@ import { fetchDailyOverview, startDailySession, syncRecentGames, type DailyOverv
 import { WeeklyProgress } from "./WeeklyProgress";
 import { CoachWeekPlan } from "./CoachWeekPlan";
 import { CoachPick, OtherWays } from "./CoachPick";
+import { CycleStrip } from "./StudyCycle";
 
 export function DailyHome() {
   const { t, i18n } = useTranslation(["daily", "practice"]);
@@ -26,6 +27,7 @@ export function DailyHome() {
   const general = games.analyzed < games.needed;
   return <div className="page" data-testid="daily-home">
     <h1>{t("title")}</h1>
+    {!general && <CycleStrip cycle={overview.cycle} />}
     <CoachPick overview={overview} />
     {general && <section className="card general-plan" data-testid="general-plan">
       <p><strong>{t("home.generalTitle")}</strong> {t("home.generalBody", { needed: games.needed, analyzed: games.analyzed })}</p>
