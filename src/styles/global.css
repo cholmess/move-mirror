@@ -1329,3 +1329,27 @@ select {
   .cycle-table td::before { content: attr(data-label); color: var(--muted); min-width: 6.5rem; }
 }
 .cycle-list::first-letter { text-transform: uppercase; }
+
+/* "Comenta tu partida" (shared/annotation/annotate.js) */
+.annotate-page .card { margin-bottom: 1rem; }
+.annot-nav { justify-content: center; margin: 0.6rem 0; }
+.annot-moves { list-style: none; padding: 0; margin: 0.4rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.15rem 0.6rem; font-family: var(--mono); font-size: 0.9rem; max-height: 16rem; overflow-y: auto; }
+.annot-moves li { display: grid; grid-template-columns: 2.2rem 1fr 1fr; align-items: center; gap: 0.2rem; }
+.annot-move { background: none; border: 1px solid transparent; border-radius: 6px; color: var(--text); padding: 0.15rem 0.3rem; text-align: left; font: inherit; cursor: pointer; }
+.annot-move.empty { color: var(--muted); cursor: default; }
+.annot-move.current { background: var(--surface2); border-color: var(--accent-dim); }
+.annot-move.marked { color: var(--accent); font-weight: 700; }
+.annot-move.critical { box-shadow: inset 0 -2px 0 var(--accent); }
+.annot-move.missed { box-shadow: inset 0 -2px 0 var(--danger); color: var(--danger); }
+.annot-chips { flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.6rem; }
+.annot-chips .btn { min-width: 2.6rem; justify-content: center; }
+.annot-editor input[type="text"] { width: 100%; padding: 0.55rem 0.6rem; font-size: 1rem; background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.4rem; }
+.annot-submit textarea { width: 100%; background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem; font: inherit; }
+.annot-jump { font-family: var(--mono); padding: 0.15rem 0.45rem; margin: 0 0.25rem 0.25rem 0; }
+.annot-jump.missed { color: var(--danger); }
+.annot-scores { list-style: none; padding: 0; margin: 0 0 0.6rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.5rem; }
+.annot-scores li { background: var(--surface2); border-radius: 8px; padding: 0.5rem 0.7rem; color: var(--muted); }
+.annot-scores strong { color: var(--text); font-size: 1.2rem; margin-right: 0.2rem; }
+.annot-missed { border-left: 3px solid var(--danger); padding-left: 0.7rem; margin-bottom: 0.6rem; }
+.annot-found { color: var(--accent); }
+.annot-coach { border-top: 1px solid var(--border); margin-top: 0.6rem; padding-top: 0.6rem; }

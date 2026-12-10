@@ -1,0 +1,140 @@
+{
+  "title": "Kommentiere deine Partie",
+  "lede": "Wie mit einem Trainer: Zuerst kommentierst du die ganze Partie, ohne Engine. Dann korrigieren Engine und Coach, was du gedacht hast, nicht nur, was du gespielt hast.",
+  "loading": "Lädt…",
+  "back": "Alle Partien",
+  "color": {
+    "white": "mit Weiß",
+    "black": "mit Schwarz"
+  },
+  "how": {
+    "title": "So funktioniert es",
+    "steps": [
+      "Geh die Partie Zug für Zug durch. Keine Engine, keine Bewertungen.",
+      "Markiere die Momente, die deiner Meinung nach etwas entschieden haben (3 bis 6 sind gut). Für jeden: ein Zeichen für den Zug (!, ?, ?!…), wie du danach standest, was du gedacht oder geplant hast, und was besser war, wenn du es weißt.",
+      "Schreib in einem Satz, was die Partie entschieden hat.",
+      "Gib sie ab: Die Engine prüft jede Markierung, zeigt dir die kritischen Momente, die du übersehen hast, und der Coach kommentiert dein Denken.",
+      "Stellungen, die du übersehen hast oder ohne den richtigen Zug gesehen hast, kommen ab morgen in deine tägliche Wiederholung."
+    ],
+    "why": "Die ganze Partie zu kommentieren, bevor man die Engine ansieht, ist die Methode von Dvoretsky, Yusupov und Botwinnik: Du rekonstruierst, was du gedacht hast, und siehst, wo dein Urteil versagt, nicht nur der Zug."
+  },
+  "list": {
+    "start": "Kommentieren",
+    "continue_one": "Weiter ({{count}} Markierung)",
+    "continue_other": "Weiter ({{count}} Markierungen)",
+    "seeCorrection": "Korrektur ansehen",
+    "notAnalysed": "Du kannst sie schon kommentieren; die Korrektur wartet auf die Analyse."
+  },
+  "game": {
+    "title": "Dein Kommentar",
+    "titleCorrected": "Korrektur deines Kommentars",
+    "lede": "Geh mit den Pfeilen oder durch Tippen auf die Züge durch die Partie. Markiere die wichtigen Momente und schreib auf, was du gedacht hast. Es wird automatisch gespeichert.",
+    "navigation": "Durch die Partie gehen",
+    "first": "Anfang",
+    "prev": "Zurück",
+    "next": "Weiter",
+    "last": "Ende",
+    "startHint": "Geh zu einem Zug, um ihn zu kommentieren.",
+    "yourMove": "dein Zug",
+    "theirMove": "Zug des Gegners",
+    "markHint": "War das ein wichtiger Moment? Markiere ihn und schreib, was du gedacht hast.",
+    "mark": "Diesen Moment markieren",
+    "unmark": "Markierung entfernen",
+    "maxReached": "Du hast {{max}} Momente markiert. Entferne einen, um einen anderen zu markieren.",
+    "askSymbol": "Wie war dieser Zug?",
+    "askEval": "Wie standest du nach diesem Zug?",
+    "askThought": "Was hast du hier gedacht? Welchen Plan hattest du, was hast du befürchtet?",
+    "thoughtHint": "Was du in der Partie gedacht hast, nicht was du jetzt denkst. Wenn du es nicht mehr weißt, sag es.",
+    "thoughtPlaceholder": "Z. B.: Ich dachte, seine Dame kommt nicht nach f7, und wollte entwickeln…",
+    "askAlternative": "Was war besser? (optional)",
+    "alternativePlaceholder": "Z. B. g6, Sf3, Dxd4",
+    "alternativeInvalid": "Dieser Zug ist in dieser Stellung nicht legal."
+  },
+  "symbol": {
+    "brilliant": "Brillant",
+    "good": "Gut",
+    "interesting": "Interessant",
+    "dubious": "Zweifelhaft",
+    "mistake": "Fehler",
+    "blunder": "Grober Fehler"
+  },
+  "eval": {
+    "winning": "Gewinnend",
+    "better": "Besser",
+    "equal": "Ausgeglichen",
+    "worse": "Schlechter",
+    "losing": "Verloren"
+  },
+  "quality": {
+    "good": "gut",
+    "inaccuracy": "ungenau",
+    "mistake": "ein Fehler",
+    "blunder": "ein grober Fehler"
+  },
+  "submit": {
+    "title": "Kommentar abgeben",
+    "count_one": "{{count}} Moment markiert (empfohlen: {{min}} bis {{max}}).",
+    "count_other": "{{count}} Momente markiert (empfohlen: {{min}} bis {{max}}).",
+    "askSummary": "In einem Satz: Was hat die Partie entschieden?",
+    "summaryPlaceholder": "Z. B.: Ich habe f7 in der Eröffnung vernachlässigt und mich nie erholt.",
+    "cta": "Zur Korrektur abgeben",
+    "checking": "Wird geprüft…",
+    "checkingHint": "Die Engine prüft jeden Moment. Das dauert etwas.",
+    "saving": "Speichert…",
+    "saved": "Gespeichert",
+    "saveError": "Speichern fehlgeschlagen",
+    "needMore": "Markiere mindestens {{min}} Momente, um abzugeben.",
+    "notAnalysed": "Diese Partie ist noch nicht analysiert. Du kannst weiter kommentieren; die Korrektur öffnet sich nach der Analyse."
+  },
+  "result": {
+    "critical": "kritische Momente gefunden",
+    "symbols": "Zeichen richtig",
+    "evaluation": "Bewertungen nah an der Engine",
+    "optimistic_one": "{{count}} optimistisch",
+    "optimistic_other": "{{count}} optimistisch",
+    "alternatives": "bessere Züge, die funktionieren",
+    "missedList": "Nicht markiert:",
+    "noCritical": "Die Engine hat in dieser Partie keine klaren Fehler von dir gefunden. Die Korrektur betrifft deine Markierungen.",
+    "habitTitle": "Für das nächste Mal:",
+    "queued_one": "{{count}} Stellung kommt ab morgen in deine tägliche Wiederholung.",
+    "queued_other": "{{count}} Stellungen kommen ab morgen in deine tägliche Wiederholung.",
+    "coachTitle": "Kommentar des Coaches",
+    "coachAsk": "Kommentar des Coaches anfordern"
+  },
+  "habit": {
+    "find_turning_points": "Such vor dem Kommentieren die Momente, in denen sich die Bewertung geändert hat: Jedes Schlagen, jedes Schach und jede Drohung des Gegners verdient eine Pause.",
+    "optimistic_eval": "Du hast optimistisch bewertet. Such in jedem Moment zuerst die beste Antwort des Gegners und entscheide dann, wie du stehst.",
+    "check_alternatives": "Bevor du aufschreibst, was besser war, prüfe die Antwort des Gegners auf diesen Zug.",
+    "judge_moves": "Deine Zeichen passten nicht zu dem, was jeder Zug gekostet hat. Frag dich, was sich nach dem Zug in der Stellung geändert hat, nicht nur, ob er dir gefiel.",
+    "pessimistic_eval": "Du warst pessimistisch: Manchmal standest du besser, als du dachtest. Zähl Material und Aktivität, bevor du urteilst.",
+    "own_moves": "Kommentiere auch deine eigenen Züge: Dort kannst du etwas ändern.",
+    "keep_going": "Guter Kommentar. Weiter so: kritische Momente, was du gedacht hast und was besser war."
+  },
+  "correction": {
+    "missedTitle": "Ein kritischer Moment, den du nicht markiert hast.",
+    "missedBody": "Hier hat sich die Partie gedreht.",
+    "refutation": "Was danach kommt: {{line}}",
+    "best": "Engine-Linie: {{line}}",
+    "foundCritical": "Du hast einen kritischen Moment gefunden.",
+    "foundNearby": "Diesen Zug hast du nicht kommentiert, aber den Moment direkt davor markiert.",
+    "notMarked": "Diesen Zug hast du nicht markiert.",
+    "symbol": "Dein Zeichen: {{yours}} · der Zug war {{engine}}",
+    "eval": "Du: {{yours}} · Engine: {{engine}}",
+    "optimistic": "optimistisch",
+    "pessimistic": "pessimistisch",
+    "alt": "Dein besserer Zug, {{move}}: {{quality}}",
+    "altSame": "Du hast {{move}} vorgeschlagen, denselben Zug wie in der Partie.",
+    "playedWasBest": "Der gespielte Zug war der Zug der Engine.",
+    "yourThought": "Was du geschrieben hast"
+  },
+  "errors": {
+    "request_failed": "Etwas ist schiefgelaufen. Versuch es noch einmal.",
+    "game_not_found": "Diese Partie haben wir nicht gefunden.",
+    "engine_unavailable": "Die Engine ist gerade nicht verfügbar.",
+    "not_analysed": "Die Partie ist noch nicht analysiert.",
+    "too_few_marks": "Markiere mindestens zwei Momente.",
+    "too_many_marks": "Zu viele Momente markiert.",
+    "invalid_alternative": "Ein besserer Zug ist nicht legal. Prüf ihn.",
+    "already_submitted": "Du hast diesen Kommentar schon abgegeben."
+  }
+}

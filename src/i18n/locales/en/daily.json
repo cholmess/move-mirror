@@ -171,7 +171,12 @@
     "nextMoment": "Next moment",
     "done": "Review complete",
     "doneHint": "These positions are now in your daily repetition, both as 'find the punishment' and 'find the better move'.",
-    "notAnalysed": "This game is still being analysed. Come back in a minute."
+    "notAnalysed": "This game is still being analysed. Come back in a minute.",
+    "annotateHint": "Want the full workout? Annotate the whole game yourself before the engine: mark the moments you think mattered and write what you were thinking.",
+    "annotateLink": "Annotate your game",
+    "annotateStart": "Annotate it all",
+    "annotateContinue": "Keep annotating",
+    "annotateSeen": "See correction"
   },
   "progress": {
     "metric": "Pieces lost per 100 of your decisions",

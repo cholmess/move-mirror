@@ -171,7 +171,12 @@
     "nextMoment": "Siguiente momento",
     "done": "Revisión terminada",
     "doneHint": "Estas posiciones ya están en tu repaso diario, como «encuentra el castigo» y como «encuentra la mejor jugada».",
-    "notAnalysed": "Esta partida todavía se está analizando. Vuelve en un minuto."
+    "notAnalysed": "Esta partida todavía se está analizando. Vuelve en un minuto.",
+    "annotateHint": "¿Quieres el trabajo completo? Comenta tú la partida entera antes del motor: marcas los momentos que crees que importaron y escribes qué pensabas.",
+    "annotateLink": "Comenta tu partida",
+    "annotateStart": "Comentar entera",
+    "annotateContinue": "Seguir comentando",
+    "annotateSeen": "Ver corrección"
   },
   "progress": {
     "metric": "Piezas perdidas por cada 100 decisiones tuyas",

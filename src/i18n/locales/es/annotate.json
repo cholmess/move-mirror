@@ -1,0 +1,140 @@
+{
+  "title": "Comenta tu partida",
+  "lede": "Como con un entrenador: primero comentas tú la partida entera, sin motor. Después el motor y el coach corrigen lo que pensaste, no solo lo que jugaste.",
+  "loading": "Cargando…",
+  "back": "Todas las partidas",
+  "color": {
+    "white": "con blancas",
+    "black": "con negras"
+  },
+  "how": {
+    "title": "Cómo funciona",
+    "steps": [
+      "Recorre la partida jugada a jugada. Sin motor ni evaluaciones.",
+      "Marca los momentos que crees que decidieron algo (te recomendamos 3 a 6). En cada uno: un signo para la jugada (!, ?, ?!…), cómo estabas después, qué pensabas o qué plan tenías, y qué era mejor si lo sabes.",
+      "Escribe en una frase qué decidió la partida.",
+      "Entrégala: el motor revisa cada marca, te muestra los momentos críticos que no viste y el coach comenta tu razonamiento.",
+      "Las posiciones que no viste, o que viste sin saber qué jugar, pasan a tu repaso diario desde mañana."
+    ],
+    "why": "Comentar la partida entera antes de mirar el motor es el método de Dvoretsky, Yusupov y Botvinnik: obliga a reconstruir lo que pensabas y deja ver dónde falla el juicio, no solo la jugada."
+  },
+  "list": {
+    "start": "Comentar",
+    "continue_one": "Seguir ({{count}} marca)",
+    "continue_other": "Seguir ({{count}} marcas)",
+    "seeCorrection": "Ver corrección",
+    "notAnalysed": "Puedes comentarla ya; la corrección espera al análisis."
+  },
+  "game": {
+    "title": "Tu comentario",
+    "titleCorrected": "Corrección de tu comentario",
+    "lede": "Recorre la partida con las flechas o tocando las jugadas. Marca los momentos que importaron y escribe qué pensabas. Se guarda solo.",
+    "navigation": "Moverse por la partida",
+    "first": "Inicio",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "last": "Final",
+    "startHint": "Avanza a una jugada para comentarla.",
+    "yourMove": "tu jugada",
+    "theirMove": "jugada del rival",
+    "markHint": "¿Fue un momento importante? Márcalo y comenta qué pensabas.",
+    "mark": "Marcar este momento",
+    "unmark": "Quitar la marca",
+    "maxReached": "Ya marcaste {{max}} momentos. Quita uno para marcar otro.",
+    "askSymbol": "¿Cómo fue esta jugada?",
+    "askEval": "Después de esta jugada, ¿cómo estabas tú?",
+    "askThought": "¿Qué pensabas aquí? ¿Qué plan tenías o qué temías?",
+    "thoughtHint": "Lo que pensabas durante la partida, no lo que piensas ahora. Si no lo recuerdas, dilo.",
+    "thoughtPlaceholder": "Ej.: pensé que su dama no podía entrar por f7 y quise desarrollar…",
+    "askAlternative": "¿Qué era mejor? (opcional)",
+    "alternativePlaceholder": "Ej.: g6, Cf3, Dxd4",
+    "alternativeInvalid": "Esa jugada no es legal en esta posición."
+  },
+  "symbol": {
+    "brilliant": "Muy buena",
+    "good": "Buena",
+    "interesting": "Interesante",
+    "dubious": "Dudosa",
+    "mistake": "Error",
+    "blunder": "Error grave"
+  },
+  "eval": {
+    "winning": "Ganando",
+    "better": "Mejor",
+    "equal": "Igual",
+    "worse": "Peor",
+    "losing": "Perdiendo"
+  },
+  "quality": {
+    "good": "buena",
+    "inaccuracy": "imprecisa",
+    "mistake": "error",
+    "blunder": "error grave"
+  },
+  "submit": {
+    "title": "Entregar el comentario",
+    "count_one": "{{count}} momento marcado (recomendado: {{min}} a {{max}}).",
+    "count_other": "{{count}} momentos marcados (recomendado: {{min}} a {{max}}).",
+    "askSummary": "En una frase: ¿qué decidió la partida?",
+    "summaryPlaceholder": "Ej.: me descuidé con f7 en la apertura y ya no me recuperé.",
+    "cta": "Entregar para corrección",
+    "checking": "Revisando…",
+    "checkingHint": "El motor revisa cada momento. Tarda un poco.",
+    "saving": "Guardando…",
+    "saved": "Guardado",
+    "saveError": "No se pudo guardar",
+    "needMore": "Marca al menos {{min}} momentos para entregar.",
+    "notAnalysed": "Esta partida todavía no está analizada. Puedes seguir comentándola; la corrección se abre cuando termine el análisis."
+  },
+  "result": {
+    "critical": "momentos críticos encontrados",
+    "symbols": "signos acertados",
+    "evaluation": "evaluaciones cerca del motor",
+    "optimistic_one": "{{count}} optimista",
+    "optimistic_other": "{{count}} optimistas",
+    "alternatives": "jugadas mejores que funcionan",
+    "missedList": "No marcaste:",
+    "noCritical": "El motor no encontró errores claros tuyos en esta partida. La corrección se centra en tus marcas.",
+    "habitTitle": "Para la próxima:",
+    "queued_one": "{{count}} posición pasa a tu repaso diario desde mañana.",
+    "queued_other": "{{count}} posiciones pasan a tu repaso diario desde mañana.",
+    "coachTitle": "Comentario del coach",
+    "coachAsk": "Pedir el comentario del coach"
+  },
+  "habit": {
+    "find_turning_points": "Antes de comentar, busca los momentos en que cambió la evaluación: cada captura, jaque o amenaza del rival merece una pausa.",
+    "optimistic_eval": "Fuiste optimista al evaluar. En cada momento, busca primero la mejor respuesta del rival y después decide cómo estás.",
+    "check_alternatives": "Antes de escribir qué era mejor, comprueba la respuesta del rival a esa jugada.",
+    "judge_moves": "Tus signos no coincidieron con lo que costó cada jugada. Pregúntate qué cambió en la posición después de la jugada, no solo si te gustó.",
+    "pessimistic_eval": "Fuiste pesimista: a veces estabas mejor de lo que creías. Cuenta material y actividad antes de juzgar.",
+    "own_moves": "Comenta también tus propias jugadas: ahí está lo que puedes cambiar.",
+    "keep_going": "Buen comentario. Sigue así: momentos críticos, qué pensabas y qué era mejor."
+  },
+  "correction": {
+    "missedTitle": "Momento crítico que no marcaste.",
+    "missedBody": "Aquí la partida cambió.",
+    "refutation": "Lo que viene después: {{line}}",
+    "best": "Línea del motor: {{line}}",
+    "foundCritical": "Encontraste un momento crítico.",
+    "foundNearby": "No comentaste esta jugada, pero marcaste el momento justo antes.",
+    "notMarked": "No marcaste esta jugada.",
+    "symbol": "Tu signo: {{yours}} · la jugada fue {{engine}}",
+    "eval": "Tú: {{yours}} · motor: {{engine}}",
+    "optimistic": "optimista",
+    "pessimistic": "pesimista",
+    "alt": "Tu jugada mejor, {{move}}: {{quality}}",
+    "altSame": "Propusiste {{move}}, la misma jugada de la partida.",
+    "playedWasBest": "La jugada de la partida era la del motor.",
+    "yourThought": "Lo que escribiste"
+  },
+  "errors": {
+    "request_failed": "Algo falló. Vuelve a intentarlo.",
+    "game_not_found": "No encontramos esa partida.",
+    "engine_unavailable": "El motor no está disponible ahora.",
+    "not_analysed": "La partida todavía no está analizada.",
+    "too_few_marks": "Marca al menos dos momentos.",
+    "too_many_marks": "Demasiados momentos marcados.",
+    "invalid_alternative": "Hay una jugada mejor que no es legal. Revísala.",
+    "already_submitted": "Ya entregaste este comentario."
+  }
+}

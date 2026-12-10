@@ -19,6 +19,7 @@ export function ReviewList() {
   return <div className="page" data-testid="review-list">
     <h1>{t("review.title")}</h1>
     <p className="lede">{t("review.lede")}</p>
+    <p className="card small" data-testid="review-annotate-hint">{t("review.annotateHint")} <Link to="/annotate">{t("review.annotateLink")}</Link></p>
     {games && !games.length && <p className="muted">{t("review.empty")} <Link to="/daily">{t("home.syncCta")}</Link></p>}
     <ul className="review-games">{(games ?? []).map(g => <li key={g.id} className="card review-game">
       <div>
@@ -33,6 +34,8 @@ export function ReviewList() {
             {g.reviewed ? <span className="badge badge-high">{t("review.reviewed")}</span>
               : <Link className="btn primary" to={`/review/${g.id}`}>{g.started ? t("review.continueReview") : t("review.start")}</Link>}
           </>}
+        {" "}<Link className="btn ghost" to={`/annotate/${encodeURIComponent(g.id)}`} data-testid={`review-annotate-${g.id}`}>
+          {g.annotation === "submitted" ? t("review.annotateSeen") : g.annotation === "draft" ? t("review.annotateContinue") : t("review.annotateStart")}</Link>
       </div>
     </li>)}</ul>
   </div>;

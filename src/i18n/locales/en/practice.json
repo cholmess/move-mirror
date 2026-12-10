@@ -167,6 +167,10 @@
     "calc": {
       "title": "Serious calculation",
       "body": "3 hard positions, 15 minutes each. You write the whole tree of variations and the tree is corrected, not just the move."
+    },
+    "annotate": {
+      "title": "Annotate your game",
+      "body": "Go through the whole game without an engine, mark the critical moments and write what you were thinking. Then your reasoning gets corrected, not only the moves."
     }
   }
 }

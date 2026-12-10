@@ -8,6 +8,7 @@ import { PersonalPatterns } from "./components/PersonalPatterns";
 import { ContextsView } from "./components/ContextsView";
 import { StrategyView } from "./components/StrategyView";
 import { CalcHome, CalcSessionView } from "./components/CalcView";
+import { AnnotateHome, AnnotateGame } from "./components/AnnotateView";
 import { OpeningsView } from "./components/OpeningsView";
 import { PersonalPractice } from "./components/PersonalPractice";
 import { DirectPractice } from "./components/DirectPractice";
@@ -52,6 +53,8 @@ export default function App() {
             <Route path="strategy" element={<StrategyView />} />
             <Route path="calc" element={<CalcHome />} />
             <Route path="calc/:sessionId" element={<CalcSessionView />} />
+            <Route path="annotate" element={<AnnotateHome />} />
+            <Route path="annotate/:gameId" element={<AnnotateGame />} />
             <Route path="practice/:exerciseId" element={<PersonalPractice />} />
             <Route path="coach/session/:sessionId?" element={<CoachSession />} />
             {/* Old pre-pilot page with one fixed player's data; its validation card now lives in Progreso. */}

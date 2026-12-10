@@ -76,6 +76,7 @@ export interface Weekly { weeks: WeekRow[]; streak: number; goalPieceLossPer100:
 export interface ReviewGameRow {
   id: string; startedAt: string; rating: number | null; opponent: string | null; opponentRating: number | null; color: "white" | "black";
   outcome: "win" | "loss" | "draw"; control: string; analysed: boolean; moments: number; reviewed: boolean; started: boolean;
+  annotation?: "draft" | "submitted" | null;
 }
 export interface ThoughtRead { mentionsOpponent: boolean; sawReply: boolean | null; candidates: string[]; words: number }
 export interface CoachAssessment { consideredOpponent: boolean; sawPunishingReply: boolean; candidatesNamed: number; hadPlan: boolean }
