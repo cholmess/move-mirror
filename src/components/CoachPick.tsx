@@ -26,6 +26,7 @@ export function CoachPick({ overview }: { overview: DailyOverview }) {
     ? focusName && plan?.focus
       ? t("hub.pick.whyFocus", { name: focusName, count: plan.focus.why.errors })
       : (overview.games?.analyzed ?? 1) === 0 ? t("hub.pick.whyGeneral") : t("hub.pick.whyDefault")
+    : kind === "calc" ? t("hub.pick.whyCalc", { done: overview.calc?.done ?? 0, target: overview.calc?.target ?? 2 })
     : kind === "review" ? t("hub.pick.whyReview") : t("hub.pick.whyDone");
 
   return <section className={`card coach-pick coach-pick-${kind}`} data-testid="coach-pick" data-kind={kind}>
@@ -39,6 +40,7 @@ export function CoachPick({ overview }: { overview: DailyOverview }) {
     </ul>
     <div className="btn-row">
       {(kind === "daily" || kind === "resume") && <button type="button" className="btn primary" disabled={busy} onClick={() => void startSession()} data-testid="coach-pick-start">{t(`hub.pick.${kind}.cta`)}</button>}
+      {kind === "calc" && <Link className="btn primary" to="/calc" data-testid="coach-pick-start">{t("hub.pick.calc.cta")}</Link>}
       {kind === "review" && <Link className="btn primary" to="/review" data-testid="coach-pick-start">{t("hub.pick.review.cta")}</Link>}
       {kind === "done" && <Link className="btn" to="/sparring" data-testid="coach-pick-start">{t("hub.pick.done.cta")}</Link>}
     </div>
@@ -51,6 +53,7 @@ export function OtherWays() {
   const location = useLocation();
   const groups: { key: string; options: Option[] }[] = [
     { key: "personal", options: [
+      { title: t("hub.calc.title"), body: t("hub.calc.body"), to: "/calc", testId: "hub-calc" },
       { title: t("patternsTitle"), body: t("patternsBody"), to: "/patterns", testId: "hub-patterns" },
       { title: t("hub.coach.title"), body: t("hub.coach.body"), to: "/coach", testId: "hub-coach" },
       { title: t("hub.review.title"), body: t("hub.review.body"), to: "/review", testId: "hub-review" },

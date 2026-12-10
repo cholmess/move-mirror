@@ -52,6 +52,8 @@ import { createContextsService } from "./contexts/service.mjs";
 import { createContextsRouter } from "./contexts/routes.mjs";
 import { createStrategyService } from "./strategy/service.mjs";
 import { createStrategyRouter } from "./strategy/routes.mjs";
+import { createCalcService } from "./calculation/service.mjs";
+import { createCalcRouter } from "./calculation/routes.mjs";
 import { createExplainService, DEFAULT_RATING_RANGE, ratingRangeAround } from "./explain/service.mjs";
 import { createImportService } from "./games/import-service.mjs";
 import { createUserRegistry, LOCAL_USER_ID, isValidUserId } from "./auth/users.mjs";
@@ -497,13 +499,49 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
         const { usage, ...rest } = result;
         return { ...rest, explanationId };
       },
+      /** Coach comment on a "Cálculo serio" tree: same cache-first rule and daily cap. */
+      async coachCalc(args) {
+        const full = { ...args, ratingRange: ratingRange() };
+        let result = explainService.cachedCalc(full);
+        if (!result) {
+          result = events.llmCallsToday() >= LLM_DAILY_LIMIT
+            ? { status: "daily_limit", text: null }
+            : await explainService.coachCalc(full);
+        }
+        const apiCall = !result.cached && API_STATUSES.has(result.status);
+        const explanationId = randomUUID();
+        record("explanation_shown", {
+          explanationId, kind: "calc", status: result.cached ? "cached" : result.status,
+          model: result.model ?? (apiCall ? explainService.model : null), apiCall,
+          inputTokens: result.usage?.inputTokens ?? 0, outputTokens: result.usage?.outputTokens ?? 0,
+        });
+        const { usage, ...rest } = result;
+        return { ...rest, explanationId };
+      },
       status: () => explainService.status(),
     };
     const strategyService = createStrategyService({ patterns: patternService, explain });
     const handleStrategy = createStrategyRouter(strategyService);
 
+    const dailyStore = createDailyStore(paths.daily);
+    // "Cálculo serio" keeps its sessions in the daily store, so the weekly plan and "Hoy" can count them.
+    let dailyRef = null;
+    const calcService = createCalcService({
+      store: dailyStore,
+      patterns: patternService,
+      puzzleRows: () => dailyRef?.bankRows() ?? [],
+      puzzleTarget: () => dailyRef?.puzzleTargetNow() ?? null,
+      focusPattern: () => dailyRef?.focusPattern() ?? null,
+      analyse: engineAvailable && engine
+        ? (fen, { multiPv, nodes }) => ownedQueue.enqueue((ctx) => (ctx.worker ?? engine).analyseMultiPv(fen, { multiPv, nodes, threads: 1, hashMb: 128, signal: ctx.signal }))
+        : null,
+      explain,
+    });
+    const handleCalc = createCalcRouter(calcService);
+
     const dailyService = createDailyService({
-      store: createDailyStore(paths.daily),
+      store: dailyStore,
+      calcWeek: () => calcService.week(),
       approxRating: () => gamesStore.readIdentity().approxRating ?? null,
       hasOnlineAccount: () => {
         const identity = gamesStore.readIdentity();
@@ -544,13 +582,14 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
         return view;
       },
     };
+    dailyRef = dailyService;
     const handleDaily = createDailyRouter(trackedDaily);
 
     if (engineAvailable) patternService.schedule();
 
     return {
       userId, paths, gamesStore, patternService, openingsService, dailyService, importService, validationService, startOnboardingImport, onboardingDone: () => onboardingBackground, lastSyncAt, ratingRange, events, record, explain,
-      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleOpenings, handleContexts, handleStrategy, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
+      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleCalc, handleOpenings, handleContexts, handleStrategy, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
     };
   }
 
@@ -629,6 +668,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     if (url.startsWith("/api/openings") && (await h.handleOpenings(req, res))) return true;
     if (url.startsWith("/api/contexts") && (await h.handleContexts(req, res))) return true;
     if (url.startsWith("/api/strategy") && (await h.handleStrategy(req, res))) return true;
+    if (url.startsWith("/api/calc") && (await h.handleCalc(req, res))) return true;
     if (url.startsWith("/api/defense") && (await h.handleDefense(req, res))) return true;
     if (url.startsWith("/api/sparring") && (await h.handleSparring(req, res))) return true;
     if (url.startsWith("/api/validation") && (await h.handleValidation(req, res))) return true;

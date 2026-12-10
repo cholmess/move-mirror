@@ -49,6 +49,7 @@ export function CoachWeekPlan({ onStart, busy }: { onStart: () => void; busy?: b
       {plan.strategy && c.strategyDrills && <li>{c.strategyDrills.done > 0 ? "✓" : "○"} {t("plan.strategyDrills", { done: c.strategyDrills.done, correct: c.strategyDrills.correct })}{c.strategyDrills.readings ? <> · {t("plan.strategyReadings", { done: c.strategyDrills.readings, correct: c.strategyDrills.readingsCorrect ?? 0 })}</> : null}</li>}
       <li>{c.reviews.total > 0 && c.reviews.done >= c.reviews.total ? "✓" : "○"} {c.reviews.total ? t("plan.reviews", { done: c.reviews.done, total: c.reviews.total }) : t("plan.reviewsNone")}</li>
       <li>{c.analyses.done >= c.analyses.target ? "✓" : "○"} {t("plan.analyses", { done: c.analyses.done, target: c.analyses.target })}</li>
+      {c.calculation && <li data-testid="coach-plan-calc">{c.calculation.done >= c.calculation.target ? "✓" : "○"} <Link to="/calc">{t("plan.calculation", { done: Math.min(c.calculation.done, c.calculation.target), target: c.calculation.target })}</Link></li>}
     </ul>
 
     {th.analyses > 0 && <div data-testid="coach-plan-thinking">

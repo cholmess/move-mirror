@@ -33,7 +33,7 @@ const FOCUS_WEIGHT = 3;
 const isPlanCard = (card) => Boolean(card?.strategyTheme);
 const clip = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) || null : null);
 
-export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, patternIds = [], syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, strategyRows = null, strategySummary = null, approxRating = () => null, hasOnlineAccount = () => true, now = () => Date.now() }) {
+export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, patternIds = [], syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, strategyRows = null, strategySummary = null, calcWeek = null, approxRating = () => null, hasOnlineAccount = () => true, now = () => Date.now() }) {
   let bank = null;
 
   function loadBank() {
@@ -478,6 +478,9 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
       tactical: tactic ? { action: tactic.action, reasonKey: tactic.reasonKey, hypothesis: tactic.hypothesis } : null,
       strategy: coach.strategy.hypotheses.find(h => h.themeId === themeId) ?? null,
       support: coach.tactical.support?.patternId ?? null, maintenance: coach.tactical.maintenance?.patternId ?? null };
+    // "Cálculo serio": two sessions a week of long calculation with a written tree (server/calculation).
+    const calc = (() => { try { return calcWeek ? calcWeek() : null; } catch { return null; } })();
+    if (calc) value.commitments.calculation = { done: calc.done, target: calc.target };
     return { ...value, drills: { total: cards.length, due: cards.filter(c => c.state && Date.parse(c.state.due) <= now()).length, fresh: cards.filter(c => !c.state).length },
       exampleGameId: recentGame?.id ?? null };
   }
@@ -493,6 +496,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
       bank: { available: b.available, count: b.rows.length, source: b.source }, explain: explain.status(),
       session: last ? sessionView(last.id) : null, finishedToday: todays.some(s => s.finishedAt && s.kind !== "first"), pendingReviews, first: state.first ?? null,
       analysis: patterns.summary().job, lastSyncAt: lastSyncAt(), autoSync,
+      calc: (() => { try { return calcWeek ? calcWeek() : null; } catch { return null; } })(),
       // Until this many games are analysed the plan is general: puzzles and foundations, never an invented weakness.
       games: { analyzed: patterns.summary().analyzedGames ?? 0, needed: FIRST_RULES.minGames, online: hasOnlineAccount() } };
   }
@@ -510,5 +514,10 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     return { jobs };
   }
 
-  return { overview, firstFinding, startFirstSession, startSession, sessionView, submitPlan, move, reveal, next, finish, explainItem, reviewList, reviewGame, answerMoment, explainMoment, coachMoment, plan, weekly, sync };
+  /** Shared with "Cálculo serio": the puzzle bank, the puzzle level and this week's focus pattern. */
+  const bankRows = () => loadBank().rows;
+  const puzzleTargetNow = () => puzzleTarget(levelNow());
+  const focusPattern = () => store.read().plans?.[isoWeek(now())]?.patternId ?? null;
+
+  return { bankRows, puzzleTargetNow, focusPattern, overview, firstFinding, startFirstSession, startSession, sessionView, submitPlan, move, reveal, next, finish, explainItem, reviewList, reviewGame, answerMoment, explainMoment, coachMoment, plan, weekly, sync };
 }

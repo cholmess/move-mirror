@@ -260,7 +260,8 @@
         "supported": "Confirmed by your answers: board reading right in only {{right}} of {{total}}.",
         "contradicted": "Your answers say you understand this theme ({{right}} of {{total}}); the coach moves on."
       }
-    }
+    },
+    "calculation": "Do {{target}} serious calculation sessions: {{done}} so far"
   },
   "socratic": {
     "prompt": "From your game (move {{n}}). Before you move, read the position the way your coach would.",
@@ -376,6 +377,137 @@
       "mate": "Check every check first: a forced mate beats any plan.",
       "tempo": "A move that improves your position and attacks something at the same time gains a tempo: prefer it.",
       "compare": "Compare your move with the engine's: what does each one attack, and what does each one leave undefended?"
+    }
+  },
+  "calc": {
+    "title": "Serious calculation",
+    "lede": "This is how good coaches train calculation: a few hard positions, plenty of time, no moving the pieces, and the whole tree of variations written down before deciding. Then the engine builds its own tree and yours is corrected.",
+    "how": {
+      "title": "How it works",
+      "steps": [
+        "You get 3 positions: costly mistakes from your games, or long puzzles while there are not enough.",
+        "About 15 minutes per position. There is no limit: the clock only tells you how long you have been at it.",
+        "You write your lines: all your candidate moves, the opponent's best reply to each, and how the position looks at the end.",
+        "You choose your move and the engine checks four things: whether you had a good candidate, whether you looked at the best defence, whether you judged the end of your line right, and whether the move is good."
+      ],
+      "why": "Two sessions a week. Quick puzzles train pattern recognition; this trains calculation, which is a different skill."
+    },
+    "week": "This week: {{done}} of {{target}} sessions",
+    "start": "Start a session",
+    "continue": "Continue the session ({{done}} of {{total}} corrected)",
+    "loading": "Loading…",
+    "back": "Back to Serious calculation",
+    "positions": "Positions",
+    "positionOf": "Position {{n}} of {{total}}",
+    "fromGame": "From one of your games (move {{n}}). You made a costly mistake here.",
+    "fromPuzzle": "Long Lichess puzzle (rating {{rating}}).",
+    "toMove": {
+      "white": "White to move. Calculate and write your tree.",
+      "black": "Black to move. Calculate and write your tree."
+    },
+    "overTime": "You have used the recommended time. Decide with what you have, as in a game.",
+    "rulesTitle": "The rules",
+    "rules": [
+      "Do not move the pieces: everything in your head.",
+      "First write down all candidates, starting with checks, captures and threats.",
+      "For each candidate, find the opponent's best reply, not the one that suits you.",
+      "Follow each line to a quiet position and say how it looks.",
+      "Finally, choose your move."
+    ],
+    "notation": "One line per row, with moves for both sides: \"Nxe5 dxe5 Qh5+ g6\". English (K, Q, R, B, N), Spanish or German piece letters all work. Move numbers are optional.",
+    "yourTree": "Your tree",
+    "lineLabel": "Line {{n}}",
+    "placeholder": "E.g. Nxe5 dxe5 Qh5+ g6",
+    "evalLabel": "How it looks at the end",
+    "evalPrompt": "At the end…",
+    "eval": {
+      "winning": "I win",
+      "better": "I'm better",
+      "equal": "equal",
+      "worse": "I'm worse",
+      "losing": "I lose"
+    },
+    "evalHint": "Say how the position looks at the end of each line: judging the end well is half of calculation.",
+    "removeLine": "Remove line",
+    "addLine": "Add another line",
+    "choose": "Your move",
+    "noteLabel": "What worries you about the position? (optional)",
+    "submit": "Hand in my tree",
+    "grading": "The engine is building its tree…",
+    "stop": "Stop here",
+    "parse": {
+      "illegal": "\"{{token}}\" is not legal at that point. Up to there: {{ok}}.",
+      "empty": "Write at least one move.",
+      "too_long": "The line is too long: cut it at \"{{token}}\"."
+    },
+    "score": "Your tree: {{ok}} of {{of}}",
+    "check": {
+      "candidates": {
+        "title": "Candidates",
+        "short": "Candidates",
+        "ok": "Your candidates included a move that works: {{list}}.",
+        "no": "None of your candidates works. The ones that do: {{list}}."
+      },
+      "defence": {
+        "title": "Opponent's defence",
+        "short": "Defence",
+        "ok_one": "You looked at the opponent's best reply to {{move}}: {{reply}}. Your line follows the engine for {{count}} move.",
+        "ok_other": "You looked at the opponent's best reply to {{move}}: {{reply}}. Your line follows the engine for {{count}} moves.",
+        "no": "You did not look at the opponent's best reply to {{move}}: {{reply}}.",
+        "none": "After {{move}} there is no reply to look at."
+      },
+      "evaluation": {
+        "title": "Evaluation",
+        "short": "Evaluation",
+        "exact": "At the end of your main line you said \"{{given}}\" and the engine agrees.",
+        "close": "At the end of your main line you said \"{{given}}\"; the engine says \"{{engine}}\". Close.",
+        "no": "At the end of your main line you said \"{{given}}\", but the engine sees \"{{engine}}\".",
+        "none": "You did not say how the end of your main line looks.",
+        "optimistic_one": "In {{count}} line you were too optimistic.",
+        "optimistic_other": "In {{count}} lines you were too optimistic."
+      },
+      "decision": {
+        "title": "Decision",
+        "short": "Decision",
+        "best": "{{move}} is the best move or close to it.",
+        "good": "{{move}} is a good move.",
+        "dubious": "{{move}} is dubious: something is clearly better.",
+        "bad": "{{move}} is a mistake.",
+        "unknown": "{{move}} could not be judged."
+      }
+    },
+    "inGame": "In the game you played {{move}}.",
+    "verdict": {
+      "best": "best",
+      "good": "good",
+      "dubious": "dubious",
+      "bad": "mistake",
+      "unknown": "not judged"
+    },
+    "endEval": "At the end: you \"{{given}}\", engine \"{{engine}}\"",
+    "engineTree": "The engine's tree",
+    "afterChosen": "After {{move}}, the engine continues:",
+    "clickLine": "Tap a line to see it on the board.",
+    "prev": "Previous move",
+    "next": "Next move",
+    "resetBoard": "Back to the position",
+    "startPos": "Start position",
+    "coachTitle": "Your coach",
+    "coachAsk": "What does the coach think of my tree?",
+    "coachLoading": "The coach is reading your tree…",
+    "nextPosition": "Next position",
+    "done": "Session finished. Check the table of your sessions: over time you will see which part of your calculation improves.",
+    "history": {
+      "title": "Your sessions",
+      "date": "Date",
+      "note": "How many positions passed each part of the tree. Descriptive: it does not yet say whether you calculate better in your games."
+    },
+    "errors": {
+      "engine_unavailable": "The engine is not available right now. Try again later.",
+      "no_positions": "No new positions left: play and import games, or load the puzzle bank.",
+      "invalid_line": "One line is not legal. Check it.",
+      "no_lines": "Write at least one line.",
+      "request_failed": "Something went wrong. Try again."
     }
   }
 }

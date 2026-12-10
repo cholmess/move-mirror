@@ -52,6 +52,7 @@ export interface DailySession {
 export interface DailyOverview {
   date: string; streak: number; dueCards: number; totalCards: number; bank: { available: boolean; count: number; source: string | null };
   explain: string; session: DailySession | null; finishedToday: boolean; first?: { sessionId: string } | null; pendingReviews: number; analysis: { status: string; completedGames: number; totalGames: number }; lastSyncAt?: string | null; autoSync?: boolean;
+  calc?: { week: string; done: number; target: number; today: boolean } | null;
   games?: { analyzed: number; needed: number; online: boolean };
 }
 export interface WeekRow {
@@ -80,7 +81,8 @@ export interface WeeklyPlan {
   progress: null | { recent: RateWindow; baseline: RateWindow; verdict: "better" | "same" | "worse" | "not_enough";
     history: Array<{ week: string; decisions: number; errors: number; per100: number | null }> };
   commitments: { trainingDays: { done: number; target: number }; focusDrills: { done: number; correct: number };
-    reviews: { done: number; total: number }; analyses: { done: number; target: number }; strategyDrills?: { done: number; correct: number; readings?: number; readingsCorrect?: number } };
+    reviews: { done: number; total: number }; analyses: { done: number; target: number }; strategyDrills?: { done: number; correct: number; readings?: number; readingsCorrect?: number };
+    calculation?: { done: number; target: number } };
   strategy?: { themeId: string; errors: number; per100: number | null; practicePositions: number } | null;
   thinking: { week: ThinkingStats; before: ThinkingStats };
   rules: { recentDays: number; baselineDays: number; minRecentDecisions: number; minBaselineDecisions: number };

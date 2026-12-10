@@ -147,8 +147,18 @@
         "title": "Fertig für heute",
         "cta": "Eine Übungspartie spielen"
       },
-      "whyGeneral": "Aufgaben nahe deinem Niveau. Sobald du eigene Partien erfasst, wiederholst du auch deine eigenen Fehler."
+      "whyGeneral": "Aufgaben nahe deinem Niveau. Sobald du eigene Partien erfasst, wiederholst du auch deine eigenen Fehler.",
+      "whyCalc": "Die schnelle Session ist erledigt. Diese Woche fehlt noch ernsthaftes Rechnen ({{done}} von {{target}}): wenige Stellungen, viel Zeit und der ganze Variantenbaum aufgeschrieben. Das ersetzen schnelle Puzzles nicht.",
+      "calc": {
+        "title": "Richtig rechnen",
+        "time": "Etwa 45 Minuten, ohne Eile",
+        "cta": "Ernsthaftes Rechnen starten"
+      }
     },
-    "otherWays": "Weitere Trainingsarten"
+    "otherWays": "Weitere Trainingsarten",
+    "calc": {
+      "title": "Ernsthaftes Rechnen",
+      "body": "3 schwere Stellungen, je 15 Minuten. Du schreibst den ganzen Variantenbaum auf, und korrigiert wird der Baum, nicht nur der Zug."
+    }
   }
 }
