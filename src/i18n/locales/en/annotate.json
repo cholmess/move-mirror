@@ -1,0 +1,140 @@
+{
+  "title": "Annotate your game",
+  "lede": "As with a coach: first you annotate the whole game, without an engine. Then the engine and the coach correct what you thought, not only what you played.",
+  "loading": "Loading…",
+  "back": "All games",
+  "color": {
+    "white": "with White",
+    "black": "with Black"
+  },
+  "how": {
+    "title": "How it works",
+    "steps": [
+      "Go through the game move by move. No engine, no evaluations.",
+      "Mark the moments you think decided something (3 to 6 is a good number). For each: a sign for the move (!, ?, ?!…), how you stood after it, what you were thinking or planning, and what was better if you know.",
+      "Write in one sentence what decided the game.",
+      "Hand it in: the engine checks each mark, shows you the critical moments you missed, and the coach comments on your reasoning.",
+      "Positions you missed, or saw without knowing what to play, go to your daily review from tomorrow."
+    ],
+    "why": "Annotating the whole game before looking at the engine is the method of Dvoretsky, Yusupov and Botvinnik: it makes you rebuild what you were thinking and shows where your judgment fails, not only the move."
+  },
+  "list": {
+    "start": "Annotate",
+    "continue_one": "Continue ({{count}} mark)",
+    "continue_other": "Continue ({{count}} marks)",
+    "seeCorrection": "See correction",
+    "notAnalysed": "You can annotate it now; the correction waits for the analysis."
+  },
+  "game": {
+    "title": "Your annotation",
+    "titleCorrected": "Correction of your annotation",
+    "lede": "Move through the game with the arrows or by tapping moves. Mark the moments that mattered and write what you were thinking. It saves by itself.",
+    "navigation": "Move through the game",
+    "first": "Start",
+    "prev": "Previous",
+    "next": "Next",
+    "last": "End",
+    "startHint": "Step to a move to annotate it.",
+    "yourMove": "your move",
+    "theirMove": "opponent's move",
+    "markHint": "Was this an important moment? Mark it and say what you were thinking.",
+    "mark": "Mark this moment",
+    "unmark": "Remove the mark",
+    "maxReached": "You have marked {{max}} moments. Remove one to mark another.",
+    "askSymbol": "How was this move?",
+    "askEval": "After this move, how did you stand?",
+    "askThought": "What were you thinking here? What was your plan, or what did you fear?",
+    "thoughtHint": "What you thought during the game, not what you think now. If you don't remember, say so.",
+    "thoughtPlaceholder": "E.g. I thought their queen couldn't get to f7 and wanted to develop…",
+    "askAlternative": "What was better? (optional)",
+    "alternativePlaceholder": "E.g. g6, Nf3, Qxd4",
+    "alternativeInvalid": "That move is not legal in this position."
+  },
+  "symbol": {
+    "brilliant": "Brilliant",
+    "good": "Good",
+    "interesting": "Interesting",
+    "dubious": "Dubious",
+    "mistake": "Mistake",
+    "blunder": "Blunder"
+  },
+  "eval": {
+    "winning": "Winning",
+    "better": "Better",
+    "equal": "Equal",
+    "worse": "Worse",
+    "losing": "Losing"
+  },
+  "quality": {
+    "good": "good",
+    "inaccuracy": "inaccurate",
+    "mistake": "a mistake",
+    "blunder": "a blunder"
+  },
+  "submit": {
+    "title": "Hand in the annotation",
+    "count_one": "{{count}} moment marked (recommended: {{min}} to {{max}}).",
+    "count_other": "{{count}} moments marked (recommended: {{min}} to {{max}}).",
+    "askSummary": "In one sentence: what decided the game?",
+    "summaryPlaceholder": "E.g. I neglected f7 in the opening and never recovered.",
+    "cta": "Hand in for correction",
+    "checking": "Checking…",
+    "checkingHint": "The engine checks each moment. It takes a little while.",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "saveError": "Could not save",
+    "needMore": "Mark at least {{min}} moments to hand in.",
+    "notAnalysed": "This game is not analysed yet. You can keep annotating; the correction opens when the analysis is done."
+  },
+  "result": {
+    "critical": "critical moments found",
+    "symbols": "signs right",
+    "evaluation": "evaluations close to the engine",
+    "optimistic_one": "{{count}} optimistic",
+    "optimistic_other": "{{count}} optimistic",
+    "alternatives": "better moves that work",
+    "missedList": "You didn't mark:",
+    "noCritical": "The engine found no clear mistakes of yours in this game. The correction is about your marks.",
+    "habitTitle": "Next time:",
+    "queued_one": "{{count}} position goes to your daily review from tomorrow.",
+    "queued_other": "{{count}} positions go to your daily review from tomorrow.",
+    "coachTitle": "Coach's comment",
+    "coachAsk": "Ask for the coach's comment"
+  },
+  "habit": {
+    "find_turning_points": "Before annotating, look for the moments where the evaluation changed: every capture, check or threat by the opponent deserves a pause.",
+    "optimistic_eval": "You were optimistic in your evaluations. At each moment, look for the opponent's best reply first, then decide how you stand.",
+    "check_alternatives": "Before writing what was better, check the opponent's reply to that move.",
+    "judge_moves": "Your signs did not match what each move cost. Ask what changed in the position after the move, not only whether you liked it.",
+    "pessimistic_eval": "You were pessimistic: sometimes you stood better than you thought. Count material and activity before judging.",
+    "own_moves": "Annotate your own moves too: that is where you can change something.",
+    "keep_going": "Good annotation. Keep it up: critical moments, what you thought, and what was better."
+  },
+  "correction": {
+    "missedTitle": "A critical moment you didn't mark.",
+    "missedBody": "This is where the game turned.",
+    "refutation": "What comes next: {{line}}",
+    "best": "Engine line: {{line}}",
+    "foundCritical": "You found a critical moment.",
+    "foundNearby": "You didn't annotate this move, but you marked the moment just before it.",
+    "notMarked": "You didn't mark this move.",
+    "symbol": "Your sign: {{yours}} · the move was {{engine}}",
+    "eval": "You: {{yours}} · engine: {{engine}}",
+    "optimistic": "optimistic",
+    "pessimistic": "pessimistic",
+    "alt": "Your better move, {{move}}: {{quality}}",
+    "altSame": "You suggested {{move}}, the same move as in the game.",
+    "playedWasBest": "The move played was the engine's move.",
+    "yourThought": "What you wrote"
+  },
+  "errors": {
+    "request_failed": "Something went wrong. Try again.",
+    "game_not_found": "We couldn't find that game.",
+    "engine_unavailable": "The engine is not available right now.",
+    "not_analysed": "The game is not analysed yet.",
+    "too_few_marks": "Mark at least two moments.",
+    "too_many_marks": "Too many moments marked.",
+    "invalid_alternative": "A better move is not legal. Check it.",
+    "already_submitted": "You already handed in this annotation."
+  }
+}

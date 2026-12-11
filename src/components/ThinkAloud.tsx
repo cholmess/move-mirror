@@ -22,8 +22,9 @@ function speechLang(locale: string) {
 }
 
 /** Text box for the player's own analysis, with optional dictation through the browser's speech recognition. */
-export function ThinkAloudInput({ value, onChange, onSourceChange, disabled }: {
+export function ThinkAloudInput({ value, onChange, onSourceChange, disabled, label, hint, placeholder }: {
   value: string; onChange: (v: string) => void; onSourceChange: (s: "text" | "voice") => void; disabled?: boolean;
+  label?: string; hint?: string; placeholder?: string;
 }) {
   const { t, i18n } = useTranslation("daily");
   const [listening, setListening] = useState(false);
@@ -53,10 +54,10 @@ export function ThinkAloudInput({ value, onChange, onSourceChange, disabled }: {
   function stop() { rec.current?.stop(); setListening(false); }
 
   return <div className="think-aloud" data-testid="think-aloud">
-    <label className="daily-prompt" htmlFor="think-aloud-text">{t("think.ask")}</label>
-    <p className="muted small">{t("think.hint")}</p>
+    <label className="daily-prompt" htmlFor="think-aloud-text">{label ?? t("think.ask")}</label>
+    <p className="muted small">{hint ?? t("think.hint")}</p>
     <textarea id="think-aloud-text" rows={4} maxLength={MAX_THOUGHT} value={value} disabled={disabled}
-      placeholder={t("think.placeholder")} onChange={(e) => onChange(e.target.value)} data-testid="think-aloud-text" />
+      placeholder={placeholder ?? t("think.placeholder")} onChange={(e) => onChange(e.target.value)} data-testid="think-aloud-text" />
     <div className="btn-row">
       {supported && (listening
         ? <button type="button" className="btn" onClick={stop} data-testid="think-aloud-stop">⏹ {t("think.stop")}</button>

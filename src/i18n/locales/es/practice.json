@@ -167,6 +167,10 @@
     "calc": {
       "title": "Cálculo serio",
       "body": "3 posiciones difíciles, 15 minutos cada una. Escribes todo el árbol de variantes y se corrige el árbol, no solo la jugada."
+    },
+    "annotate": {
+      "title": "Comenta tu partida",
+      "body": "Recorres la partida entera sin motor, marcas los momentos críticos y escribes qué pensabas. Después se corrige tu razonamiento, no solo las jugadas."
     }
   }
 }

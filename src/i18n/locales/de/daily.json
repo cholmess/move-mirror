@@ -171,7 +171,12 @@
     "nextMoment": "Nächster Moment",
     "done": "Nachbesprechung fertig",
     "doneHint": "Diese Stellungen sind jetzt in deiner täglichen Wiederholung, als „finde die Widerlegung“ und als „finde den besseren Zug“.",
-    "notAnalysed": "Diese Partie wird noch analysiert. Komm in einer Minute wieder."
+    "notAnalysed": "Diese Partie wird noch analysiert. Komm in einer Minute wieder.",
+    "annotateHint": "Die ganze Arbeit? Kommentiere die ganze Partie selbst, bevor die Engine spricht: markiere die Momente, die du für wichtig hältst, und schreib auf, was du gedacht hast.",
+    "annotateLink": "Kommentiere deine Partie",
+    "annotateStart": "Ganz kommentieren",
+    "annotateContinue": "Weiter kommentieren",
+    "annotateSeen": "Korrektur ansehen"
   },
   "progress": {
     "metric": "Verlorene Figuren pro 100 eigene Entscheidungen",

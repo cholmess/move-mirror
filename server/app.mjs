@@ -54,6 +54,8 @@ import { createStrategyService } from "./strategy/service.mjs";
 import { createStrategyRouter } from "./strategy/routes.mjs";
 import { createCalcService } from "./calculation/service.mjs";
 import { createCalcRouter } from "./calculation/routes.mjs";
+import { createAnnotationService } from "./annotation/service.mjs";
+import { createAnnotationRouter } from "./annotation/routes.mjs";
 import { createCycleService } from "./cycle/service.mjs";
 import { createCycleRouter } from "./cycle/routes.mjs";
 import { createExplainService, DEFAULT_RATING_RANGE, ratingRangeAround } from "./explain/service.mjs";
@@ -520,6 +522,25 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
         const { usage, ...rest } = result;
         return { ...rest, explanationId };
       },
+      /** Coach comment on a whole-game annotation ("Comenta tu partida"): same cache-first rule and daily cap. */
+      async coachAnnotation(args) {
+        const full = { ...args, ratingRange: ratingRange() };
+        let result = explainService.cachedAnnotation(full);
+        if (!result) {
+          result = events.llmCallsToday() >= LLM_DAILY_LIMIT
+            ? { status: "daily_limit", text: null }
+            : await explainService.coachAnnotation(full);
+        }
+        const apiCall = !result.cached && API_STATUSES.has(result.status);
+        const explanationId = randomUUID();
+        record("explanation_shown", {
+          explanationId, kind: "annotation", status: result.cached ? "cached" : result.status,
+          model: result.model ?? (apiCall ? explainService.model : null), apiCall,
+          inputTokens: result.usage?.inputTokens ?? 0, outputTokens: result.usage?.outputTokens ?? 0,
+        });
+        const { usage, ...rest } = result;
+        return { ...rest, explanationId };
+      },
       status: () => explainService.status(),
     };
     const strategyService = createStrategyService({ patterns: patternService, explain });
@@ -541,10 +562,22 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       explain,
     });
     const handleCalc = createCalcRouter(calcService);
+    // "Comenta tu partida" keeps its annotations in the daily store too: its misses go to the same review queue.
+    const annotationService = createAnnotationService({
+      store: dailyStore,
+      patterns: patternService,
+      games: () => dailyRef?.playerGames() ?? [],
+      analyse: engineAvailable && engine
+        ? (fen, { multiPv, nodes }) => ownedQueue.enqueue((ctx) => (ctx.worker ?? engine).analyseMultiPv(fen, { multiPv, nodes, threads: 1, hashMb: 128, signal: ctx.signal }))
+        : null,
+      explain,
+    });
+    const handleAnnotation = createAnnotationRouter(annotationService);
 
     const dailyService = createDailyService({
       store: dailyStore,
       calcWeek: () => calcService.week(),
+      annotations: () => annotationService.submitted(),
       approxRating: () => gamesStore.readIdentity().approxRating ?? null,
       hasOnlineAccount: () => {
         const identity = gamesStore.readIdentity();
@@ -594,7 +627,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
 
     return {
       userId, paths, gamesStore, patternService, openingsService, dailyService, importService, validationService, startOnboardingImport, onboardingDone: () => onboardingBackground, lastSyncAt, ratingRange, events, record, explain,
-      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleCycle, handleCalc, handleOpenings, handleContexts, handleStrategy, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
+      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleCycle, handleCalc, handleAnnotation, handleOpenings, handleContexts, handleStrategy, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
     };
   }
 
@@ -674,6 +707,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     if (url.startsWith("/api/contexts") && (await h.handleContexts(req, res))) return true;
     if (url.startsWith("/api/strategy") && (await h.handleStrategy(req, res))) return true;
     if (url.startsWith("/api/calc") && (await h.handleCalc(req, res))) return true;
+    if (url.startsWith("/api/annotate") && (await h.handleAnnotation(req, res))) return true;
     if (url.startsWith("/api/cycle") && (await h.handleCycle(req, res))) return true;
     if (url.startsWith("/api/defense") && (await h.handleDefense(req, res))) return true;
     if (url.startsWith("/api/sparring") && (await h.handleSparring(req, res))) return true;

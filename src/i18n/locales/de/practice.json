@@ -167,6 +167,10 @@
     "calc": {
       "title": "Ernsthaftes Rechnen",
       "body": "3 schwere Stellungen, je 15 Minuten. Du schreibst den ganzen Variantenbaum auf, und korrigiert wird der Baum, nicht nur der Zug."
+    },
+    "annotate": {
+      "title": "Kommentiere deine Partie",
+      "body": "Geh die ganze Partie ohne Engine durch, markiere die kritischen Momente und schreib auf, was du gedacht hast. Dann wird dein Denken korrigiert, nicht nur die Züge."
     }
   }
 }

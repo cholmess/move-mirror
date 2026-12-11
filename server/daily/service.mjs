@@ -35,7 +35,7 @@ const FOCUS_WEIGHT = 3;
 const isPlanCard = (card) => Boolean(card?.strategyTheme);
 const clip = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) || null : null);
 
-export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, patternIds = [], syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, strategyRows = null, strategySummary = null, calcWeek = null, approxRating = () => null, hasOnlineAccount = () => true, now = () => Date.now() }) {
+export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, patternIds = [], syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, strategyRows = null, strategySummary = null, calcWeek = null, annotations = () => [], approxRating = () => null, hasOnlineAccount = () => true, now = () => Date.now() }) {
   let bank = null;
 
   function loadBank() {
@@ -378,8 +378,11 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
   function reviewList() {
     const rows = patterns.decisionRows(); const reviews = store.read().reviews;
     const analysed = new Set(rows.map(r => r.gameId));
+    const annotated = new Set((() => { try { return annotations() ?? []; } catch { return []; } })().map(a => a.gameId));
+    const drafts = store.read().annotations ?? {};
     return playerGames().slice(0, 20).map(g => ({ ...g, analysed: analysed.has(g.id), moments: moments(rows, g.id).length,
-      reviewed: Boolean(reviews[g.id]?.completedAt), started: Boolean(reviews[g.id]) }));
+      reviewed: Boolean(reviews[g.id]?.completedAt) || annotated.has(g.id), started: Boolean(reviews[g.id]),
+      annotation: annotated.has(g.id) ? "submitted" : drafts[g.id]?.marks?.length ? "draft" : null }));
   }
 
   function reviewGame(gameId) {
@@ -468,7 +471,12 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     // A study cycle in force sets the focus, the theme and the training days for its four-week block (shared/coach/cycle.js).
     const cycle = cycleNowSafe();
     const rules = cycle ? { ...PLAN_RULES, targetTrainingDays: cycle.trainingDays } : PLAN_RULES;
-    const value = buildWeeklyPlan({ rows, games, log: state.log, reviews: state.reviews, patternIds, locked: state.plans?.[week] ?? null, preferred: cycle?.patternId ?? coach.preferredFocus, now: now(), rules });
+    // A game annotated in full ("Comenta tu partida") counts as reviewed.
+    const reviews = { ...state.reviews };
+    for (const a of (() => { try { return annotations() ?? []; } catch { return []; } })()) {
+      reviews[a.gameId] = { answers: {}, ...reviews[a.gameId], completedAt: reviews[a.gameId]?.completedAt ?? a.at };
+    }
+    const value = buildWeeklyPlan({ rows, games, log: state.log, reviews, patternIds, locked: state.plans?.[week] ?? null, preferred: cycle?.patternId ?? coach.preferredFocus, now: now(), rules });
     // The strategic theme of the week comes from the cycle's block, else the brain (supported hypotheses first), also locked for the week.
     const lockedTheme = state.plans?.[week]?.strategyTheme ?? null;
     const themeId = lockedTheme ?? cycle?.themeId ?? coach.strategy.themeId ?? null;

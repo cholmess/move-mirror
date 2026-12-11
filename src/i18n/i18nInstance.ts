@@ -29,6 +29,7 @@ import enOpenings from "./locales/en/openings.json";
 import enContexts from "./locales/en/contexts.json";
 import enStrategy from "./locales/en/strategy.json";
 import enCycle from "./locales/en/cycle.json";
+import enAnnotate from "./locales/en/annotate.json";
 
 import esCommon from "./locales/es/common.json";
 import esNavigation from "./locales/es/navigation.json";
@@ -56,6 +57,7 @@ import esOpenings from "./locales/es/openings.json";
 import esContexts from "./locales/es/contexts.json";
 import esStrategy from "./locales/es/strategy.json";
 import esCycle from "./locales/es/cycle.json";
+import esAnnotate from "./locales/es/annotate.json";
 
 import deCommon from "./locales/de/common.json";
 import deNavigation from "./locales/de/navigation.json";
@@ -83,6 +85,7 @@ import deOpenings from "./locales/de/openings.json";
 import deContexts from "./locales/de/contexts.json";
 import deStrategy from "./locales/de/strategy.json";
 import deCycle from "./locales/de/cycle.json";
+import deAnnotate from "./locales/de/annotate.json";
 
 const resources = {
   en: {
@@ -112,6 +115,7 @@ const resources = {
     contexts: enContexts,
     strategy: enStrategy,
     cycle: enCycle,
+    annotate: enAnnotate,
   },
   es: {
     common: esCommon,
@@ -140,6 +144,7 @@ const resources = {
     contexts: esContexts,
     strategy: esStrategy,
     cycle: esCycle,
+    annotate: esAnnotate,
   },
   de: {
     common: deCommon,
@@ -168,6 +173,7 @@ const resources = {
     contexts: deContexts,
     strategy: deStrategy,
     cycle: deCycle,
+    annotate: deAnnotate,
   },
 } as const;
 
@@ -203,6 +209,7 @@ void i18n.use(initReactI18next).init({
     "contexts",
     "strategy",
     "cycle",
+    "annotate",
   ],
   interpolation: { escapeValue: false },
   returnNull: false,
