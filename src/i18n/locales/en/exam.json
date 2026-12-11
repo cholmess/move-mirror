@@ -1,0 +1,133 @@
+{
+  "title": "Level exam",
+  "lede": "To claim a level, prove it in one sitting: long tactics, an endgame and a defence against Stockfish. Do it almost without a miss and you pass that level.",
+  "graduated": "Level passed: {{level}}",
+  "notGraduated": "You have not passed an exam yet.",
+  "yourLevel": "Your level now: {{level}}. We suggest the first exam above it.",
+  "noLevel": "We don't know your level yet. You can set it in Profile or start with any exam.",
+  "how": {
+    "title": "How it works",
+    "steps": [
+      "{{count}} long tactics at the level you want to pass. The higher the level, the more moves of your own each one has: 2 up to 1200, 3 from 1400 and 4 from 2000.",
+      "One endgame you have to solve.",
+      "One defence: a hard position you must hold against Stockfish for several moves, without the evaluation collapsing.",
+      "Each puzzle has a clock: a minute per move of yours, plus 45 seconds. You pass with everything right and at most one tactic missed."
+    ],
+    "why": "Puzzles change on every attempt and, if you fail, that level can be retaken after 3 days. Memorising won't pass it."
+  },
+  "recommended": "Recommended",
+  "passedOn": "Passed on {{date}}",
+  "asks": "{{tactics}} tactics of {{moves}} moves, an endgame and {{defense}} moves of defence",
+  "start": "Take the {{level}} exam",
+  "preparing": "Preparing the exam…",
+  "cooldown": "You can retake it from {{date}}.",
+  "attempts_one": "{{count}} attempt",
+  "attempts_other": "{{count}} attempts",
+  "activeExam": "You have a {{level}} exam half done ({{done}} of {{total}}).",
+  "continue": "Continue the exam",
+  "history": {
+    "title": "Your exams",
+    "date": "Date",
+    "level": "Level",
+    "outcome": "Result"
+  },
+  "outcome": {
+    "passed": "Passed",
+    "failed": "Failed"
+  },
+  "part": {
+    "tactic": "Tactic",
+    "endgame": "Endgame",
+    "defense": "Defence"
+  },
+  "progress": "Exam progress",
+  "examFor": "{{level}} exam",
+  "loading": "Loading the exam…",
+  "back": "Back to exams",
+  "intro": {
+    "lede": "{{tactics}} tactics of {{moves}} moves of yours, an endgame and a {{defense}}-move defence against Stockfish. You may miss {{fails}} tactic; the endgame and the defence must go right.",
+    "leaveNote": "Once you start, leaving half-way counts as a failed attempt.",
+    "tactic": {
+      "title": "Tactic {{n}} of {{total}}",
+      "body": "Find the whole line: {{moves}} moves of yours. You have {{time}} min. The clock starts when you press."
+    },
+    "endgame": {
+      "title": "The endgame",
+      "body": "Solve the endgame: {{moves}} moves of yours in {{time}} min."
+    },
+    "defense": {
+      "title": "The defence",
+      "body": "You are in a hard position. Play {{target}} moves against Stockfish without it collapsing. No clock: think every move."
+    }
+  },
+  "relaxed": "There were not enough exact puzzles for this level; some are a little shorter or of another rating.",
+  "begin": "Start the exam",
+  "notNow": "Not now",
+  "go": "Start",
+  "next": "Next",
+  "seeResult": "See the result",
+  "yourMoves_one": "{{count}} move of yours",
+  "yourMoves_other": "{{count}} moves of yours",
+  "defenseCount": "{{done}} of {{target}} moves held",
+  "prompt": {
+    "puzzle": "{{color}} to play. Find the best line.",
+    "defense": "{{color}} to play. Hold the position.",
+    "defenseHint": "You don't need to win: you need not to lose. Look for the opponent's threat before every move."
+  },
+  "color": {
+    "white": "White",
+    "black": "Black"
+  },
+  "reply": "Good. The opponent replies {{move}}. Go on.",
+  "thinking": "Stockfish is thinking…",
+  "tally": "Tactics missed: {{fails}} of {{allowed}} allowed.",
+  "giveUp": "I don't see it",
+  "reason": {
+    "solved": "Solved.",
+    "mate": "Solved: your move mates too.",
+    "wrong": "That was not the move.",
+    "timeout": "Time ran out.",
+    "gave_up": "You gave up on this one.",
+    "held": "You held the position.",
+    "draw": "You held: the game ended in a draw.",
+    "mated_opponent": "And you even mated!",
+    "collapsed": "The position collapsed on this move.",
+    "mated": "You were mated."
+  },
+  "yourMove": "You played {{move}}.",
+  "solution": "Solution: {{line}}",
+  "credit": "Lichess puzzle {{id}} (rating {{rating}}).",
+  "defense": {
+    "evals": "Evaluation at the start {{start}}, lowest that still holds {{floor}}, at the end {{end}}.",
+    "heldBy": "The move that held was {{move}}.",
+    "refutation": "After your move: {{line}}"
+  },
+  "result": {
+    "passed": "Passed: level {{level}}",
+    "failed": "{{level}} exam not passed",
+    "passedBody": "You proved it in one sitting. The next step is seeing it in your games too.",
+    "failedBody": "Look below at what went wrong. You can retake this level in {{days}} days, with new puzzles.",
+    "tactics": "{{solved}} of {{total}}",
+    "notReached": "not reached",
+    "review": "Review"
+  },
+  "errors": {
+    "request_failed": "Something went wrong. Try again.",
+    "engine_unavailable": "The engine is not available right now, and the exam needs it for the defence.",
+    "no_puzzles": "There are not enough puzzles for this exam.",
+    "no_defense": "We could not find a suitable defence position. Try again.",
+    "cooldown": "This level cannot be retaken yet.",
+    "exam_in_progress": "You already have an exam half done. Finish it first.",
+    "exam_not_found": "We could not find that exam.",
+    "exam_finished": "This exam is over.",
+    "item_not_open": "Press Start first.",
+    "invalid_move": "That move is not legal.",
+    "invalid_level": "That level does not exist."
+  },
+  "card": {
+    "next": "Your next exam is {{level}}.",
+    "all": "You have passed every level.",
+    "cta": "See the exams"
+  },
+  "giveUpDefense": "I resign"
+}

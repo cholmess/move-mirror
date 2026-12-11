@@ -171,6 +171,10 @@
     "annotate": {
       "title": "Comenta tu partida",
       "body": "Recorres la partida entera sin motor, marcas los momentos críticos y escribes qué pensabas. Después se corrige tu razonamiento, no solo las jugadas."
+    },
+    "exam": {
+      "title": "Examen de nivel",
+      "body": "Demuestra tu nivel en una sentada: tácticas largas, un final y una defensa contra Stockfish."
     }
   }
 }

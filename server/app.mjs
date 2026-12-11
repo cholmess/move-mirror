@@ -56,6 +56,8 @@ import { createCalcService } from "./calculation/service.mjs";
 import { createCalcRouter } from "./calculation/routes.mjs";
 import { createAnnotationService } from "./annotation/service.mjs";
 import { createAnnotationRouter } from "./annotation/routes.mjs";
+import { createExamService } from "./exam/service.mjs";
+import { createExamRouter } from "./exam/routes.mjs";
 import { createCycleService } from "./cycle/service.mjs";
 import { createCycleRouter } from "./cycle/routes.mjs";
 import { createExplainService, DEFAULT_RATING_RANGE, ratingRangeAround } from "./explain/service.mjs";
@@ -622,12 +624,22 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     const handleDaily = createDailyRouter(trackedDaily);
     const cycleService = createCycleService({ store: dailyStore, patterns: patternService, daily: dailyService });
     const handleCycle = createCycleRouter(cycleService);
+    // "Examen de nivel" keeps its attempts in the daily store too, next to the rest of the training.
+    const examService = createExamService({
+      store: dailyStore,
+      puzzleRows: () => dailyService.bankRows(),
+      playerLevel: () => dailyService.formatNow().level,
+      analyse: engineAvailable && engine
+        ? (fen, { multiPv, nodes }) => ownedQueue.enqueue((ctx) => (ctx.worker ?? engine).analyseMultiPv(fen, { multiPv, nodes, threads: 1, hashMb: 128, signal: ctx.signal }))
+        : null,
+    });
+    const handleExam = createExamRouter(examService);
 
     if (engineAvailable) patternService.schedule();
 
     return {
       userId, paths, gamesStore, patternService, openingsService, dailyService, importService, validationService, startOnboardingImport, onboardingDone: () => onboardingBackground, lastSyncAt, ratingRange, events, record, explain,
-      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleCycle, handleCalc, handleAnnotation, handleOpenings, handleContexts, handleStrategy, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
+      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleCycle, handleCalc, handleAnnotation, handleExam, handleOpenings, handleContexts, handleStrategy, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
     };
   }
 
@@ -709,6 +721,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     if (url.startsWith("/api/calc") && (await h.handleCalc(req, res))) return true;
     if (url.startsWith("/api/annotate") && (await h.handleAnnotation(req, res))) return true;
     if (url.startsWith("/api/cycle") && (await h.handleCycle(req, res))) return true;
+    if (url.startsWith("/api/exam") && (await h.handleExam(req, res))) return true;
     if (url.startsWith("/api/defense") && (await h.handleDefense(req, res))) return true;
     if (url.startsWith("/api/sparring") && (await h.handleSparring(req, res))) return true;
     if (url.startsWith("/api/validation") && (await h.handleValidation(req, res))) return true;

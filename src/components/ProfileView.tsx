@@ -1,3 +1,4 @@
+import { ExamProgressCard } from "./ExamView";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { visibleSkills } from "../data/skills";
@@ -92,6 +93,8 @@ export function ProfileView() {
       </div>
 
       <CoachProgressPanel />
+
+      <ExamProgressCard />
 
       <details className="card">
         <summary>{t("profile:legacyMasteryTitle")}</summary>

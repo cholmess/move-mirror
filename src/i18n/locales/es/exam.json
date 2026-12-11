@@ -1,0 +1,133 @@
+{
+  "title": "Examen de nivel",
+  "lede": "Para decir que tienes un nivel, demuéstralo en una sentada: tácticas largas, un final y una defensa contra Stockfish. Si lo haces casi sin fallar, apruebas ese nivel.",
+  "graduated": "Nivel aprobado: {{level}}",
+  "notGraduated": "Todavía no has aprobado ningún examen.",
+  "yourLevel": "Tu nivel ahora: {{level}}. Te recomendamos el primer examen por encima.",
+  "noLevel": "Aún no sabemos tu nivel. Puedes ponerlo en Perfil o empezar por el examen que quieras.",
+  "how": {
+    "title": "Cómo funciona",
+    "steps": [
+      "{{count}} tácticas largas del nivel que quieres aprobar. Cuanto más alto el nivel, más jugadas tuyas tiene cada una: 2 hasta 1200, 3 desde 1400 y 4 desde 2000.",
+      "Un final que hay que resolver.",
+      "Una defensa: una posición difícil que tienes que aguantar contra Stockfish durante varias jugadas, sin que la evaluación se te caiga.",
+      "Cada puzzle tiene reloj: un minuto por cada jugada tuya, más 45 segundos. Se aprueba con todo bien y como mucho una táctica fallada."
+    ],
+    "why": "Los puzzles cambian en cada intento y, si suspendes, ese nivel se puede repetir a los 3 días. Así no se aprueba memorizando."
+  },
+  "recommended": "Recomendado",
+  "passedOn": "Aprobado el {{date}}",
+  "asks": "{{tactics}} tácticas de {{moves}} jugadas, un final y {{defense}} jugadas de defensa",
+  "start": "Hacer el examen de {{level}}",
+  "preparing": "Preparando el examen…",
+  "cooldown": "Lo puedes repetir desde el {{date}}.",
+  "attempts_one": "{{count}} intento",
+  "attempts_other": "{{count}} intentos",
+  "activeExam": "Tienes un examen de {{level}} a medias ({{done}} de {{total}}).",
+  "continue": "Seguir con el examen",
+  "history": {
+    "title": "Tus exámenes",
+    "date": "Fecha",
+    "level": "Nivel",
+    "outcome": "Resultado"
+  },
+  "outcome": {
+    "passed": "Aprobado",
+    "failed": "Suspendido"
+  },
+  "part": {
+    "tactic": "Táctica",
+    "endgame": "Final",
+    "defense": "Defensa"
+  },
+  "progress": "Progreso del examen",
+  "examFor": "Examen de {{level}}",
+  "loading": "Cargando el examen…",
+  "back": "Volver a los exámenes",
+  "intro": {
+    "lede": "{{tactics}} tácticas de {{moves}} jugadas tuyas, un final y una defensa de {{defense}} jugadas contra Stockfish. Puedes fallar {{fails}} táctica; el final y la defensa tienen que salir bien.",
+    "leaveNote": "Una vez empiezas, salir a medias cuenta como un intento suspendido.",
+    "tactic": {
+      "title": "Táctica {{n}} de {{total}}",
+      "body": "Encuentra la línea entera: {{moves}} jugadas tuyas. Tienes {{time}} min. El reloj empieza cuando pulses."
+    },
+    "endgame": {
+      "title": "El final",
+      "body": "Resuelve el final: {{moves}} jugadas tuyas en {{time}} min."
+    },
+    "defense": {
+      "title": "La defensa",
+      "body": "Estás en una posición difícil. Juega {{target}} jugadas contra Stockfish sin que se te caiga. No hay reloj: piensa cada jugada."
+    }
+  },
+  "relaxed": "No había bastantes puzzles exactos para este nivel; algunos son un poco más cortos o de otro rating.",
+  "begin": "Empezar el examen",
+  "notNow": "Ahora no",
+  "go": "Empezar",
+  "next": "Siguiente",
+  "seeResult": "Ver el resultado",
+  "yourMoves_one": "{{count}} jugada tuya",
+  "yourMoves_other": "{{count}} jugadas tuyas",
+  "defenseCount": "Llevas {{done}} de {{target}} jugadas",
+  "prompt": {
+    "puzzle": "Juegan las {{color}}. Encuentra la mejor línea.",
+    "defense": "Juegan las {{color}}. Aguanta la posición.",
+    "defenseHint": "No hace falta ganar: hace falta no perder. Busca la amenaza del rival antes de cada jugada."
+  },
+  "color": {
+    "white": "blancas",
+    "black": "negras"
+  },
+  "reply": "Bien. El rival responde {{move}}. Sigue.",
+  "thinking": "Stockfish está pensando…",
+  "tally": "Tácticas falladas: {{fails}} de {{allowed}} permitida.",
+  "giveUp": "No la veo",
+  "reason": {
+    "solved": "Resuelto.",
+    "mate": "Resuelto: tu jugada también da mate.",
+    "wrong": "No era esa jugada.",
+    "timeout": "Se acabó el tiempo.",
+    "gave_up": "Te rendiste en esta.",
+    "held": "Aguantaste la posición.",
+    "draw": "Aguantaste: la partida terminó en tablas.",
+    "mated_opponent": "¡Y además diste mate!",
+    "collapsed": "La posición se cayó en esta jugada.",
+    "mated": "Te dieron mate."
+  },
+  "yourMove": "Jugaste {{move}}.",
+  "solution": "Solución: {{line}}",
+  "credit": "Puzzle {{id}} de Lichess (rating {{rating}}).",
+  "defense": {
+    "evals": "Evaluación al empezar {{start}}, mínimo para aguantar {{floor}}, al final {{end}}.",
+    "heldBy": "Lo que aguantaba era {{move}}.",
+    "refutation": "Después de tu jugada: {{line}}"
+  },
+  "result": {
+    "passed": "Aprobado: nivel {{level}}",
+    "failed": "Examen de {{level}} no superado",
+    "passedBody": "Lo has demostrado en una sentada. El siguiente paso es verlo también en tus partidas.",
+    "failedBody": "Revisa abajo lo que falló. Puedes repetir este nivel dentro de {{days}} días, con puzzles nuevos.",
+    "tactics": "{{solved}} de {{total}}",
+    "notReached": "no llegaste",
+    "review": "Repaso"
+  },
+  "errors": {
+    "request_failed": "Algo falló. Inténtalo otra vez.",
+    "engine_unavailable": "El motor no está disponible ahora, y el examen lo necesita para la defensa.",
+    "no_puzzles": "No hay bastantes puzzles para este examen.",
+    "no_defense": "No encontramos una posición de defensa adecuada. Prueba otra vez.",
+    "cooldown": "Este nivel todavía no se puede repetir.",
+    "exam_in_progress": "Ya tienes un examen a medias. Termínalo primero.",
+    "exam_not_found": "No encontramos ese examen.",
+    "exam_finished": "Este examen ya terminó.",
+    "item_not_open": "Pulsa Empezar primero.",
+    "invalid_move": "Esa jugada no es legal.",
+    "invalid_level": "Ese nivel no existe."
+  },
+  "card": {
+    "next": "El siguiente examen que te toca es el de {{level}}.",
+    "all": "Has aprobado todos los niveles.",
+    "cta": "Ver los exámenes"
+  },
+  "giveUpDefense": "Me rindo"
+}

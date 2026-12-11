@@ -171,6 +171,10 @@
     "annotate": {
       "title": "Kommentiere deine Partie",
       "body": "Geh die ganze Partie ohne Engine durch, markiere die kritischen Momente und schreib auf, was du gedacht hast. Dann wird dein Denken korrigiert, nicht nur die Züge."
+    },
+    "exam": {
+      "title": "Stufenprüfung",
+      "body": "Zeig deine Stufe an einem Stück: lange Taktik, ein Endspiel und eine Verteidigung gegen Stockfish."
     }
   }
 }

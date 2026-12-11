@@ -204,3 +204,13 @@ The Dvoretsky / Yusupov / Botvinnik method: the player annotates the whole game 
 - **Spaced repetition.** Critical moments missed, and found without a working better move, become own cards (both framings) due tomorrow; an earlier due date is kept.
 - **Coach** (`game-annotation-coach-v1`): optional Claude comment on the reasoning, with numbered claim facts for the (≤ 3) most costly moments, and only moves from the facts. Same cache and daily cap as the other coach comments.
 - A submitted annotation counts the game as reviewed in the weekly plan and in "Hoy".
+
+## Level exam (`/exam`, `level-exam-v1`)
+
+To claim a level, the player proves it in one sitting. Rules in `shared/exam/exam.js`, service in `server/exam/`, state in the daily store under `exam`. Levels 1000-2200 in steps of 200, on the level scale (Chess.com / OTB).
+
+- **Tactics.** 8 Lichess puzzles in a window around the level's puzzle rating (level + 250, from -50 to +250), no endgames, at most two per pattern group. Line length grows with the level: 2 moves of the player's own up to 1200, 3 from 1400, 4 from 2000 (the bank keeps lines of up to 4). When the bank is short, the window widens first and the length drops by one last (`relaxed`, shown to the player). Clock: 45 s + 60 s per own move; running out counts as a miss.
+- **Endgame.** One endgame puzzle in the same window, one move shorter (minimum 2). Must be solved.
+- **Defence.** A `defensiveMove` puzzle, from the position after the setup move. The engine (500k nodes, 2 lines) checks it is holdable but not comfortable for the defender (-220 to +120) and prefers one with an only move (second line ≥ 120 cp worse). The player then plays 6 / 8 / 10 / 12 moves (base / from 1400 / 1800 / 2000) against Stockfish at 300k nodes, no clock. It is held while the evaluation stays above min(start, 0) − margin (200 / 150 / 100 cp below 1400 / from 1400 / from 1800); a draw or a mate by the defender also holds. On a collapse the move that held is shown.
+- **Pass** with at most one tactic missed and the endgame and defence right. The exam ends as soon as it is decided. Giving up an item is a miss; leaving the exam half-way is a failed attempt. A failed level can be retaken after 3 days; puzzles used in earlier exams are not repeated.
+- The highest passed level shows in Progreso. Descriptive only: it does not change the training format or the player's level.
