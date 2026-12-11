@@ -171,6 +171,10 @@
     "annotate": {
       "title": "Annotate your game",
       "body": "Go through the whole game without an engine, mark the critical moments and write what you were thinking. Then your reasoning gets corrected, not only the moves."
+    },
+    "exam": {
+      "title": "Level exam",
+      "body": "Prove your level in one sitting: long tactics, an endgame and a defence against Stockfish."
     }
   }
 }

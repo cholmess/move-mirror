@@ -21,7 +21,7 @@ const primary = [
   { to: "/daily", key: "hoy", icon: "today", match: ["/daily", ...TRAIN] },
   { to: "/review", key: "reviewShort", icon: "review", match: ["/review", "/annotate"] },
   { to: "/patterns", key: "myGame", icon: "mygame", match: MY_GAME },
-  { to: "/profile", key: "progress", icon: "progress", match: ["/profile"] },
+  { to: "/profile", key: "progress", icon: "progress", match: ["/profile", "/exam"] },
 ] as const;
 
 const menuGroups = [

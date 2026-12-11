@@ -1353,3 +1353,25 @@ select {
 .annot-missed { border-left: 3px solid var(--danger); padding-left: 0.7rem; margin-bottom: 0.6rem; }
 .annot-found { color: var(--accent); }
 .annot-coach { border-top: 1px solid var(--border); margin-top: 0.6rem; padding-top: 0.6rem; }
+
+/* Level exam ("Examen de nivel") */
+.exam-ladder { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.exam-rung { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .8rem 1rem; display: flex; flex-direction: column; gap: .4rem; }
+.exam-rung p { margin: 0; }
+.exam-rung .btn { align-self: flex-start; }
+.exam-rung-head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.exam-rung-level { font-family: var(--mono); font-size: 1.4rem; }
+.exam-passed { border-color: rgba(110, 231, 183, .45); }
+.exam-recommended { border-color: var(--warn); box-shadow: 0 0 0 1px rgba(251, 191, 36, .25); }
+.exam-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
+.exam-head p { margin: 0; }
+.exam-strip { list-style: none; display: flex; gap: .3rem; padding: 0; margin: 0; flex-wrap: wrap; }
+.exam-dot { width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-family: var(--mono);
+  background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+.exam-dot-now { border-color: var(--warn); color: var(--text); }
+.exam-dot-passed { background: rgba(110, 231, 183, .2); color: var(--accent); border-color: rgba(110, 231, 183, .45); }
+.exam-dot-failed { background: rgba(248, 113, 113, .18); color: var(--danger); border-color: rgba(248, 113, 113, .45); }
+.exam-verdict-pass { border-color: rgba(110, 231, 183, .55); }
+.exam-verdict-fail { border-color: rgba(248, 113, 113, .5); }
+.exam-parts, .exam-review { padding-left: 1.2rem; }
+.exam-review li { margin: .3rem 0; }

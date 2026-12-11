@@ -1,0 +1,133 @@
+{
+  "title": "Stufenprüfung",
+  "lede": "Wer eine Stufe beansprucht, zeigt sie an einem Stück: lange Taktik, ein Endspiel und eine Verteidigung gegen Stockfish. Gelingt das fast fehlerfrei, ist die Stufe bestanden.",
+  "graduated": "Bestandene Stufe: {{level}}",
+  "notGraduated": "Du hast noch keine Prüfung bestanden.",
+  "yourLevel": "Deine Stufe jetzt: {{level}}. Wir empfehlen die erste Prüfung darüber.",
+  "noLevel": "Wir kennen deine Stufe noch nicht. Du kannst sie im Profil eintragen oder mit einer beliebigen Prüfung beginnen.",
+  "how": {
+    "title": "So funktioniert es",
+    "steps": [
+      "{{count}} lange Taktikaufgaben auf der Stufe, die du bestehen willst. Je höher die Stufe, desto mehr eigene Züge: 2 bis 1200, 3 ab 1400 und 4 ab 2000.",
+      "Ein Endspiel, das gelöst werden muss.",
+      "Eine Verteidigung: eine schwierige Stellung, die du gegen Stockfish mehrere Züge lang halten musst, ohne dass die Bewertung einbricht.",
+      "Jede Aufgabe hat eine Uhr: eine Minute pro eigenem Zug plus 45 Sekunden. Bestanden ist mit allem richtig und höchstens einer verfehlten Taktik."
+    ],
+    "why": "Die Aufgaben wechseln bei jedem Versuch, und nach einem Fehlschlag kann die Stufe nach 3 Tagen wiederholt werden. Auswendiglernen hilft nicht."
+  },
+  "recommended": "Empfohlen",
+  "passedOn": "Bestanden am {{date}}",
+  "asks": "{{tactics}} Taktiken mit {{moves}} Zügen, ein Endspiel und {{defense}} Züge Verteidigung",
+  "start": "Prüfung {{level}} ablegen",
+  "preparing": "Prüfung wird vorbereitet…",
+  "cooldown": "Wiederholung möglich ab {{date}}.",
+  "attempts_one": "{{count}} Versuch",
+  "attempts_other": "{{count}} Versuche",
+  "activeExam": "Du hast eine Prüfung {{level}} halb erledigt ({{done}} von {{total}}).",
+  "continue": "Prüfung fortsetzen",
+  "history": {
+    "title": "Deine Prüfungen",
+    "date": "Datum",
+    "level": "Stufe",
+    "outcome": "Ergebnis"
+  },
+  "outcome": {
+    "passed": "Bestanden",
+    "failed": "Nicht bestanden"
+  },
+  "part": {
+    "tactic": "Taktik",
+    "endgame": "Endspiel",
+    "defense": "Verteidigung"
+  },
+  "progress": "Fortschritt der Prüfung",
+  "examFor": "Prüfung {{level}}",
+  "loading": "Prüfung wird geladen…",
+  "back": "Zurück zu den Prüfungen",
+  "intro": {
+    "lede": "{{tactics}} Taktiken mit {{moves}} eigenen Zügen, ein Endspiel und {{defense}} Züge Verteidigung gegen Stockfish. Du darfst {{fails}} Taktik verfehlen; Endspiel und Verteidigung müssen gelingen.",
+    "leaveNote": "Wer nach dem Start abbricht, hat einen Versuch nicht bestanden.",
+    "tactic": {
+      "title": "Taktik {{n}} von {{total}}",
+      "body": "Finde die ganze Linie: {{moves}} eigene Züge. Du hast {{time}} Min.. Die Uhr startet mit dem Klick."
+    },
+    "endgame": {
+      "title": "Das Endspiel",
+      "body": "Löse das Endspiel: {{moves}} eigene Züge in {{time}} Min.."
+    },
+    "defense": {
+      "title": "Die Verteidigung",
+      "body": "Du stehst schwierig. Spiele {{target}} Züge gegen Stockfish, ohne dass die Stellung zusammenbricht. Keine Uhr: denk bei jedem Zug nach."
+    }
+  },
+  "relaxed": "Es gab nicht genug passende Aufgaben für diese Stufe; einige sind etwas kürzer oder anders gewertet.",
+  "begin": "Prüfung starten",
+  "notNow": "Jetzt nicht",
+  "go": "Los",
+  "next": "Weiter",
+  "seeResult": "Ergebnis ansehen",
+  "yourMoves_one": "{{count}} eigener Zug",
+  "yourMoves_other": "{{count}} eigene Züge",
+  "defenseCount": "{{done}} von {{target}} Zügen gehalten",
+  "prompt": {
+    "puzzle": "{{color}} am Zug. Finde die beste Linie.",
+    "defense": "{{color}} am Zug. Halte die Stellung.",
+    "defenseHint": "Du musst nicht gewinnen, nur nicht verlieren. Suche vor jedem Zug die Drohung des Gegners."
+  },
+  "color": {
+    "white": "Weiß",
+    "black": "Schwarz"
+  },
+  "reply": "Gut. Der Gegner antwortet {{move}}. Weiter.",
+  "thinking": "Stockfish denkt…",
+  "tally": "Verfehlte Taktiken: {{fails}} von {{allowed}} erlaubt.",
+  "giveUp": "Ich sehe es nicht",
+  "reason": {
+    "solved": "Gelöst.",
+    "mate": "Gelöst: dein Zug setzt auch matt.",
+    "wrong": "Das war nicht der Zug.",
+    "timeout": "Die Zeit ist abgelaufen.",
+    "gave_up": "Aufgegeben.",
+    "held": "Du hast die Stellung gehalten.",
+    "draw": "Gehalten: die Partie endete remis.",
+    "mated_opponent": "Und sogar matt gesetzt!",
+    "collapsed": "Mit diesem Zug ist die Stellung zusammengebrochen.",
+    "mated": "Du wurdest matt gesetzt."
+  },
+  "yourMove": "Du hast {{move}} gespielt.",
+  "solution": "Lösung: {{line}}",
+  "credit": "Lichess-Aufgabe {{id}} (Wertung {{rating}}).",
+  "defense": {
+    "evals": "Bewertung am Anfang {{start}}, Grenze zum Halten {{floor}}, am Ende {{end}}.",
+    "heldBy": "Gehalten hätte {{move}}.",
+    "refutation": "Nach deinem Zug: {{line}}"
+  },
+  "result": {
+    "passed": "Bestanden: Stufe {{level}}",
+    "failed": "Prüfung {{level}} nicht bestanden",
+    "passedBody": "Du hast es an einem Stück gezeigt. Der nächste Schritt: es auch in deinen Partien zeigen.",
+    "failedBody": "Unten siehst du, was schiefging. Du kannst diese Stufe in {{days}} Tagen mit neuen Aufgaben wiederholen.",
+    "tactics": "{{solved}} von {{total}}",
+    "notReached": "nicht erreicht",
+    "review": "Rückblick"
+  },
+  "errors": {
+    "request_failed": "Etwas ist schiefgegangen. Versuch es noch einmal.",
+    "engine_unavailable": "Die Engine ist gerade nicht verfügbar, und die Prüfung braucht sie für die Verteidigung.",
+    "no_puzzles": "Es gibt nicht genug Aufgaben für diese Prüfung.",
+    "no_defense": "Wir haben keine passende Verteidigungsstellung gefunden. Versuch es noch einmal.",
+    "cooldown": "Diese Stufe kann noch nicht wiederholt werden.",
+    "exam_in_progress": "Du hast schon eine Prüfung offen. Beende sie zuerst.",
+    "exam_not_found": "Diese Prüfung wurde nicht gefunden.",
+    "exam_finished": "Diese Prüfung ist beendet.",
+    "item_not_open": "Klicke zuerst auf Start.",
+    "invalid_move": "Dieser Zug ist nicht legal.",
+    "invalid_level": "Diese Stufe gibt es nicht."
+  },
+  "card": {
+    "next": "Deine nächste Prüfung ist {{level}}.",
+    "all": "Du hast alle Stufen bestanden.",
+    "cta": "Prüfungen ansehen"
+  },
+  "giveUpDefense": "Ich gebe auf"
+}

@@ -64,6 +64,7 @@ export function OtherWays() {
       { title: t("hub.coach.title"), body: t("hub.coach.body"), to: "/coach", testId: "hub-coach" },
       { title: t("hub.review.title"), body: t("hub.review.body"), to: "/review", testId: "hub-review" },
       { title: t("hub.annotate.title"), body: t("hub.annotate.body"), to: "/annotate", testId: "hub-annotate" },
+      { title: t("hub.exam.title"), body: t("hub.exam.body"), to: "/exam", testId: "hub-exam" },
     ] },
     { key: "play", options: [
       { title: t("play"), body: t("playBody"), to: "/sparring", testId: "hub-sparring" },
