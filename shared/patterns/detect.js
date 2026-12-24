@@ -3,9 +3,10 @@ import { createHash } from "node:crypto";
 import { LOSS_THRESHOLD } from "./catalog.js";
 import { CLARITY_RULES, assessError, decidedPosition } from "../evaluation/clarity.js";
 import { BUDGET_DEEP } from "../evaluation/budgets.js";
+import { positionKey } from "../positions/seen.js";
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 export function hash(value) { return createHash("sha256").update(JSON.stringify(value)).digest("hex"); }
-export function positionKey(fen) { return fen.split(" ").slice(0, 4).join(" "); }
+export { positionKey };
 export function playUci(chess, uci) {
   try { return chess.move({ from: uci?.slice(0, 2), to: uci?.slice(2, 4), promotion: uci?.[4] }); } catch { return null; }
 }

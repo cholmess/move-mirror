@@ -7,6 +7,7 @@ import { randomUUID, randomInt } from "node:crypto";
 import { Chess } from "chess.js";
 import { checkStep } from "../../shared/daily/cards.js";
 import { numericScore } from "../../shared/calculation/tree.js";
+import { puzzleKey } from "../../shared/positions/seen.js";
 import {
   EXAM_RULES, examSpec, pickPuzzles, defenseCandidates, judgeDefense, defenseFloor, puzzleLimitMs, examOutcome,
   graduatedLevel, recommendedLevel, cooldownUntil, isEndgame, ownMovesOf, applyUci, sanLine,
@@ -16,7 +17,7 @@ export const EXAM_ENGINE = Object.freeze({ pickNodes: 500_000, playNodes: 300_00
 // A move that arrives this long after the clock ran out still counts as late (network, slow phones).
 const GRACE_MS = 2_000;
 
-export function createExamService({ store, puzzleRows = () => [], playerLevel = () => null, analyse = null, now = () => Date.now(), seed = () => randomInt(1, 2 ** 31) }) {
+export function createExamService({ store, puzzleRows = () => [], recentPositions = () => new Map(), playerLevel = () => null, analyse = null, now = () => Date.now(), seed = () => randomInt(1, 2 ** 31) }) {
   const state = () => store.read().exam ?? { sessions: [] };
   const mutate = (fn) => store.mutate((s) => { s.exam ??= { sessions: [] }; return fn(s.exam); });
   const iso = () => new Date(now()).toISOString();
@@ -93,8 +94,12 @@ export function createExamService({ store, puzzleRows = () => [], playerLevel = 
     if (!analyse) throw new Error("engine_unavailable");
     const sessions = state().sessions;
     if (cooldownUntil(sessions, lvl, now())) throw new Error("cooldown");
-    const rows = puzzleRows();
-    if (!rows.length) throw new Error("no_puzzles");
+    const bank = puzzleRows();
+    if (!bank.length) throw new Error("no_puzzles");
+    // Puzzles met lately in another mode would not measure the level; a small bank still has to fill the exam.
+    const recent = recentPositions();
+    const unseen = bank.filter((p) => !recent.has(puzzleKey(p.id)));
+    const rows = unseen.length >= bank.length / 2 ? unseen : bank;
     const spec = examSpec(lvl);
     const used = new Set(sessions.flatMap((s) => s.items.map((i) => i.puzzleId)));
     const s0 = seed();

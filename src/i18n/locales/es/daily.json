@@ -76,7 +76,8 @@
     "loading": "Preparando tu sesión…",
     "openingBadge": "Apertura: {{name}}",
     "contextBadge": "Dónde pierdes puntos: {{name}}",
-    "strategyBadge": "Estrategia"
+    "strategyBadge": "Estrategia",
+    "reviewBadge": "Repaso"
   },
   "colors": {
     "white": "blancas",

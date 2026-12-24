@@ -3,6 +3,7 @@ import type { AppState } from "../types/learning";
 import { PATTERN_ID } from "../data/constants";
 import { primaryPattern } from "../data/pattern";
 import { isSuccessForAdaptive } from "@shared/evaluation/classify.js";
+import { positionKey } from "@shared/positions/seen.js";
 
 export interface SelectionReason {
   key: string;
@@ -34,11 +35,14 @@ function successRate(state: AppState, exerciseId: string): number | null {
 }
 
 /** Heurística transparente — sustituible por AdaptiveModelService en el futuro. */
-export function selectNextExercise(state: AppState, excludeId?: string): SelectionResult {
+/** `seen`: positions seen lately in any mode. They are skipped while there is any other left. */
+export function selectNextExercise(state: AppState, excludeId?: string, seen: ReadonlySet<string> = new Set()): SelectionResult {
   const now = Date.now();
   const reasons: SelectionReason[] = [];
 
-  const scored = exercises.filter(ex => ex.id !== excludeId || exercises.length === 1).map((ex) => {
+  const others = exercises.filter(ex => ex.id !== excludeId || exercises.length === 1);
+  const unseen = others.filter(ex => !seen.has(positionKey(ex.fen)));
+  const scored = (unseen.length ? unseen : others).map((ex) => {
     let score = 0;
     const localReasons: SelectionReason[] = [];
 

@@ -48,7 +48,7 @@ describe("daily session with a level's format", () => {
     ...Array.from({ length: 30 }, (_, i) => puzzle(i, ["fork", "middlegame"])),
     ...Array.from({ length: 10 }, (_, i) => puzzle(100 + i, ["endgame", "rookEndgame"])),
   ];
-  const plans = Array.from({ length: 3 }, (_, i) => ({ id: `s${i}`, source: "own", kind: "find-plan", strategyTheme: "plan", patternId: null }));
+  const plans = Array.from({ length: 3 }, (_, i) => ({ id: `s${i}`, fen: `s${i}`, source: "own", kind: "find-plan", strategyTheme: "plan", patternId: null }));
 
   it("reserves a share of the new puzzles for endgames", () => {
     const f = trainingFormat(2100);

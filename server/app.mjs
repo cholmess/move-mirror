@@ -58,6 +58,8 @@ import { createAnnotationService } from "./annotation/service.mjs";
 import { createAnnotationRouter } from "./annotation/routes.mjs";
 import { createExamService } from "./exam/service.mjs";
 import { createExamRouter } from "./exam/routes.mjs";
+import { createSeenRegister } from "./positions/seen.mjs";
+import { createPositionsRouter } from "./positions/routes.mjs";
 import { createCycleService } from "./cycle/service.mjs";
 import { createCycleRouter } from "./cycle/routes.mjs";
 import { createExplainService, DEFAULT_RATING_RANGE, ratingRangeAround } from "./explain/service.mjs";
@@ -310,8 +312,19 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       };
     }
 
+    const dailyStore = createDailyStore(paths.daily);
+    const patternStore = createPatternStore(paths.patterns);
+    const sparringStore = createSparringStore(paths.sparring);
+    sparringStore.ensure();
+    // One register of positions seen, shared by every training mode (server/positions/seen.mjs).
+    const seen = createSeenRegister({
+      store: dailyStore,
+      patternExposures: () => patternStore.read().exposures ?? [],
+      sparringSessions: () => sparringStore.listSessions(),
+    });
     const patternService = createPatternService({
-      store: createPatternStore(paths.patterns),
+      store: patternStore,
+      recentPositions: () => seen.recent(),
       gamesStore,
       evaluate,
       analyzerSignature: () => (engineAvailable && engine ? `${engine.engineVersion}:${engine.engineSha256}:${EVAL_PIPELINE_VERSION}` : null),
@@ -330,10 +343,8 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     const handlePatterns = createPatternRouter(patternService);
     const handleGames = createGamesRouter({ store: gamesStore, onGameImported });
     const handleScoresheet = createScoresheetRouter({ gamesStore });
-    const handleDefense = createDefenseRouter({ datasetFile: DEFENSE_FILE, evaluate });
+    const handleDefense = createDefenseRouter({ datasetFile: DEFENSE_FILE, evaluate, seen });
 
-    const sparringStore = createSparringStore(paths.sparring);
-    sparringStore.ensure();
     let sparringService = null;
     const handleSparring = createSparringRouter(() => {
       sparringService ??= createSparringService({
@@ -548,11 +559,11 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     const strategyService = createStrategyService({ patterns: patternService, explain });
     const handleStrategy = createStrategyRouter(strategyService);
 
-    const dailyStore = createDailyStore(paths.daily);
     // "Cálculo serio" keeps its sessions in the daily store, so the weekly plan and "Hoy" can count them.
     let dailyRef = null;
     const calcService = createCalcService({
       store: dailyStore,
+      recentPositions: () => seen.recent(),
       patterns: patternService,
       puzzleRows: () => dailyRef?.bankRows() ?? [],
       puzzleTarget: () => dailyRef?.puzzleTargetNow() ?? null,
@@ -578,6 +589,8 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
 
     const dailyService = createDailyService({
       store: dailyStore,
+      // The daily session schedules its own reviews: only the other modes keep a new card waiting.
+      recentPositions: () => seen.recent({ except: ["daily"] }),
       calcWeek: () => calcService.week(),
       annotations: () => annotationService.submitted(),
       approxRating: () => gamesStore.readIdentity().approxRating ?? null,
@@ -627,6 +640,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     // "Examen de nivel" keeps its attempts in the daily store too, next to the rest of the training.
     const examService = createExamService({
       store: dailyStore,
+      recentPositions: () => seen.recent(),
       puzzleRows: () => dailyService.bankRows(),
       playerLevel: () => dailyService.formatNow().level,
       analyse: engineAvailable && engine
@@ -639,7 +653,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
 
     return {
       userId, paths, gamesStore, patternService, openingsService, dailyService, importService, validationService, startOnboardingImport, onboardingDone: () => onboardingBackground, lastSyncAt, ratingRange, events, record, explain,
-      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleCycle, handleCalc, handleAnnotation, handleExam, handleOpenings, handleContexts, handleStrategy, handlePatterns, handleDefense, handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
+      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleCycle, handleCalc, handleAnnotation, handleExam, handleOpenings, handleContexts, handleStrategy, handlePatterns, handleDefense, handlePositions: createPositionsRouter(seen), handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
     };
   }
 
@@ -722,6 +736,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     if (url.startsWith("/api/annotate") && (await h.handleAnnotation(req, res))) return true;
     if (url.startsWith("/api/cycle") && (await h.handleCycle(req, res))) return true;
     if (url.startsWith("/api/exam") && (await h.handleExam(req, res))) return true;
+    if (url.startsWith("/api/positions") && (await h.handlePositions(req, res))) return true;
     if (url.startsWith("/api/defense") && (await h.handleDefense(req, res))) return true;
     if (url.startsWith("/api/sparring") && (await h.handleSparring(req, res))) return true;
     if (url.startsWith("/api/validation") && (await h.handleValidation(req, res))) return true;

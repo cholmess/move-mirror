@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Chess } from "chess.js";
 import { useSearchParams } from "react-router-dom";
@@ -22,6 +22,8 @@ import {
   type SparringStyle,
 } from "../api/sparringClient";
 import { fetchNextDefense } from "../api/defenseClient";
+import { fetchSeenPositions } from "../api/positionsClient";
+import { positionKey } from "@shared/positions/seen.js";
 import { PATTERN_ID } from "../data/constants";
 import { useApp } from "../context/AppContext";
 import { TechnicalDetails, TechnicalRow } from "./TechnicalDetails";
@@ -72,6 +74,22 @@ export function SparringView() {
   const [reviewFen, setReviewFen] = useState<string | null>(null);
   const [review, setReview] = useState<Record<string, unknown> | null>(null);
   const [showTechnical, setShowTechnical] = useState(false);
+
+  // Suggests a position not seen lately in any mode, until the player picks one.
+  const positionPicked = useRef(false);
+  const ownPicked = useRef(Boolean(getExercise(params.get("exercise") ?? "")));
+  useEffect(() => {
+    if (screen !== "setup") return;
+    void fetchSeenPositions().then((seen) => {
+      if (!positionPicked.current) {
+        const order = [...seen]; // Oldest first: -1 (not seen) wins, then the one seen longest ago.
+        const age = (p: (typeof practicePositions)[number]) => order.indexOf(positionKey(p.fen));
+        setPositionId([...practicePositions].sort((a, b) => age(a) - age(b))[0].id);
+      }
+      if (!ownPicked.current) setOwnId(selectNextExercise(state, undefined, seen).exercise.id);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen]);
 
   const syncSession = useCallback((next: SparringSessionDto) => {
     setSession(next);
@@ -134,6 +152,8 @@ export function SparringView() {
       }
       const requestBody = retryBody ?? body;
       setRetryStart(requestBody);
+      // A choice counts once: the next visit to this screen suggests something new again.
+      positionPicked.current = false; ownPicked.current = false;
       setHintShown(false);
       setHintMove(null);
       setReviewFen(null);
@@ -261,8 +281,8 @@ export function SparringView() {
           <label>{tp("topic")}<select data-testid="practice-topic" value={topic} onChange={e => setTopic(e.target.value as typeof topic)}>
             <option value="defense">{tp("defense")}</option><option value="own">{tp("own")}</option><option value="plans">{tp("plans")}</option>
           </select></label>
-          {mode === "targeted_position" && topic === "plans" && <label>{tp("position")}<select value={positionId} onChange={e => setPositionId(e.target.value)}>{practicePositions.map(p => <option key={p.id} value={p.id}>{tp(p.id)}</option>)}</select></label>}
-          {mode === "targeted_position" && topic === "own" && initialTopic !== "personal" && <label>{tp("position")}<select value={ownId} onChange={e => setOwnId(e.target.value)}>{exercises.map(p => <option key={p.id} value={p.id}>{p.moveNumber} · {p.playedMoveSan}</option>)}</select></label>}
+          {mode === "targeted_position" && topic === "plans" && <label>{tp("position")}<select value={positionId} onChange={e => { positionPicked.current = true; setPositionId(e.target.value); }}>{practicePositions.map(p => <option key={p.id} value={p.id}>{tp(p.id)}</option>)}</select></label>}
+          {mode === "targeted_position" && topic === "own" && initialTopic !== "personal" && <label>{tp("position")}<select value={ownId} onChange={e => { ownPicked.current = true; setOwnId(e.target.value); }}>{exercises.map(p => <option key={p.id} value={p.id}>{p.moveNumber} · {p.playedMoveSan}</option>)}</select></label>}
           <label>
             {t("modes.targeted")} / {t("modes.full")}
             <select value={mode} onChange={(e) => setMode(e.target.value as typeof mode)}>

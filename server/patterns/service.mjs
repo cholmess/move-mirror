@@ -117,7 +117,7 @@ export function gameDecisions(game) {
   }
   return rows;
 }
-export function createPatternService({ store, gamesStore, evaluate, analyzerSignature, pedagogicalCoach = null, now = () => new Date().toISOString(), scheduleDelay = 500 }) {
+export function createPatternService({ store, gamesStore, evaluate, analyzerSignature, pedagogicalCoach = null, recentPositions = () => new Map(), now = () => new Date().toISOString(), scheduleDelay = 500 }) {
   let task = null, timer = null, controller = null, dirty = false;
   const reflectionTasks = new Map();
   function mutate(fn, changedKeys = []) { const state = store.read(); fn(state); store.write(state, changedKeys); return state; }
@@ -337,7 +337,11 @@ export function createPatternService({ store, gamesStore, evaluate, analyzerSign
     const state = store.read();
     const allRecords = rows();
     const candidates = allRecords.filter(r => r.patternId === patternId);
-    const layout = planSessionLayout(candidates, state.exposures);
+    // Positions seen lately in another mode go last, except the one the player asked for.
+    const recent = new Set(recentPositions().keys());
+    const preferred = candidates.find(r => r.exerciseId === preferredId);
+    if (preferred) recent.delete(positionKey(preferred.fen));
+    const layout = planSessionLayout(candidates, state.exposures, recent);
     if (!layout.ok) throw new Error(layout.error);
     let hypothesis = [...(state.hypotheses ?? [])].reverse().find((row) => row.patternId === patternId) ?? null;
     const pattern = summary().patterns.find((row) => row.id === patternId);

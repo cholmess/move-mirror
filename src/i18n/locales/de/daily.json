@@ -76,7 +76,8 @@
     "loading": "Deine Einheit wird vorbereitet…",
     "openingBadge": "Eröffnung: {{name}}",
     "contextBadge": "Wo du Punkte verlierst: {{name}}",
-    "strategyBadge": "Strategie"
+    "strategyBadge": "Strategie",
+    "reviewBadge": "Wiederholung"
   },
   "colors": {
     "white": "Weiß",

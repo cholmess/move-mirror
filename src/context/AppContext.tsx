@@ -1,3 +1,4 @@
+import { markPositionSeen } from "../api/positionsClient";
 import {
   createContext,
   useCallback,
@@ -103,6 +104,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         evaluationStatus = "illegal";
         evalVerified = true;
       } else {
+        void markPositionSeen(exercise.fen).catch(() => undefined);
         evalMeta = await evaluateMoveWithEngine({
           fen: exercise.fen,
           moveSan: params.chosenMoveSan,
