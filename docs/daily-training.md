@@ -21,6 +21,10 @@ Items have a clock: 30 s for refutations and 45 s for finding the move. The grad
 
 The scheduler is SM-2 style (`shared/daily/srs.js`). A missed card comes back the next day.
 
+The two cards of one mistake never share a session, and the second waits until the first was last answered 7 days ago (`SIBLING_DAYS`), so one does not give the other away. A card that is due as a review is labelled "Review".
+
+**Repeats across modes** (`shared/positions/seen.js`, `server/positions/seen.mjs`). Spaced review belongs to this session. Every other mode (long calculation, pattern practice, defense, sparring positions, general exercises, level exam puzzles) avoids positions seen in any mode in the last 14 days, unless you pick the position yourself or nothing else is left. New cards here wait too when their position was just seen in another mode. Post-game review and annotation do not count as "seen": you chose that game, and its mistakes should come back as drills.
+
 ## 2. Post-game review (`/review`)
 
 For each analysed game, the review shows the three costliest decisions. For each one, before showing the engine, it asks:

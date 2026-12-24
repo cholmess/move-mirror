@@ -72,8 +72,8 @@ describe("spaced repetition", () => {
 
 describe("daily session", () => {
   it("puts due own reviews first, caps new items, prefers recurrent patterns", () => {
-    const due = (id, source) => ({ id, source, kind: "refutation", patternId: "piece-loss", state: { ...newCardState(NOW - DAY_MS) } });
-    const fresh = (id, patternId, kind = "refutation") => ({ id, source: "own", kind, patternId });
+    const due = (id, source) => ({ id, source, fen: id, kind: "refutation", patternId: "piece-loss", state: { ...newCardState(NOW - DAY_MS) } });
+    const fresh = (id, patternId, kind = "refutation") => ({ id, source: "own", fen: id, kind, patternId });
     const puzzle = (id, patternId, rating) => ({ id, source: "puzzle", kind: "refutation", patternId, rating });
     const result = buildDailySession({
       cards: [due("p-due", "puzzle"), due("o-due", "own"), fresh("o1", "piece-loss"), fresh("o2", "closed-center"), fresh("o3", "piece-loss", "find-move")],
@@ -124,8 +124,8 @@ describe("opening drill cards", () => {
   });
   it("gets its own small quota in the session", async () => {
     const { cardFromOpeningRow } = await import("./cards.js");
-    const own = Array.from({ length: 12 }, (_, i) => ({ id: `own${i}`, source: "own", kind: "refutation", patternId: "piece-loss" }));
-    const opening = Array.from({ length: 5 }, (_, i) => ({ ...cardFromOpeningRow({ ...row, fen: row.fen.replace(" 0 1", ` 0 ${i + 2}`) }) }));
+    const own = Array.from({ length: 12 }, (_, i) => ({ id: `own${i}`, fen: `own${i}`, source: "own", kind: "refutation", patternId: "piece-loss" }));
+    const opening = Array.from({ length: 5 }, (_, i) => ({ ...cardFromOpeningRow({ ...row, fen: row.fen.replace("KQkq", ["KQk", "KQq", "Kkq", "Qkq", "KQ"][i]) }) }));
     const plan = buildDailySession({ cards: [...own, ...opening], patternWeights: { "piece-loss": 10 }, now: NOW, seed: "x" });
     const ids = new Set(plan.cardIds);
     expect(opening.filter(c => ids.has(c.id))).toHaveLength(3);
@@ -145,8 +145,8 @@ describe("context drill cards", () => {
   });
   it("gets its own small quota in the session, apart from pattern cards", async () => {
     const { cardFromContextRow } = await import("./cards.js");
-    const own = Array.from({ length: 12 }, (_, i) => ({ id: `own${i}`, source: "own", kind: "refutation", patternId: "piece-loss" }));
-    const context = Array.from({ length: 5 }, (_, i) => cardFromContextRow({ ...row, fen: row.fen.replace(" 0 1", ` 0 ${i + 2}`) }));
+    const own = Array.from({ length: 12 }, (_, i) => ({ id: `own${i}`, fen: `own${i}`, source: "own", kind: "refutation", patternId: "piece-loss" }));
+    const context = Array.from({ length: 5 }, (_, i) => cardFromContextRow({ ...row, fen: row.fen.replace("KQkq", ["KQk", "KQq", "Kkq", "Qkq", "KQ"][i]) }));
     const plan = buildDailySession({ cards: [...own, ...context], patternWeights: { "piece-loss": 10 }, now: NOW, seed: "x" });
     const ids = new Set(plan.cardIds);
     expect(context.filter(c => ids.has(c.id))).toHaveLength(2);
@@ -159,11 +159,42 @@ describe("strategy reserve in the daily session", () => {
   it("keeps room for strategic positions when due reviews fill the session", async () => {
     const { buildDailySession } = await import("./session.js");
     const now = Date.parse("2026-12-06T10:00:00Z");
-    const due = Array.from({ length: 40 }, (_, i) => ({ id: `d${i}`, source: "own", kind: "find-move", state: { due: "2026-12-01T00:00:00Z", reps: 1 } }));
-    const strategy = [1, 2, 3].map(i => ({ id: `s${i}`, source: "own", kind: "find-move", strategyTheme: "piece-activity" }));
+    const due = Array.from({ length: 40 }, (_, i) => ({ id: `d${i}`, fen: `d${i}`, source: "own", kind: "find-move", state: { due: "2026-12-01T00:00:00Z", reps: 1 } }));
+    const strategy = [1, 2, 3].map(i => ({ id: `s${i}`, fen: `s${i}`, source: "own", kind: "find-move", strategyTheme: "piece-activity" }));
     const plan = buildDailySession({ cards: [...due, ...strategy], now, seed: "x" });
     expect(plan.cardIds).toHaveLength(30);
     expect(plan.cardIds.filter(id => id.startsWith("s"))).toHaveLength(2);
     expect(plan.newStrategy).toBe(2);
+  });
+});
+
+describe("two cards for one mistake", () => {
+  const FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  const answered = (at, due) => ({ ...newCardState(at), reps: 1, lastReviewedAt: new Date(at).toISOString(), due: new Date(due).toISOString() });
+  const card = (id, state) => ({ id, source: "own", fen: FEN, patternId: "piece-loss", kind: id === "punish" ? "refutation" : "find-move", ...(state ? { state } : {}) });
+  const ids = (cards, now = NOW, extra = {}) => buildDailySession({ cards, now, seed: "x", ...extra }).cardIds;
+
+  it("never puts both in one session, new or due", () => {
+    expect(ids([card("punish"), card("avoid")])).toEqual(["punish"]);
+    const due = newCardState(NOW - DAY_MS);
+    expect(ids([card("punish", due), card("avoid", due)])).toHaveLength(1);
+    expect(ids([card("punish"), card("avoid", due)])).toEqual(["avoid"]);
+  });
+
+  it("keeps the second one waiting a week after the first was answered", () => {
+    const cards = [card("punish", answered(NOW, NOW + 30 * DAY_MS)), card("avoid")];
+    expect(ids(cards, NOW + 6 * DAY_MS)).toEqual([]);
+    expect(ids(cards, NOW + 7 * DAY_MS)).toEqual(["avoid"]);
+  });
+
+  it("still brings a missed card back the next day, even with both answered lately", () => {
+    const cards = [card("punish", answered(NOW - 60_000, NOW + DAY_MS)), card("avoid", answered(NOW, NOW + DAY_MS))];
+    expect(ids(cards, NOW + DAY_MS)).toEqual(["avoid"]);
+  });
+
+  it("leaves new cards for positions seen in another mode, but not scheduled reviews", () => {
+    const waits = () => true;
+    expect(ids([card("punish")], NOW, { waits })).toEqual([]);
+    expect(ids([card("punish", newCardState(NOW - DAY_MS))], NOW, { waits })).toEqual(["punish"]);
   });
 });

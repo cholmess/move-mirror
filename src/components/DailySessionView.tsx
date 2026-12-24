@@ -87,6 +87,7 @@ export function DailySessionView() {
     <div className="daily-topbar">
       <span className="mono" data-testid="daily-progress">{t("session.progress", { current: session.index + 1, total: session.total })}</span>
       <span className="badge">{item.source === "own" ? t("session.sourceOwn") : t("session.sourcePuzzle", { rating: item.rating })}</span>
+      {item.review && <span className="badge" data-testid="drill-review">{t("session.reviewBadge")}</span>}
       {item.patternId && <span className="badge badge-medium">{t(`patterns:catalog.${item.patternId}.title`)}</span>}
       {item.strategyTheme && <span className="badge badge-medium" data-testid="drill-strategy">{t("session.strategyBadge")}: {t(`strategy:theme.${item.strategyTheme}.name`)}</span>}
       {item.openingId && <span className="badge" data-testid="daily-opening-badge">{t("session.openingBadge", { name: item.openingId.startsWith("1.") ? item.openingId : t(`openings:families.${item.openingId}`, { defaultValue: item.openingId }) })}</span>}

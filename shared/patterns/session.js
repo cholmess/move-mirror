@@ -11,9 +11,10 @@ import { classifyPracticeEvidence, outcomeHeadlineKey, sessionOutcomeKey } from 
 import { applyDomainEvidence, emptyPatternDomain } from "./mastery.js";
 import { scheduleNextReview } from "./scheduler.js";
 
-function sortCandidates(candidates, exposures) {
+/** New positions first, then ones practised here before, then ones seen lately in any mode (shared/positions/seen.js). */
+function sortCandidates(candidates, exposures, recent) {
   return [...candidates].sort((a, b) => {
-    const exposed = (r) => (exposures.some((e) => e.positionKey === positionKey(r.fen)) ? 1 : 0);
+    const exposed = (r) => (recent.has(positionKey(r.fen)) ? 2 : exposures.some((e) => e.positionKey === positionKey(r.fen)) ? 1 : 0);
     return exposed(a) - exposed(b) || (b.loss ?? 0) - (a.loss ?? 0);
   });
 }
@@ -33,8 +34,8 @@ function uniqueByPositionKey(sorted) {
 /**
  * @returns {{ ok: true, guided: object[], holdout: object, sessionShortfall: boolean } | { ok: false, error: 'insufficient_holdout_positions' }}
  */
-export function planSessionLayout(candidates, exposures = []) {
-  const unique = uniqueByPositionKey(sortCandidates(candidates, exposures));
+export function planSessionLayout(candidates, exposures = [], recent = new Set()) {
+  const unique = uniqueByPositionKey(sortCandidates(candidates, exposures, recent));
   const n = unique.length;
   if (n < 2) return { ok: false, error: "insufficient_holdout_positions" };
   const guidedCount = Math.min(SESSION_MAX_POSITIONS, n - 1);

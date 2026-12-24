@@ -1,4 +1,5 @@
 import { isSuccessForAdaptive } from "../evaluation/classify.js";
+import { positionKey } from "../positions/seen.js";
 
 export const DEFENSE_ADAPTIVE_VERSION = "defense-adaptive-v1";
 
@@ -22,10 +23,17 @@ export function scoreDefenseExercise(exercise, attempts, now = Date.now()) {
   return failures * 5 + severity * 2 + Math.min(ageDays, 30) / 10 + uncertainty - successes * 3;
 }
 
-export function selectDefenseExercise(exercises, attempts, sessionIds = [], now = Date.now()) {
-  const activeExercises = exercises.filter(
+/** @param {Map<string, number>} seen positions seen lately in any mode → when (shared/positions/seen.js) */
+export function selectDefenseExercise(exercises, attempts, sessionIds = [], now = Date.now(), seen = new Map()) {
+  const available = exercises.filter(
     (exercise) => exercise.lifecycle !== "archived_not_selected",
   );
+  const seenAt = (exercise) => seen.get(positionKey(exercise.positionBeforeDecisionFen)) ?? null;
+  const unseen = available.filter((exercise) => seenAt(exercise) === null);
+  // Everything seen lately: take the one seen longest ago, so the set keeps rotating.
+  const activeExercises = unseen.length
+    ? unseen
+    : [...available].sort((a, b) => seenAt(a) - seenAt(b)).slice(0, 1);
   const recent = attempts.slice(-2);
   const recentMotifs = recent.map((attempt) => attempt.motif);
   const recentColors = recent.map((attempt) => attempt.orientation);

@@ -42,7 +42,7 @@ export interface DrillItem {
   index: number; cardId: string; kind: "refutation" | "find-move" | "find-plan"; source: "own" | "puzzle"; patternId: string | null; openingId?: string | null; contextId?: string | null; strategyTheme?: string | null; themes: string[];
   rating: number | null; gameId: string | null; moveNumber: number | null; puzzleId: string | null; fen: string;
   orientation: "white" | "black"; solverColor: "white" | "black"; candidateSan: string | null; lastMove: { from: string; to: string } | null;
-  step: number; steps: number; limitMs: number; servedAt: string; status: "active" | "correct" | "failed"; feedback: DrillFeedback | null; reviews: number;
+  step: number; steps: number; limitMs: number; servedAt: string; status: "active" | "correct" | "failed"; feedback: DrillFeedback | null; review: boolean; reviews: number;
   plan?: DrillPlan | null;
 }
 export interface DailySession {

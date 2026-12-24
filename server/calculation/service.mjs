@@ -10,6 +10,7 @@ import { CALC_RULES, EVALS, parseLine, gradeTree, engineTree, lineToSan, fenAfte
 import { isoWeek, localDay } from "../../shared/daily/metrics.js";
 import { positionFacts } from "../../shared/strategy/themes.js";
 import { buildClaimFacts } from "../../shared/coach/claims.js";
+import { positionKey, puzzleKey } from "../../shared/positions/seen.js";
 
 // Engine budgets. The root gets three lines at the deep budget; the rest is lighter.
 export const CALC_ENGINE = Object.freeze({ rootMultiPv: 3, rootNodes: 500_000, candidateNodes: 300_000, lineEndNodes: 150_000 });
@@ -20,7 +21,7 @@ function applyUci(chess, uci) {
   try { return chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }); } catch { return null; }
 }
 
-export function createCalcService({ store, patterns, puzzleRows = () => [], puzzleTarget = () => null, focusPattern = () => null, weeklyTarget = () => null, analyse = null, explain = null, now = () => Date.now() }) {
+export function createCalcService({ store, patterns, puzzleRows = () => [], recentPositions = () => new Map(), puzzleTarget = () => null, focusPattern = () => null, weeklyTarget = () => null, analyse = null, explain = null, now = () => Date.now() }) {
   const state = () => store.read().calc ?? { sessions: [] };
   const mutate = (fn) => store.mutate((s) => { s.calc ??= { sessions: [] }; return fn(s.calc); });
 
@@ -59,25 +60,36 @@ export function createCalcService({ store, patterns, puzzleRows = () => [], puzz
     return used;
   }
 
-  /** Three positions: the player's own costly mistakes first, long puzzles when there are not enough. */
+  /**
+   * Three positions: the player's own costly mistakes first, long puzzles when there are not enough. Positions seen
+   * lately in any mode wait, and only come back when neither source can fill the session.
+   */
   function choosePositions() {
     const used = usedKeys();
     let rows = [];
     try { rows = patterns.decisionRows(); } catch { rows = []; }
-    const own = pickOwnPositions(rows, { used, focusPattern: focusPattern() }).map((r) => ({
+    const recent = recentPositions();
+    const seenLately = (r) => Boolean(r?.fen) && recent.has(positionKey(r.fen));
+    const ownPosition = (r) => ({
       source: "own", fen: r.fen, gameId: r.gameId, moveNumber: r.moveNumber ?? null, patternId: r.patternId, playedUci: r.moveUci, puzzleId: null, rating: null,
-    }));
+    });
+    const own = pickOwnPositions(rows.filter((r) => !seenLately(r)), { used, focusPattern: focusPattern() }).map(ownPosition);
     const missing = CALC_RULES.positionsPerSession - own.length;
     let puzzles = [];
     if (missing > 0) {
       const target = (puzzleTarget() ?? 1500) + 150;
-      puzzles = pickPuzzlePositions(puzzleRows(), { used, count: missing, target, seed: state().sessions.length * 7 }).map((p) => {
+      puzzles = pickPuzzlePositions(puzzleRows().filter((p) => !recent.has(puzzleKey(p.id))), { used, count: missing, target, seed: state().sessions.length * 7 }).map((p) => {
         const chess = new Chess(p.fen); const setup = applyUci(chess, p.moves[0]);
         return { source: "puzzle", fen: chess.fen(), gameId: null, moveNumber: null, patternId: null, playedUci: null, puzzleId: p.id, rating: p.rating,
           lastMove: setup ? { from: setup.from, to: setup.to } : null };
       });
     }
-    return [...own, ...puzzles];
+    const left = missing - puzzles.length;
+    const games = new Set(own.map((p) => p.gameId));
+    const repeats = left > 0 && recent.size
+      ? pickOwnPositions(rows.filter((r) => seenLately(r) && !games.has(r.gameId)), { used, count: left, focusPattern: focusPattern() }).map(ownPosition)
+      : [];
+    return [...own, ...puzzles, ...repeats];
   }
 
   function start() {

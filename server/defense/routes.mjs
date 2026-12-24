@@ -2,6 +2,8 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import { Chess } from "chess.js";
 import { selectDefenseExercise } from "../../shared/defense/adaptive.js";
+import { SEEN_DAYS, latestSightings, positionKey } from "../../shared/positions/seen.js";
+import { DAY_MS } from "../../shared/daily/srs.js";
 
 function json(res, status, body) {
   res.writeHead(status, { "Content-Type": "application/json" });
@@ -55,7 +57,7 @@ function moveFromRequest(fen, input) {
   return move ? { san: move.san, uci: `${move.from}${move.to}${move.promotion ?? ""}` } : null;
 }
 
-export function createDefenseRouter({ datasetFile, evaluate }) {
+export function createDefenseRouter({ datasetFile, evaluate, seen = null }) {
   let dataset = null;
   function data() {
     if (!dataset) dataset = JSON.parse(fs.readFileSync(datasetFile, "utf8"));
@@ -65,14 +67,29 @@ export function createDefenseRouter({ datasetFile, evaluate }) {
     return data().exercises;
   }
 
+  /** Seen in any mode, plus the browser's own defense attempts, which may predate the shared register. */
+  function seenLately(attempts, now) {
+    const fens = new Map(exercises().map((item) => [item.id, item.positionBeforeDecisionFen]));
+    const own = latestSightings(
+      attempts.filter((a) => fens.has(a?.exerciseId)).map((a) => ({ key: positionKey(fens.get(a.exerciseId)), at: a.confirmedAt })),
+      now - SEEN_DAYS * DAY_MS,
+    );
+    for (const [key, at] of seen?.recent() ?? []) own.set(key, Math.max(at, own.get(key) ?? 0));
+    return own;
+  }
+
   return async function route(req, res) {
     if (req.url === "/api/defense/next" && req.method === "POST") {
       try {
         const input = await body(req);
+        const attempts = Array.isArray(input.attempts) ? input.attempts : [];
+        const now = Date.now();
         const selection = selectDefenseExercise(
           exercises(),
-          Array.isArray(input.attempts) ? input.attempts : [],
+          attempts,
           Array.isArray(input.sessionExerciseIds) ? input.sessionExerciseIds : [],
+          now,
+          seenLately(attempts, now),
         );
         if (!selection.exercise) {
           json(res, 404, { ok: false, error: "no_defense_exercise" });
@@ -117,6 +134,7 @@ export function createDefenseRouter({ datasetFile, evaluate }) {
           },
           undefined,
         );
+        seen?.mark(exercise.positionBeforeDecisionFen);
         const evaluationId = result.verified
           ? crypto
               .createHash("sha256")

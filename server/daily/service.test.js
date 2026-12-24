@@ -50,7 +50,7 @@ describe("daily training service", () => {
     expect(overview.bank).toMatchObject({ available: true, source: "fixture" });
     const session = service.startSession();
     const sources = session.total;
-    expect(sources).toBeGreaterThanOrEqual(5);
+    expect(sources).toBeGreaterThanOrEqual(4);
     expect(session.current.status).toBe("active");
     expect(service.startSession().id).toBe(session.id);
   });
@@ -77,7 +77,9 @@ describe("daily training service", () => {
   });
 
   it("accepts engine-verified alternatives for own find-move cards", async () => {
-    const service = makeService();
+    // No punishing reply, so this mistake has no refutation card to go first.
+    const service = makeService({ patterns: { decisionRows: () => [{ ...ROW, replyUci: null }], personalGames: () => [GAME], schedule: () => {},
+      summary: () => ({ patterns: [{ id: "piece-loss", status: "recurrent", errors: 40 }], job: { status: "completed" } }) } });
     let session = service.startSession(); let guard = 0;
     while (!(session.current.source === "own" && session.current.kind === "find-move") && guard++ < 20) {
       await service.reveal(session.id); session = service.next(session.id);
