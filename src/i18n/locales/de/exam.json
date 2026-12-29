@@ -1,7 +1,7 @@
 {
   "title": "Stufenprüfung",
-  "lede": "Wer eine Stufe beansprucht, zeigt sie an einem Stück: lange Taktik, ein Endspiel und eine Verteidigung gegen Stockfish. Gelingt das fast fehlerfrei, ist die Stufe bestanden.",
-  "graduated": "Bestandene Stufe: {{level}}",
+  "lede": "Zehn Stellungen derselben Schwierigkeit am Stück: lange Taktik, ein Endspiel und eine Verteidigung gegen Stockfish. Gemessen wird, wie du solche Stellungen löst. Das ist nicht deine Elo: Die ergibt sich aus deinen Partien.",
+  "graduated": "Höchste bestandene Schwierigkeit: {{level}}",
   "notGraduated": "Du hast noch keine Prüfung bestanden.",
   "yourLevel": "Deine Stufe jetzt: {{level}}. Wir empfehlen die erste Prüfung darüber.",
   "noLevel": "Wir kennen deine Stufe noch nicht. Du kannst sie im Profil eintragen oder mit einer beliebigen Prüfung beginnen.",
@@ -105,9 +105,9 @@
     "refutation": "Nach deinem Zug: {{line}}"
   },
   "result": {
-    "passed": "Bestanden: Stufe {{level}}",
+    "passed": "Prüfung bestanden: Schwierigkeit {{level}}",
     "failed": "Prüfung {{level}} nicht bestanden",
-    "passedBody": "Du hast es an einem Stück gezeigt. Der nächste Schritt: es auch in deinen Partien zeigen.",
+    "passedBody": "Du hast zehn Stellungen dieser Schwierigkeit fast fehlerfrei gelöst. Jetzt muss es sich in deinen Partien zeigen, denn die bestimmen deine Elo.",
     "failedBody": "Unten siehst du, was schiefging. Du kannst diese Stufe in {{days}} Tagen mit neuen Aufgaben wiederholen.",
     "tactics": "{{solved}} von {{total}}",
     "notReached": "nicht erreicht",

@@ -1,7 +1,7 @@
 {
   "title": "Level exam",
-  "lede": "To claim a level, prove it in one sitting: long tactics, an endgame and a defence against Stockfish. Do it almost without a miss and you pass that level.",
-  "graduated": "Level passed: {{level}}",
+  "lede": "Ten positions in a row of the same difficulty: long tactics, an endgame and a defence against Stockfish. It measures how you solve positions like these. It is not your Elo: that comes from your games.",
+  "graduated": "Highest difficulty passed: {{level}}",
   "notGraduated": "You have not passed an exam yet.",
   "yourLevel": "Your level now: {{level}}. We suggest the first exam above it.",
   "noLevel": "We don't know your level yet. You can set it in Profile or start with any exam.",
@@ -105,9 +105,9 @@
     "refutation": "After your move: {{line}}"
   },
   "result": {
-    "passed": "Passed: level {{level}}",
+    "passed": "Exam passed: difficulty {{level}}",
     "failed": "{{level}} exam not passed",
-    "passedBody": "You proved it in one sitting. The next step is seeing it in your games too.",
+    "passedBody": "You solved ten positions of that difficulty almost without a miss. Now it has to show in your games, which are what move your Elo.",
     "failedBody": "Look below at what went wrong. You can retake this level in {{days}} days, with new puzzles.",
     "tactics": "{{solved}} of {{total}}",
     "notReached": "not reached",

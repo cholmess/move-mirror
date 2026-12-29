@@ -125,13 +125,13 @@
       "new": "Sin práctica registrada",
       "review": "Conviene volver a practicar",
       "scheduled": "Revisión programada; puedes practicar antes",
-      "stable": "Estable; revisión de mantenimiento más adelante"
+      "stable": "Va bien hasta ahora; repaso más espaciado"
     },
     "reasonKey": {
       "new": "Aún no hay práctica registrada para este patrón.",
       "review": "Toca revisar según tu última comprobación independiente.",
       "scheduled": "La próxima revisión es posterior; puedes practicar antes.",
-      "stable": "Varios aciertos independientes; seguimos con intervalo más largo.",
+      "stable": "Varios aciertos en días o posiciones distintas. Lo repasamos con más espacio para ver si se mantiene.",
       "lowEvidence": "Aún se construye evidencia independiente para este patrón."
     },
     "curriculum": {

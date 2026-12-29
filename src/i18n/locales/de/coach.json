@@ -125,13 +125,13 @@
       "new": "Noch kein Training erfasst",
       "review": "Erneutes Üben empfohlen",
       "scheduled": "Wiederholung geplant; früheres Üben ist möglich",
-      "stable": "Stabil genug; spätere Erhaltungswiederholung"
+      "stable": "Läuft bisher gut; Wiederholung in größeren Abständen"
     },
     "reasonKey": {
       "new": "Für dieses Muster ist noch kein Training erfasst.",
       "review": "Wiederholung fällig nach deiner letzten unabhängigen Kontrolle.",
       "scheduled": "Nächste Wiederholung liegt in der Zukunft; früheres Üben ist möglich.",
-      "stable": "Mehrere unabhängige Erfolge; längeres Intervall auf der Liste.",
+      "stable": "Mehrere Erfolge an verschiedenen Tagen oder in verschiedenen Stellungen. Wir wiederholen seltener, um zu sehen, ob es hält.",
       "lowEvidence": "Unabhängige Evidenz für dieses Muster wird noch aufgebaut."
     },
     "curriculum": {

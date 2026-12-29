@@ -1,10 +1,10 @@
-export const SPARRING_POLICY_VERSION = "sparring-policy-v1";
-export const SPARRING_QUALITY_GATE_VERSION = "sparring-quality-gate-v1";
-export const SPARRING_PRESSURE_VERSION = "sparring-pressure-v1";
-export const SPARRING_TARGET_SELECTION_VERSION = "sparring-target-selection-v1";
+export const SPARRING_POLICY_VERSION = "sparring-policy-v2";
+export const SPARRING_QUALITY_GATE_VERSION = "sparring-quality-gate-v2";
+export const SPARRING_PRESSURE_VERSION = "sparring-pressure-v2";
+export const SPARRING_TARGET_SELECTION_VERSION = "sparring-target-selection-v2";
 export const SPARRING_SESSION_VERSION = "sparring-session-v1";
-export const SPARRING_REVIEW_VERSION = "sparring-review-v1";
-export const SPARRING_PROFILE_VERSION = "sparring-profile-v1";
+export const SPARRING_REVIEW_VERSION = "sparring-review-v2";
+export const SPARRING_PROFILE_VERSION = "sparring-profile-v2";
 
 export const DEFAULT_PRIORITY_PATTERN_ID = "allowed-forcing-reply";
 

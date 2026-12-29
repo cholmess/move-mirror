@@ -116,7 +116,9 @@ describe("daily training service", () => {
       const { puzzleId, fen } = session.current;
       const solution = { mmfx02: "f6h5", mmfx03: "d2d5", mmfx04: "d4e2" }[puzzleId];
       const other = new Chess(fen).moves({ verbose: true }).map((m) => m.lan).find((u) => u !== solution);
-      return service.move(session.id, other);
+      const answeredBefore = session.answered;
+      const result = await service.move(session.id, other);
+      return { ...result, answeredBefore, view: service.sessionView(session.id) };
     }
     const good = await answer([-300, -310, -310]);
     expect(good.status).toBe("correct");
@@ -126,6 +128,7 @@ describe("daily training service", () => {
     const unknown = await answer([]);
     expect(unknown.status).toBe("unverified");
     expect(unknown.item.feedback).toMatchObject({ unverified: true, grade: null });
+    expect(unknown.view).toMatchObject({ answered: unknown.answeredBefore, unverified: 1 });
   });
 
   it("reviews a fresh game: asks first, then reveals facts and records the cause", async () => {

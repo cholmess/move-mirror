@@ -2,6 +2,8 @@ import { SPARRING_TARGET_SELECTION_VERSION } from "./constants.js";
 import { pressureTargetScore } from "./pressure.js";
 
 const MAX_CONSECUTIVE_SAME_RESOURCE = 3;
+/** Centipawns of quality that one point of practice value is worth. */
+const LOSS_PER_POINT = 40;
 
 export function applyDiversityAdjustment(features, recentResources = []) {
   const resource = features.likelyDefensiveResource;
@@ -22,10 +24,9 @@ export function scoreCandidate(candidate, context) {
     candidate.pressureFeatures,
     context.recentDefensiveResources ?? [],
   );
-  const finalScore =
-    targetScore +
-    diversityAdjustment -
-    Math.max(0, (candidate.rank ?? 1) - 1) * 0.15;
+  // Among moves that practise the same thing the better one wins; with nothing to practise, the engine's first does.
+  const quality = Math.max(0, candidate.lossVsBestCp ?? 0) / LOSS_PER_POINT;
+  const finalScore = (targetScore > 0 ? Math.max(0.1, targetScore + diversityAdjustment) : 0) - quality;
   return { targetScore, diversityAdjustment, finalScore };
 }
 
@@ -37,12 +38,11 @@ export function annotateCandidates(candidates, context) {
 }
 
 export function selectFromCandidates(candidates, { pickTie }) {
-  const personalized = candidates.filter((c) => c.qualityEligible && c.finalScore > 0);
-  const pool = personalized.length ? personalized : candidates.filter((c) => c.qualityEligible);
+  const pool = candidates.filter((c) => c.qualityEligible);
   if (!pool.length) {
     const best = candidates.find((c) => c.rank === 1) ?? candidates[0];
     return { chosen: best, fallback: true, version: SPARRING_TARGET_SELECTION_VERSION };
   }
   const chosen = pickTie(pool);
-  return { chosen, fallback: false, version: SPARRING_TARGET_SELECTION_VERSION };
+  return { chosen, fallback: !(chosen.targetScore > 0), version: SPARRING_TARGET_SELECTION_VERSION };
 }

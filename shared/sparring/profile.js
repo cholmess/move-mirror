@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { PRACTISABLE_PATTERNS } from "./pressure.js";
 import { SPARRING_PROFILE_VERSION, SPARRING_DOSE_ELIGIBLE, SPARRING_TRANSFER_ELIGIBLE } from "./constants.js";
 
 function sortRecord(record = {}) {
@@ -11,6 +12,7 @@ export function canonicalSnapshotPayload(snapshot) {
     patternId: snapshot.patternId,
     defenseResourceNeeds: sortRecord(snapshot.defenseResourceNeeds),
     uncertainty: sortRecord(snapshot.uncertainty),
+    ...(snapshot.focus?.length ? { focus: snapshot.focus.map(({ patternId, weight }) => ({ patternId, weight })) } : {}),
   };
 }
 
@@ -24,6 +26,7 @@ export function buildProfileSnapshot(input) {
     patternId: input.patternId ?? "allowed-forcing-reply",
     defenseResourceNeeds: input.defenseResourceNeeds ?? {},
     uncertainty: input.uncertainty ?? {},
+    ...(input.focus?.length ? { focus: input.focus } : {}),
   };
   return {
     ...core,
@@ -46,6 +49,20 @@ export function emptySparringProfile() {
   };
 }
 
+const FOCUS_WEIGHTS = [1, 0.7, 0.5];
+
+/** Up to three recurrent mistakes from the player's analysed games, the most pressing first, that sparring can practise. */
+export function focusFromPatterns(patterns = []) {
+  return patterns.filter((p) => p.status === "recurrent" && PRACTISABLE_PATTERNS.includes(p.id))
+    .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0) || a.id.localeCompare(b.id))
+    .slice(0, FOCUS_WEIGHTS.length).map((p, i) => ({ patternId: p.id, weight: FOCUS_WEIGHTS[i] }));
+}
+
+/** Before v2 the defensive resource was guessed from checks and captures, so those counts are not carried over. */
+export function migrateProfile(profile) {
+  return profile.version === SPARRING_PROFILE_VERSION ? profile : { ...profile, version: SPARRING_PROFILE_VERSION, byResource: {} };
+}
+
 export function applyReviewToProfile(profile, review, { eligible = true } = {}) {
   if (!eligible) return profile;
   const next = structuredClone(profile);
@@ -54,11 +71,13 @@ export function applyReviewToProfile(profile, review, { eligible = true } = {}) 
   next.lastPracticeAt = review.completedAt ?? next.updatedAt;
 
   for (const moment of review.moments ?? []) {
+    // A move the engine could not check is neither a success nor a miss.
+    if (moment.evaluationStatus === "unverified") continue;
     if (moment.agentCreated) next.opportunitiesFaced += 1;
     if (moment.agentCreated && moment.resolved) next.opportunitiesResolved += 1;
     if (moment.hintUsed) next.hints += 1;
     const resource = moment.defensiveResource;
-    if (!resource) continue;
+    if (!resource || resource === "unknown") continue;
     if (!next.byResource[resource]) {
       next.byResource[resource] = {
         faced: 0,

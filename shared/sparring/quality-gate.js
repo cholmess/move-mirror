@@ -1,7 +1,6 @@
 import { Chess } from "chess.js";
+import { PIECE_VALUE, THREAT_GAIN, exchangeGain } from "./threats.js";
 import { SPARRING_QUALITY_GATE_VERSION, STYLE_MAX_LOSS_CP } from "./constants.js";
-
-const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
 function scoreCp(score) {
   if (!score) return null;
@@ -9,21 +8,15 @@ function scoreCp(score) {
   return score.cp ?? null;
 }
 
+/** The moved queen or rook can be won outright. Offering to trade it is not hanging it. */
 function hangsMajorPiece(fen, uci, agentColor) {
   try {
     const chess = new Chess(fen);
-    const move = chess.move({
-      from: uci.slice(0, 2),
-      to: uci.slice(2, 4),
-      promotion: uci[4],
-    });
-    if (!move) return false;
-    const opponent = agentColor === "white" ? "b" : "w";
+    const move = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
     const moved = chess.get(move.to);
-    if (moved && (moved.type === "q" || moved.type === "r")) {
-      if (chess.isAttacked(move.to, opponent)) return true;
-    }
-    return false;
+    if (moved.type !== "q" && moved.type !== "r") return false;
+    const won = move.captured ? PIECE_VALUE[move.captured] : 0;
+    return exchangeGain(chess, move.to, agentColor === "white" ? "b" : "w") - won >= THREAT_GAIN;
   } catch {
     return false;
   }
@@ -72,5 +65,3 @@ export function passesQualityGate({
 
   return { eligible: true, reason: "within_style", lossVsBestCp: loss, version: SPARRING_QUALITY_GATE_VERSION };
 }
-
-export { PIECE_VALUES };

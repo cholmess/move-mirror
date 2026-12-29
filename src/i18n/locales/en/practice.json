@@ -184,7 +184,7 @@
     },
     "exam": {
       "title": "Level exam",
-      "body": "Prove your level in one sitting: long tactics, an endgame and a defence against Stockfish."
+      "body": "Ten positions in a row at the difficulty you choose: long tactics, an endgame and a defence against Stockfish."
     }
   }
 }

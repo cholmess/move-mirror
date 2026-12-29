@@ -25,7 +25,7 @@ export function summarizeTraining(summary = {}) {
     nextReviewAt: summary.nextReviewAt ?? null,
     improving: success >= 2 && success > incorrect,
     strong: mastery !== null && mastery >= 0.7 && success >= 3 && success > incorrect,
-    weak: attempts >= 3 && ((mastery !== null && mastery < 0.45) || incorrect > success),
+    weak: attempts - unverified >= 3 && ((mastery !== null && mastery < 0.45) || incorrect > success),
   };
 }
 

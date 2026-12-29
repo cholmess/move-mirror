@@ -11,6 +11,14 @@ The primary experience is now playing chess, with help on demand. `/` offers mis
 - Requested sparring hints return a legal move from engine analysis of the current position. This is a candidate, not a claim that it is the only valid move or a complete strategic explanation.
 - Finished sparring reviews expose positions that can be replayed against the opponent.
 
+## The sparring opponent (`sparring-policy-v2`)
+
+- **Quality first.** Candidates come from Stockfish (six lines). Only moves within the style's loss limit are eligible. A move that hangs a rook or queen is rejected, judged by playing out the exchanges; an even trade is allowed.
+- **Threats** (`shared/sparring/threats.js`) are found by passing the player's turn: mate in one, or a capture or promotion that wins at least the exchange. A quiet move can therefore create one, and a plain capture does not count. Deeper combinations are not detected, and when the move gives check only the check counts.
+- **Weaknesses.** The session stores up to three recurrent mistakes from the player's analysed games, the most pressing first, and prefers moves that practise them: lost pieces, forcing replies, missed captures, closed centres and endgames. Missed mates are not practised, because a good opponent does not allow them. With no recurrent mistake it plays the forcing-reply lesson.
+- **Trade-off.** 40 centipawns of quality weigh as much as one point of practice value. When no eligible move practises anything, the engine's first move is played.
+- **Review.** Only moves that asked something of the player count as problems to solve. A move the engine could not check counts neither for nor against the player.
+
 ## Evidence boundaries
 
 Direct practice attempts persist and support exercise selection. They do not qualify the historical structured CCT intervention. Assisted attempts persist but do not increase independent mastery or completion. General closed-position sessions do not update the defensive weakness profile.

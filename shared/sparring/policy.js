@@ -26,10 +26,11 @@ export function buildCandidatesFromMultiPv({
       uci,
       agentColor,
     });
-    const pressureFeatures = extractPressureFeatures(fen, uci, userColor, {
+    // Searching threats is the slow part, so moves that will not be played are not looked at.
+    const pressureFeatures = extractPressureFeatures(fen, gate.eligible ? uci : null, userColor, {
       ...profileContext,
       recentMotifs,
-    });
+    }, line.pvUci ?? []);
     return {
       uci,
       san: line.san ?? null,
@@ -74,9 +75,8 @@ export function chooseAgentMove(context) {
 
   const profileContext = {
     patternId: profileSnapshot?.patternId ?? "allowed-forcing-reply",
+    focus: profileSnapshot?.focus ?? [],
     defenseResourceNeeds: profileSnapshot?.defenseResourceNeeds ?? {},
-    uncertainty: profileSnapshot?.uncertainty ?? {},
-    daysSinceLastPractice: profileSnapshot?.daysSinceLastPractice ?? 0,
   };
 
   const candidates = buildCandidatesFromMultiPv({

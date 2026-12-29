@@ -12,7 +12,7 @@
   "skill3Desc": "Bevor du schlägst: Rücknahme, hängende Figuren und die erste taktische Antwort deines Gegners prüfen.",
   "evidenceTitle": "Was wir sehen",
   "evidenceDiscovery": "Erster Durchlauf: {{positions}} Stellungen in {{games}} verschiedenen Partien ({{pct}} % der bestätigten Hinweise)",
-  "evidenceValidation": "Spätere Prüfung: {{positions}} Stellungen in {{games}} Partien ({{pct}} % — stabil)",
+  "evidenceValidation": "Spätere Prüfung: {{positions}} Stellungen in {{games}} Partien ({{pct}} %)",
   "evidenceSample": "Stichprobe: {{games}} Partien (10+0) · {{decisions}} Entscheidungen geprüft",
   "evidenceFootnote": "Beobachtbares Ereignis: Nach deinem Zug hatte dein Gegner Schlag, Schach oder eine erzwingende Linie. Mögliche Erklärung: {{hypothesis}}",
   "progressTitle": "Fortschritt und deine nächste Sitzung",

@@ -77,7 +77,9 @@
     "openingBadge": "Opening: {{name}}",
     "contextBadge": "Where you lose points: {{name}}",
     "strategyBadge": "Strategy",
-    "reviewBadge": "Review"
+    "reviewBadge": "Review",
+    "summaryUnverified_one": "{{count}} move could not be verified and counts neither as right nor as wrong.",
+    "summaryUnverified_other": "{{count}} moves could not be verified and count neither as right nor as wrong."
   },
   "colors": {
     "white": "White",

@@ -50,16 +50,37 @@
     "start": "Generar revisión",
     "loading": "Analizando tus decisiones…",
     "moments": "Momentos clave",
-    "opportunities": "{{count}} momentos relevantes creados",
-    "resolved": "{{count}} defensas sólidas",
-    "needsPractice": "{{count}} necesitan más práctica",
-    "missedForcingReply": "Aquí era posible una respuesta forzante.",
-    "solidDefense": "Encontraste una defensa sólida.",
+    "opportunities": "Problemas que te puso el rival: {{count}}",
+    "resolved": "Bien resueltos: {{count}}",
+    "needsPractice": "Por practicar más: {{count}}",
+    "missedForcingReply": "La jugada del rival pedía una respuesta precisa.",
+    "solidDefense": "Respondiste bien al problema que te puso el rival.",
     "neutral": "Decisión registrada.",
     "unverified": "El motor no pudo verificar esta jugada.",
     "recommend": {
-      "forcingReply": "La próxima partida priorizará defensas contra capturas forzantes porque este recurso apareció varias veces y todavía hay poca evidencia de dominio.",
-      "continue": "Sigue practicando con presión equilibrada sobre tu patrón prioritario."
+      "forcingReply": "La próxima partida volverá a ponerte amenazas como las que se te escaparon.",
+      "continue": "Sigue jugando: el rival seguirá buscando las posiciones que más te cuestan."
+    },
+    "unverifiedCount": "Jugadas que el motor no pudo verificar: {{count}}. No cuentan como fallos.",
+    "missedPieceThreat": "El rival amenazaba ganar tu {{piece}} en {{square}}.",
+    "missedMateThreat": "El rival amenazaba mate en una.",
+    "focus": "Lo que buscó el rival",
+    "focusMoments_one": "{{count}} momento",
+    "focusMoments_other": "{{count}} momentos",
+    "piece": {
+      "p": "peón",
+      "n": "caballo",
+      "b": "alfil",
+      "r": "torre",
+      "q": "dama"
+    },
+    "practises": {
+      "piece-loss": "Amenazar tus piezas",
+      "forcing-reply": "Jugadas forzantes, como jaques y amenazas",
+      "allowed-forcing-reply": "Jugadas forzantes, como jaques y amenazas",
+      "missed-capture": "Dejarte capturas que valían la pena",
+      "closed-center": "Mantener el centro cerrado",
+      "endgame-decisions": "Llevarte a posiciones con pocas piezas"
     }
   },
   "exportPgn": "Exportar PGN",

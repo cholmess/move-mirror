@@ -1,7 +1,7 @@
 {
   "title": "Examen de nivel",
-  "lede": "Para decir que tienes un nivel, demuéstralo en una sentada: tácticas largas, un final y una defensa contra Stockfish. Si lo haces casi sin fallar, apruebas ese nivel.",
-  "graduated": "Nivel aprobado: {{level}}",
+  "lede": "Diez posiciones seguidas de una misma dificultad: tácticas largas, un final y una defensa contra Stockfish. Mide cómo resuelves posiciones así. No es tu Elo: ese sale de tus partidas.",
+  "graduated": "Dificultad más alta superada: {{level}}",
   "notGraduated": "Todavía no has aprobado ningún examen.",
   "yourLevel": "Tu nivel ahora: {{level}}. Te recomendamos el primer examen por encima.",
   "noLevel": "Aún no sabemos tu nivel. Puedes ponerlo en Perfil o empezar por el examen que quieras.",
@@ -105,9 +105,9 @@
     "refutation": "Después de tu jugada: {{line}}"
   },
   "result": {
-    "passed": "Aprobado: nivel {{level}}",
+    "passed": "Examen superado: dificultad {{level}}",
     "failed": "Examen de {{level}} no superado",
-    "passedBody": "Lo has demostrado en una sentada. El siguiente paso es verlo también en tus partidas.",
+    "passedBody": "Resolviste diez posiciones de esa dificultad casi sin fallar. Falta verlo en tus partidas, que son las que mueven tu Elo.",
     "failedBody": "Revisa abajo lo que falló. Puedes repetir este nivel dentro de {{days}} días, con puzzles nuevos.",
     "tactics": "{{solved}} de {{total}}",
     "notReached": "no llegaste",

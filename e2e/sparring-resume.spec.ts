@@ -78,7 +78,7 @@ test.describe("Sparring resume", () => {
     expect(pgn.ok()).toBeTruthy();
     const text = await pgn.text();
     expect(text).toContain('[TrainingGame "true"]');
-    expect(text).toContain('[SparringPolicy "sparring-policy-v1"]');
+    expect(text).toContain('[SparringPolicy "sparring-policy-v2"]');
 
     const games = await request.get(`${ENGINE}/api/games`);
     const gamesJson = await games.json();
