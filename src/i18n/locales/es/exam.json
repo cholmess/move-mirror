@@ -80,11 +80,13 @@
   },
   "reply": "Bien. El rival responde {{move}}. Sigue.",
   "thinking": "Stockfish está pensando…",
+  "checking": "Comprobando tu jugada…",
   "tally": "Tácticas falladas: {{fails}} de {{allowed}} permitida.",
   "giveUp": "No la veo",
   "reason": {
     "solved": "Resuelto.",
     "mate": "Resuelto: tu jugada también da mate.",
+    "alternative": "Resuelto: el motor confirma que tu jugada era igual de buena.",
     "wrong": "No era esa jugada.",
     "timeout": "Se acabó el tiempo.",
     "gave_up": "Te rendiste en esta.",
@@ -112,6 +114,8 @@
     "review": "Repaso"
   },
   "errors": {
+    "move_unverified": "El motor no pudo comprobar esa jugada, así que no cuenta. Prueba otra vez.",
+    "move_in_progress": "Espera: el motor todavía comprueba tu jugada.",
     "request_failed": "Algo falló. Inténtalo otra vez.",
     "engine_unavailable": "El motor no está disponible ahora, y el examen lo necesita para la defensa.",
     "no_puzzles": "No hay bastantes puzzles para este examen.",

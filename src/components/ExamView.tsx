@@ -137,6 +137,7 @@ export function ExamSessionView() {
       const r = await moveExam(sessionId, uci);
       setExam(r.exam);
       if (r.status === "continue") setNotice(r.replySan ? t("reply", { move: r.replySan }) : null);
+      else if (r.status === "unverified") setError("move_unverified");
       else { setShown(at); setNotice(null); }
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   }
@@ -208,7 +209,7 @@ export function ExamSessionView() {
         <p className="daily-prompt" data-testid="exam-prompt">{defense ? t("prompt.defense", { color: t(`color.${item.solverColor}`) }) : t("prompt.puzzle", { color: t(`color.${item.solverColor}`) })}</p>
         {defense && <p className="muted small">{t("prompt.defenseHint")}</p>}
         {defense && item.movesSan && item.movesSan.length > 0 && <p className="mono small" data-testid="exam-defense-moves">{item.movesSan.join(" ")}</p>}
-        {busy && defense && <p className="muted small" aria-live="polite">{t("thinking")}</p>}
+        {busy && <p className="muted small" aria-live="polite">{defense ? t("thinking") : t("checking")}</p>}
         {notice && <p className="status status-completed" aria-live="polite">{notice}</p>}
         {error && <p className="error">{t(`errors.${error}`, { defaultValue: t("errors.request_failed") })}</p>}
         <p className="muted small">{t("tally", { fails: exam.tacticFails, allowed: exam.spec.tacticFailsAllowed })}</p>
@@ -224,7 +225,7 @@ function ItemFeedback({ item }: { item: ExamItem }) {
   return <div className="daily-feedback" data-testid="exam-feedback" aria-live="polite">
     <p className={ok ? "status status-completed" : "status status-failed"}>{t(`reason.${item.reason ?? (ok ? "solved" : "wrong")}`)}</p>
     {item.kind !== "defense" && <>
-      {!ok && item.playedSan && item.reason === "wrong" && <p>{t("yourMove", { move: item.playedSan })}</p>}
+      {item.playedSan && (item.reason === "wrong" || item.reason === "alternative") && <p>{t("yourMove", { move: item.playedSan })}</p>}
       <p className="mono" data-testid="exam-solution">{t("solution", { line: (item.solutionSan ?? []).join(" ") })}</p>
       {item.puzzleId && <p className="muted small">{t("credit", { id: item.puzzleId, rating: item.rating })}</p>}
     </>}

@@ -6,6 +6,7 @@
 import { randomUUID, randomInt } from "node:crypto";
 import { Chess } from "chess.js";
 import { checkStep } from "../../shared/daily/cards.js";
+import { checkAlternative } from "../../shared/evaluation/alternative.js";
 import { numericScore } from "../../shared/calculation/tree.js";
 import { puzzleKey } from "../../shared/positions/seen.js";
 import {
@@ -22,6 +23,9 @@ export function createExamService({ store, puzzleRows = () => [], recentPosition
   const mutate = (fn) => store.mutate((s) => { s.exam ??= { sessions: [] }; return fn(s.exam); });
   const iso = () => new Date(now()).toISOString();
   const level = () => { try { const l = playerLevel(); return Number.isFinite(l) ? l : null; } catch { return null; } };
+
+  // Exams whose last move the engine is checking: their clock is stopped meanwhile.
+  const checking = new Set();
 
   const active = () => state().sessions.find((s) => !s.finishedAt) ?? null;
   function find(id) {
@@ -165,6 +169,7 @@ export function createExamService({ store, puzzleRows = () => [], recentPosition
 
   /** A puzzle whose clock ran out while nobody was moving counts as missed on the next look. */
   function expireLate(id) {
+    if (checking.has(id)) return;
     const s = find(id);
     if (s.finishedAt) return;
     const it = s.items.find((i) => !i.result);
@@ -202,6 +207,7 @@ export function createExamService({ store, puzzleRows = () => [], recentPosition
 
   async function move(id, uci) {
     expireLate(id);
+    if (checking.has(id)) throw new Error("move_in_progress");
     const { it } = current(id);
     if (typeof uci !== "string" || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) throw new Error("invalid_move");
     if (it.kind === "defense") return defenseMove(id, it, uci);
@@ -209,12 +215,30 @@ export function createExamService({ store, puzzleRows = () => [], recentPosition
     const check = checkStep(pos.fen, it.solution, it.step, uci);
     if (check.reason === "illegal") throw new Error("invalid_move");
     const played = [...it.played, uci];
-    if (!check.ok) { settle(id, it.index, "failed", "wrong", { played }); return { status: "failed", exam: view(id) }; }
+    if (!check.ok) return otherMove(id, it, uci, pos.fen, played);
     const reply = it.solution[it.step * 2 + 1];
     if (check.mate || !reply || !it.solution[it.step * 2 + 2]) { settle(id, it.index, "passed", check.mate && !check.exact ? "mate" : "solved", { played }); return { status: "passed", exam: view(id) }; }
     const replySan = sanLine(pos.fen, [uci, reply])[1] ?? null;
     mutate((e) => { const live = e.sessions.find((x) => x.id === id).items[it.index]; live.played = played; live.step += 1; });
     return { status: "continue", replySan, exam: view(id) };
+  }
+
+  /** A move that is not the puzzle's: it counts when the engine finds it just as good, and the puzzle ends there. */
+  async function otherMove(id, it, uci, fen, played) {
+    const since = now();
+    let result;
+    checking.add(id);
+    try { result = await checkAlternative({ fen, playedUci: uci, line: it.solution.slice(it.step * 2), analyse }); } finally { checking.delete(id); }
+    // Given up or abandoned while the engine was checking.
+    const live = find(id);
+    if (live.finishedAt || live.items[it.index].result) return { status: live.items[it.index].result ?? "failed", exam: view(id) };
+    if (!result.verified) {
+      // Not verified is not wrong: the puzzle stays open and gets back the time the check took.
+      mutate((e) => { const item = e.sessions.find((x) => x.id === id).items[it.index]; item.servedAt = new Date(Date.parse(item.servedAt) + now() - since).toISOString(); });
+      return { status: "unverified", exam: view(id) };
+    }
+    settle(id, it.index, result.accepted ? "passed" : "failed", result.accepted ? "alternative" : "wrong", { played });
+    return { status: result.accepted ? "passed" : "failed", exam: view(id) };
   }
 
   async function defenseMove(id, it, uci) {

@@ -601,6 +601,9 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       patterns: patternService,
       puzzleBankFile,
       evaluate: (body) => evaluate(body, AbortSignal.timeout(JOB_TIMEOUT_MS)),
+      analyse: engineAvailable && engine
+        ? (fen, { multiPv, nodes }) => ownedQueue.enqueue((ctx) => (ctx.worker ?? engine).analyseMultiPv(fen, { multiPv, nodes, threads: 1, hashMb: 128, signal: ctx.signal }))
+        : null,
       explain,
       patternIds: PATTERNS.map((p) => p.id),
       syncRecent: (options) => syncRecentGames(options),

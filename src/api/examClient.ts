@@ -22,7 +22,7 @@ export interface ExamSession {
   current: number | null; items: ExamItem[]; tacticFails: number;
   spec: { level: number; ownMoves: number; tactics: number; tacticFailsAllowed: number; defense: { moves: number; margin: number } };
 }
-export interface ExamMoveResult { status: "continue" | "passed" | "failed"; replySan?: string | null; exam: ExamSession }
+export interface ExamMoveResult { status: "continue" | "passed" | "failed" | "unverified"; replySan?: string | null; exam: ExamSession }
 
 async function json<T>(response: Response): Promise<T> {
   if (!response.ok) {

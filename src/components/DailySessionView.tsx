@@ -117,7 +117,7 @@ export function DailySessionView() {
             {fb.grade && <> · {t(`session.grade.${fb.grade}`)}</>}
           </p>
           {fb.plan && <PlanResult plan={fb.plan} />}
-          {fb.playedSan && !fb.correct && <p>{t("session.yourMove", { move: fb.playedSan })}</p>}
+          {fb.playedSan && (!fb.correct || fb.alternative) && <p>{t("session.yourMove", { move: fb.playedSan })}</p>}
           <p className="mono" data-testid="daily-solution">{t("session.solution", { line: fb.solutionSan.join(" ") })}</p>
           {fb.nextDue && <p className="muted small">{days < 1 ? t("session.nextDueToday") : t("session.nextDue", { count: days })}</p>}
           <DrillExplanation key={item.cardId} showFacts={!item.plan} autoLoad={Boolean(item.plan) && !fb.correct && !fb.unverified} load={() => explainDrill(sessionId, item.index, i18n.language)} />

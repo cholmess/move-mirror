@@ -1,4 +1,4 @@
-const SAFE_ERRORS = ["exam_not_found", "exam_finished", "exam_in_progress", "item_not_open", "invalid_level", "invalid_move", "cooldown", "no_puzzles", "no_defense", "engine_unavailable", "invalid_request"];
+const SAFE_ERRORS = ["exam_not_found", "exam_finished", "exam_in_progress", "item_not_open", "invalid_level", "invalid_move", "move_in_progress", "cooldown", "no_puzzles", "no_defense", "engine_unavailable", "invalid_request"];
 
 export function createExamRouter(service) {
   return async function handle(req, res) {

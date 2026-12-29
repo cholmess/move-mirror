@@ -80,11 +80,13 @@
   },
   "reply": "Gut. Der Gegner antwortet {{move}}. Weiter.",
   "thinking": "Stockfish denkt…",
+  "checking": "Dein Zug wird geprüft…",
   "tally": "Verfehlte Taktiken: {{fails}} von {{allowed}} erlaubt.",
   "giveUp": "Ich sehe es nicht",
   "reason": {
     "solved": "Gelöst.",
     "mate": "Gelöst: dein Zug setzt auch matt.",
+    "alternative": "Gelöst: Die Engine bestätigt, dass dein Zug genauso gut war.",
     "wrong": "Das war nicht der Zug.",
     "timeout": "Die Zeit ist abgelaufen.",
     "gave_up": "Aufgegeben.",
@@ -112,6 +114,8 @@
     "review": "Rückblick"
   },
   "errors": {
+    "move_unverified": "Die Engine konnte den Zug nicht prüfen, deshalb zählt er nicht. Versuch es noch einmal.",
+    "move_in_progress": "Warte: Die Engine prüft deinen Zug noch.",
     "request_failed": "Etwas ist schiefgegangen. Versuch es noch einmal.",
     "engine_unavailable": "Die Engine ist gerade nicht verfügbar, und die Prüfung braucht sie für die Verteidigung.",
     "no_puzzles": "Es gibt nicht genug Aufgaben für diese Prüfung.",

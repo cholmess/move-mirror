@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import { randomUUID } from "node:crypto";
 import { Chess } from "chess.js";
+import { checkAlternative } from "../../shared/evaluation/alternative.js";
 import { cardsFromRow, cardFromOpeningRow, cardFromContextRow, cardFromStrategyRow, cardFromPuzzle, presentCard, checkStep, describeLine, applyUci, LIMIT_MS } from "../../shared/daily/cards.js";
 import { expandPuzzle, parseCsvLine, keepPuzzle } from "../../shared/daily/puzzles.js";
 import { gradeAnswer, newCardState, scheduleCard } from "../../shared/daily/srs.js";
@@ -36,7 +37,7 @@ const FOCUS_WEIGHT = 3;
 const isPlanCard = (card) => Boolean(card?.strategyTheme);
 const clip = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) || null : null);
 
-export function createDailyService({ store, patterns, puzzleBankFile, evaluate, explain, patternIds = [], syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, strategyRows = null, strategySummary = null, recentPositions = () => new Map(), calcWeek = null, annotations = () => [], approxRating = () => null, hasOnlineAccount = () => true, now = () => Date.now() }) {
+export function createDailyService({ store, patterns, puzzleBankFile, evaluate, analyse = null, explain, patternIds = [], syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, strategyRows = null, strategySummary = null, recentPositions = () => new Map(), calcWeek = null, annotations = () => [], approxRating = () => null, hasOnlineAccount = () => true, now = () => Date.now() }) {
   let bank = null;
 
   function loadBank() {
@@ -248,8 +249,8 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
       current: session.finishedAt ? null : itemDto(session, session.index) };
   }
 
-  function finishItem(s, session, item, card, { correct, revealed = false, alternative = false }) {
-    const elapsedMs = now() - Date.parse(item.servedAt);
+  function finishItem(s, session, item, card, { correct, revealed = false, alternative = false, answeredAt = now() }) {
+    const elapsedMs = answeredAt - Date.parse(item.servedAt);
     // Plan cards: the move is the decision; the answers about the position are the reasoning. Both are kept.
     const planCheck = isPlanCard(card) ? checkPlanAnswers(planQuestions({ fen: card.fen, theme: card.strategyTheme }), item.plan?.answers ?? {}) : null;
     const baseGrade = gradeAnswer({ correct, revealed, elapsedMs, limitMs: limitFor(session, card.kind) });
@@ -279,6 +280,8 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const fen = currentFen(card, item.step);
     const probe = new Chess(fen); const played = applyUci(probe, String(moveUci ?? ""));
     if (!played) throw new Error("illegal_move");
+    // The engine's checking time is not the player's thinking time.
+    const answeredAt = now();
     let result = checkStep(fen, card.solution, item.step, moveUci);
     let alternative = false; let engineUnavailable = false; let engineLines = null;
     if (!result.ok && card.allowEngineAlternatives && card.solution.length === 1) {
@@ -287,9 +290,14 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
       else if (!evaluation?.verified) engineUnavailable = true;
       // The engine's lines for the move made in the drill, so the explanation can say what that move does and allows.
       else if (isPlanCard(card)) engineLines = { bestPv: (evaluation.best?.pvUci ?? []).slice(0, 8), playedPv: (evaluation.played?.pvUci ?? []).slice(0, 8) };
+    } else if (!result.ok && card.source === "puzzle") {
+      const check = await checkAlternative({ fen, playedUci: moveUci, line: card.solution.slice(item.step * 2), analyse });
+      if (check.accepted) { result = { ok: true }; alternative = true; }
+      else if (!check.verified) engineUnavailable = true;
     }
     return store.mutate(s => {
       const live = s.sessions.find(x => x.id === id); const it = live.items[live.index];
+      if (live.index !== session.index || it?.status !== "active") throw new Error("item_not_active");
       it.moves.push(moveUci); it.playedSan = played.san;
       if (engineLines) it.engineLines = engineLines;
       const liveCard = s.cards[it.cardId];
@@ -297,7 +305,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
         const reply = liveCard.solution[it.step * 2 + 1];
         const after = new Chess(fen); applyUci(after, moveUci); const r = applyUci(after, reply);
         // Some lines end on the opponent's forced reply; the solver has nothing left to find.
-        if (!liveCard.solution[it.step * 2 + 2]) { finishItem(s, live, it, liveCard, { correct: true }); return { status: it.status, item: itemDto(live, live.index) }; }
+        if (!liveCard.solution[it.step * 2 + 2]) { finishItem(s, live, it, liveCard, { correct: true, answeredAt }); return { status: it.status, item: itemDto(live, live.index) }; }
         it.step += 1; it.lastReply = { from: reply.slice(0, 2), to: reply.slice(2, 4) };
         return { status: "continue", replySan: r?.san ?? null, item: itemDto(live, live.index) };
       }
@@ -306,7 +314,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
         it.feedback = { correct: false, revealed: false, unverified: true, grade: null, solutionSan: describeLine(presentCard(liveCard).fen, liveCard.solution).san, startFen: presentCard(liveCard).fen, playedSan: played.san };
         return { status: "unverified", item: itemDto(live, live.index) };
       }
-      finishItem(s, live, it, liveCard, { correct: result.ok, alternative });
+      finishItem(s, live, it, liveCard, { correct: result.ok, alternative, answeredAt });
       return { status: it.status, item: itemDto(live, live.index) };
     });
   }

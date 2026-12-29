@@ -61,7 +61,8 @@ describe("level exam service", () => {
   it("builds an 1800 exam, grades puzzles step by step and plays the defence out", async () => {
     const store = memoryStore(); storeRef = store;
     // The defence holds at -50 at the start with one good move; later the defender stays at 0.
-    const scoreFor = (fen, rank) => (rank === 0 ? -50 : -400);
+    let wrongMove = false;
+    const scoreFor = (fen, rank) => (wrongMove ? (wrongMove = false, 500) : rank === 0 ? -50 : -400);
     let t = Date.parse("2026-12-11T10:00:00Z");
     const svc = createExamService({ store, puzzleRows: bank, playerLevel: () => 1650, analyse: engine(scoreFor), now: () => t, seed: () => 5 });
     const o = svc.overview();
@@ -77,6 +78,7 @@ describe("level exam service", () => {
     svc.open(exam.id);
     const first = rawItem(svc, exam.id, 0);
     const legal = new Chess(svc.view(exam.id).items[0].fen).moves({ verbose: true }).map((m) => m.lan).find((u) => u !== first.solution[0]);
+    wrongMove = true; // the first search is the position after the played move, from the opponent's side
     const wrong = await svc.move(exam.id, legal);
     expect(wrong.status).toBe("failed");
     expect(wrong.exam.items[0].solutionSan.length).toBe(first.solution.length);
@@ -135,5 +137,61 @@ describe("level exam service", () => {
     const store = memoryStore();
     await expect(createExamService({ store, puzzleRows: bank }).start(1800)).rejects.toThrow("engine_unavailable");
     await expect(createExamService({ store, puzzleRows: () => [], analyse: engine(() => 0) }).start(1800)).rejects.toThrow("no_puzzles");
+  });
+
+  /** A started exam whose engine answers are controlled by the test, and a legal move that is not the solution. */
+  async function openPuzzle() {
+    const store = memoryStore(); storeRef = store;
+    const ctl = { t: Date.parse("2026-12-11T10:00:00Z"), analyse: engine((fen, rank) => (rank === 0 ? -50 : -400)) };
+    const svc = createExamService({ store, puzzleRows: bank, playerLevel: () => 1650, analyse: (...a) => ctl.analyse(...a), now: () => ctl.t, seed: () => 5 });
+    const { id } = await svc.start(1800); svc.open(id);
+    const raw = rawItem(svc, id, 0);
+    const other = new Chess(svc.view(id).items[0].fen).moves({ verbose: true }).map((m) => m.lan).find((u) => u !== raw.solution[0]);
+    return { svc, id, ctl, raw, other };
+  }
+
+  it("accepts a different move the engine finds just as good, and ends the puzzle there", async () => {
+    const { svc, id, other } = await openPuzzle();
+    const r = await svc.move(id, other);
+    expect(r.status).toBe("passed");
+    expect(r.exam.items[0]).toMatchObject({ result: "passed", reason: "alternative" });
+    expect(r.exam.items[0].playedSan).toBeTruthy();
+    expect(r.exam.tacticFails).toBe(0);
+  });
+
+  it("keeps the puzzle open, with its time back, when the engine cannot check the move", async () => {
+    const { svc, id, ctl, raw, other } = await openPuzzle();
+    ctl.t += 10_000;
+    ctl.analyse = async () => { ctl.t += 60_000; throw new Error("queue_full"); };
+    const r = await svc.move(id, other);
+    expect(r.status).toBe("unverified");
+    expect(r.exam.items[0].result).toBe(null);
+    expect(ctl.t - Date.parse(r.exam.items[0].servedAt)).toBe(10_000);
+    expect(["continue", "passed"]).toContain((await svc.move(id, raw.solution[0])).status);
+  });
+
+  it("does not run the clock out or take a second move while the engine checks one", async () => {
+    const { svc, id, ctl, raw, other } = await openPuzzle();
+    let release; const gate = new Promise((resolve) => { release = resolve; });
+    const answer = ctl.analyse;
+    ctl.analyse = async (...a) => { await gate; return answer(...a); };
+    const pending = svc.move(id, other);
+    ctl.t += raw.limitMs + 10_000;
+    expect(svc.view(id).items[0].result).toBe(null);
+    await expect(svc.move(id, raw.solution[0])).rejects.toThrow("move_in_progress");
+    release();
+    expect((await pending).status).toBe("passed");
+  });
+
+  it("keeps an exam abandoned while the engine checks as failed", async () => {
+    const { svc, id, ctl, other } = await openPuzzle();
+    let release; const gate = new Promise((resolve) => { release = resolve; });
+    const answer = ctl.analyse;
+    ctl.analyse = async (...a) => { await gate; return answer(...a); };
+    const pending = svc.move(id, other);
+    svc.abandon(id); release();
+    const r = await pending;
+    expect(r.exam.outcome).toBe("failed");
+    expect(r.exam.items[0].result).toBe(null);
   });
 });
