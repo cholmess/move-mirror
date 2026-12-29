@@ -20,7 +20,7 @@
     "title": "King and pawn against king: opposition and key squares",
     "lede": "By the end you will be able to tell, without calculating twenty moves, whether this endgame is won or drawn. And you will be able to play it from both sides.",
     "plan": [
-      "Three positions to see where you start from. Missing them is normal.",
+      "Three positions to see where you start. Missing them is normal. Each idea you get right brings a second position: with two out of two, you skip its practice.",
       "The idea explained, two step-by-step examples and three almost identical positions where the idea changes.",
       "Eight exercises: first with full help, then with hints if you ask, and finally with none.",
       "A test without help, on new positions, {{days}} days later. Each idea is passed on its own."
@@ -238,7 +238,7 @@
     "test": "Test · {{n}} of {{total}}"
   },
   "intro": {
-    "baseline": "Answer what you think and play it. There are no corrections or hints: we only want to know where you start from.",
+    "baseline": "Answer what you think and play it. There are no corrections or hints: we only want to know where you start from. If you get one right, another on the same idea comes later.",
     "test": "Positions you have not seen. No hints or corrections until the end."
   },
   "help": {
@@ -277,8 +277,15 @@
       "score": "{{solved}} of {{total}}",
       "passed": "Passed",
       "again": "Back to practice",
-      "earlier": "Passed earlier"
-    }
+      "earlier": "Passed earlier",
+      "noNew": "Not checked"
+    },
+    "waitBodyKnown": "You already solved all three ideas without help. The test checks that they are still there some days later. It will have {{total}} new positions. Each idea is passed on its own, with {{pass}} of {{per}}. We will remind you in Today.",
+    "passedBodyKnown_one": "You solved it again {{count}} day later, with new positions and no help. What is left to see is whether it shows in your games.",
+    "passedBodyKnown_other": "You solved it again {{count}} days later, with new positions and no help. What is left to see is whether it shows in your games.",
+    "partBody": "What you passed stays passed. The rest could not be checked with new positions.",
+    "exhaustedTitle": "No new positions left",
+    "exhausted": "You have seen almost every position for these ideas. Repeating them would only measure your memory, so we cannot count them as passed:"
   },
   "errors": {
     "request_failed": "Something went wrong. Try again.",
@@ -292,12 +299,12 @@
     "title": "Leave no loose pieces: three questions before you move",
     "lede": "By the end you will have a short habit for before every move: see what is threatened, count before capturing, and look at what your move leaves loose.",
     "plan": [
-      "Three positions to see where you start from. Missing them is normal.",
+      "Three positions to see where you start. Missing them is normal. Each idea you get right brings a second position: with two out of two, you skip its practice.",
       "The idea explained, a step-by-step example and three almost identical positions where the answer changes.",
       "Nine exercises: first with full help, then with hints if you ask, and finally with none. When your own mistakes fit, they come from your games.",
       "A test without help, on new positions, {{days}} days later. Each idea is passed on its own."
     ],
-    "time": "About 25 minutes, not counting the test. Stop whenever you like: your place is saved. Stockfish checked every position beforehand, so any move that keeps your material is right.",
+    "time": "About 25 minutes, not counting the test. Stop whenever you like: your place is saved. Stockfish checks the moves, so any move that keeps your material is right.",
     "ideas": {
       "threat": "Seeing what the opponent threatens",
       "take": "Counting before capturing",
@@ -460,7 +467,8 @@
     "solved": {
       "kept": "You keep your material. Solved.",
       "answered": "Correct. There was nothing to save or to win.",
-      "corrected": "Not that: there was nothing to save or to win."
+      "corrected": "Not that: there was nothing to save or to win.",
+      "unchecked": "We could not check this move with Stockfish. It counts neither as right nor as wrong."
     },
     "solvedTake": "Captured. Solved.",
     "better": "Fine. According to Stockfish, the best move was {{move}}.",
@@ -483,7 +491,15 @@
       "r": "the rook on {{square}}",
       "q": "the queen on {{square}}",
       "k": "the king on {{square}}"
-    }
+    },
+    "checking": "Checking your move with Stockfish…"
   },
-  "partDone": "That is today's lesson done. Go on tomorrow, or now if you feel like it."
+  "partDone": "That is today's lesson done. Go on tomorrow, or now if you feel like it.",
+  "known": {
+    "title": "You already know this",
+    "body": "You solved it twice without help, so it is not in the practice. It will be in the test with the rest.",
+    "allTitle": "You already know all three ideas",
+    "allBody": "You solved each of them twice, without help. You can skip the explanation and the practice: only the test is left, in {{days}} days. If you would rather read the explanation, carry on below.",
+    "skip": "Skip ahead and wait for the test"
+  }
 }

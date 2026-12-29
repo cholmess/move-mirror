@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Chess } from "chess.js";
 import { LEARN_STEPS as MATERIAL_STEPS } from "@shared/lessons/material-content.js";
 import { LEARN_STEPS as OPPOSITION_STEPS } from "@shared/lessons/opposition-content.js";
-import { fetchLesson, saveLessonStep, startLesson, startLessonTest, type LessonItem, type LessonResult, type LessonState } from "../api/lessonClient";
+import { fetchLesson, saveLessonStep, skipLesson, startLesson, startLessonTest, type LessonItem, type LessonResult, type LessonState } from "../api/lessonClient";
 import { MaterialExercise, MaterialReview } from "./lessons/MaterialExercise";
 import { OppositionExercise, OppositionReview } from "./lessons/OppositionExercise";
 import { WRONG, paint, useSan, type ExerciseProps } from "./lessons/shared";
@@ -54,16 +54,29 @@ export function LessonView() {
       <button type="button" className="btn primary" disabled={busy} onClick={() => void load(() => startLesson(lessonId))} data-testid="lesson-begin">{t("begin")}</button>
     </section>}
     {lesson.doneToday && IN_PROGRESS.includes(lesson.phase) && <p className="lesson-today" data-testid="lesson-part-done">{t("partDone")} <Link to="/daily">{t("backToday")}</Link></p>}
+    {(lesson.phase === "learn" || lesson.phase === "practice") && lesson.known.length > 0 && !lesson.test && <Known lesson={lesson} busy={busy} onSkip={() => void load(() => skipLesson(lessonId))} />}
     {lesson.phase === "learn" && <Learn lesson={lesson} busy={busy} onStep={(n) => load(() => saveLessonStep(lessonId, n))} />}
     {lesson.phase === "practice" && lesson.test && !lesson.test.passed && lesson.item && !lesson.item.movesSan.length && <TestResult lesson={lesson} />}
     {lesson.item && <Exercise key={lesson.item.id} lesson={lesson} item={lesson.item} busy={busy} setLesson={setLesson} run={run} />}
     {(lesson.phase === "waiting" || lesson.phase === "passed") && <>
       {lesson.phase === "waiting" && <Waiting lesson={lesson} busy={busy} onStart={() => void load(() => startLessonTest(lessonId))} />}
-      {lesson.test && lesson.phase === "passed" && <TestResult lesson={lesson} />}
+      {lesson.test && (lesson.phase === "passed" || lesson.exhausted.length > 0) && <TestResult lesson={lesson} />}
       {!lesson.testReady && <section className="card"><Summary lessonId={lesson.id} steps={LESSONS[lesson.id].steps} /></section>}
       <Link className="btn ghost" to="/daily">{t("backToday")}</Link>
     </>}
   </div>;
+}
+
+/** What the starting point already showed, and the way past it when nothing is left to practise. */
+function Known({ lesson, busy, onSkip }: { lesson: LessonState; busy: boolean; onSkip: () => void }) {
+  const { t } = useTranslation("lessons");
+  const ideas = <ul>{lesson.known.map((id) => <li key={id}>{t(`${lesson.id}.ideas.${id}`)}</li>)}</ul>;
+  return <section className="card" data-testid="lesson-known">
+    <h2>{t(lesson.canSkip ? "known.allTitle" : "known.title")}</h2>
+    {ideas}
+    <p>{t(lesson.canSkip ? "known.allBody" : "known.body", { days: lesson.rules.testAfterDays })}</p>
+    {lesson.canSkip && <button type="button" className="btn primary" disabled={busy} onClick={onSkip} data-testid="lesson-skip">{t("known.skip")}</button>}
+  </section>;
 }
 
 /* ---------- Teaching ---------- */
@@ -235,9 +248,12 @@ function Summary({ lessonId, steps }: { lessonId: string; steps: LearnStep[] }) 
 function Waiting({ lesson, busy, onStart }: { lesson: LessonState; busy: boolean; onStart: () => void }) {
   const { t, i18n } = useTranslation("lessons");
   const date = new Date(lesson.testDueAt!).toLocaleDateString(i18n.language, { weekday: "long", day: "numeric", month: "long" });
+  const missing = lesson.exhausted.length > 0 && <div data-testid="lesson-exhausted"><p>{t("test.exhausted")}</p><ul>{lesson.exhausted.map((id) => <li key={id}>{t(`${lesson.id}.ideas.${id}`)}</li>)}</ul></div>;
+  if (!lesson.rules.testTotal) return <section className="card" data-testid="lesson-waiting"><h2>{t("test.exhaustedTitle")}</h2>{missing}</section>;
   return <section className="card" data-testid="lesson-waiting">
     <h2>{lesson.testReady ? t("test.readyTitle") : t("test.waitTitle", { date })}</h2>
-    <p>{t(lesson.testReady ? "test.readyBody" : "test.waitBody", { total: lesson.rules.testTotal, pass: lesson.rules.passPerIdea, per: lesson.rules.perIdea })}</p>
+    <p>{t(lesson.testReady ? "test.readyBody" : lesson.skipped ? "test.waitBodyKnown" : "test.waitBody", { total: lesson.rules.testTotal, pass: lesson.rules.passPerIdea, per: lesson.rules.perIdea })}</p>
+    {missing}
     {lesson.testReady && <button type="button" className="btn primary" disabled={busy} onClick={onStart} data-testid="lesson-start-test">{t("test.start")}</button>}
   </section>;
 }
@@ -249,12 +265,12 @@ function TestResult({ lesson }: { lesson: LessonState }) {
   const score = (x?: { solved: number; total: number }) => (x ? t("test.table.score", x) : "—");
   return <section className="card" data-testid="lesson-test-result">
     <h2>{t(test.passed ? "test.passedTitle" : "test.failedTitle")}</h2>
-    <p>{test.passed ? t("test.passedBody", { count: test.days }) : t("test.failedBody", { days: lesson.rules.testAfterDays })}</p>
+    <p>{test.passed ? t(lesson.skipped ? "test.passedBodyKnown" : "test.passedBody", { count: test.days }) : t(lesson.phase === "waiting" ? "test.partBody" : "test.failedBody", { days: lesson.rules.testAfterDays })}</p>
     <table className="lesson-ideas small" data-testid="lesson-ideas">
       <thead><tr><th scope="col">{t("test.table.idea")}</th><th scope="col">{t("test.table.before")}</th><th scope="col">{t("test.table.test")}</th><th scope="col">{t("test.table.result")}</th></tr></thead>
       <tbody>{lesson.ideas.map((idea) => { const now = test.ideas.find((x) => x.id === idea.id); return <tr key={idea.id} data-idea={idea.id} data-passed={Boolean(idea.passedAt)}>
         <th scope="row">{t(`${lesson.id}.ideas.${idea.id}`)}</th><td>{score(lesson.baseline?.ideas.find((x) => x.id === idea.id))}</td><td>{score(now)}</td>
-        <td>{t(!idea.passedAt ? "test.table.again" : now ? "test.table.passed" : "test.table.earlier")}</td></tr>; })}</tbody>
+        <td>{t(!idea.passedAt ? (lesson.exhausted.includes(idea.id) ? "test.table.noNew" : "test.table.again") : now ? "test.table.passed" : "test.table.earlier")}</td></tr>; })}</tbody>
     </table>
     <details><summary>{t("test.review")}</summary><ol className="lesson-review">{test.items.map((i) => <li key={i.id}>
       <ReviewBoard item={i} /><div><p><strong>{t(i.result === "solved" ? "reviewSolved" : "failed")}</strong></p><Review item={i} /></div></li>)}</ol></details>

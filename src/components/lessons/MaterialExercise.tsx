@@ -85,12 +85,13 @@ export function MaterialExercise({ lesson, item, busy, setLesson, run }: Exercis
           <p className="daily-prompt" data-testid="lesson-prompt">{t(`material.prompt.${item.kind}`)}</p>
           {item.arrow && <p className="lesson-hint">{t("material.hintMove")}</p>}
           {mistake && <MaterialMistake mistake={mistake} retry />}
+          {item.own && busy && <p className="muted small" role="status">{t("material.checking")}</p>}
         </>}
         {item.finished && measuring && <p data-testid="lesson-saved">{t("saved")}</p>}
         {item.finished && !measuring && <div aria-live="polite" data-testid="lesson-feedback" data-result={item.result ?? undefined}>
-          <p className={failed || item.reason === "corrected" ? "status status-failed" : "status status-completed"}>{failed ? t("failed") : t(item.kind === "take" && item.reason === "kept" ? "material.solvedTake" : `material.solved.${item.reason}`)}</p>
+          <p className={item.result === "unchecked" ? "status" : failed || item.reason === "corrected" ? "status status-failed" : "status status-completed"}>{failed ? t("failed") : t(item.kind === "take" && item.reason === "kept" ? "material.solvedTake" : `material.solved.${item.reason}`)}</p>
           {lost ? <MaterialMistake mistake={lost} /> : <>{failed && <p>{t(`material.failedBy.${item.reason}`)}</p>}<Why item={item} /></>}
-          {!failed && item.reason === "kept" && item.best && !item.playedBest && <p className="muted small">{t("material.better", { move: san(item.best.san) })}</p>}
+          {!failed && ["kept", "unchecked"].includes(item.reason ?? "") && item.best && !item.playedBest && <p className="muted small">{t("material.better", { move: san(item.best.san) })}</p>}
           {failed && <p className="muted small">{t("comesBack")}</p>}
           {!failed && item.help === "ask" && <p className="muted small">{item.hintsUsed ? t("hintsUsed", { count: item.hintsUsed }) : t("noHints")}</p>}
         </div>}

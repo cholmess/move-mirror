@@ -32,6 +32,9 @@ describe("chooseCoachPick", () => {
   it("puts a lesson's test first once it is due, after a session in progress and the monthly review", () => {
     const fresh = { session: null, finishedToday: false, pendingReviews: 0, lessonToday: { kind: "test" as const, started: false, done: false } };
     expect(chooseCoachPick(fresh)).toBe("lesson");
+    // Today's session already done: the test waits for tomorrow, unless it has begun.
+    expect(chooseCoachPick({ ...fresh, finishedToday: true })).toBe("done");
+    expect(chooseCoachPick({ ...fresh, finishedToday: true, lessonToday: { ...fresh.lessonToday, started: true } })).toBe("lesson");
     expect(chooseCoachPick({ ...fresh, lessonToday: null })).toBe("daily");
     expect(chooseCoachPick({ ...fresh, cycle: { reviewDue: true } })).toBe("monthly");
     expect(chooseCoachPick({ ...fresh, session: { finishedAt: null } })).toBe("resume");

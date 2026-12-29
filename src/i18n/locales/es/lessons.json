@@ -20,7 +20,7 @@
     "title": "Rey y peón contra rey: oposición y casillas clave",
     "lede": "Al terminar sabrás decir, sin calcular veinte jugadas, si este final se gana o es tablas. Y sabrás jugarlo con los dos colores.",
     "plan": [
-      "Tres posiciones para ver desde dónde partes. Es normal fallarlas.",
+      "Tres posiciones para ver desde dónde partes. Es normal fallarlas. Cada idea que aciertes trae una segunda posición: con dos de dos, te saltas su práctica.",
       "La idea explicada, dos ejemplos paso a paso y tres posiciones casi iguales donde la idea cambia.",
       "Ocho ejercicios: primero con toda la ayuda, después con pistas si las pides y al final sin nada.",
       "Una prueba sin ayuda, con posiciones nuevas, a los {{days}} días. Cada idea se aprueba por separado."
@@ -238,7 +238,7 @@
     "test": "Prueba · {{n}} de {{total}}"
   },
   "intro": {
-    "baseline": "Responde lo que creas y juégalo. No hay correcciones ni pistas: solo queremos saber desde dónde partes.",
+    "baseline": "Responde lo que creas y juégalo. No hay correcciones ni pistas: solo queremos saber desde dónde partes. Si aciertas una, luego viene otra de la misma idea.",
     "test": "Posiciones que no has visto. Sin pistas ni correcciones hasta el final."
   },
   "help": {
@@ -277,8 +277,15 @@
       "score": "{{solved}} de {{total}}",
       "passed": "Aprobada",
       "again": "Vuelve a la práctica",
-      "earlier": "Aprobada antes"
-    }
+      "earlier": "Aprobada antes",
+      "noNew": "Sin comprobar"
+    },
+    "waitBodyKnown": "Ya resolviste las tres ideas sin ayuda. La prueba comprueba que siguen ahí unos días después. Serán {{total}} posiciones nuevas. Cada idea se aprueba por separado, con {{pass}} de {{per}}. Te lo recordaremos en Hoy.",
+    "passedBodyKnown_one": "Lo resolviste otra vez {{count}} día después, con posiciones nuevas y sin ayuda. Lo que falta por ver es si te sale en tus partidas.",
+    "passedBodyKnown_other": "Lo resolviste otra vez {{count}} días después, con posiciones nuevas y sin ayuda. Lo que falta por ver es si te sale en tus partidas.",
+    "partBody": "Lo que aprobaste queda aprobado. El resto no se pudo comprobar con posiciones nuevas.",
+    "exhaustedTitle": "No quedan posiciones nuevas",
+    "exhausted": "Ya viste casi todas las posiciones de estas ideas. Repetirlas solo mediría tu memoria, así que no podemos darlas por aprobadas:"
   },
   "errors": {
     "request_failed": "Algo falló. Prueba otra vez.",
@@ -292,12 +299,12 @@
     "title": "No dejar piezas sueltas: tres preguntas antes de mover",
     "lede": "Al terminar tendrás una costumbre corta para antes de cada jugada: ver qué te amenazan, contar antes de capturar y mirar qué deja suelto tu jugada.",
     "plan": [
-      "Tres posiciones para ver desde dónde partes. Es normal fallarlas.",
+      "Tres posiciones para ver desde dónde partes. Es normal fallarlas. Cada idea que aciertes trae una segunda posición: con dos de dos, te saltas su práctica.",
       "La idea explicada, un ejemplo paso a paso y tres posiciones casi iguales donde la respuesta cambia.",
       "Nueve ejercicios: primero con toda la ayuda, después con pistas si las pides y al final sin nada. Si hay errores tuyos que sirvan, salen de tus partidas.",
       "Una prueba sin ayuda, con posiciones nuevas, a los {{days}} días. Cada idea se aprueba por separado."
     ],
-    "time": "Unos 25 minutos sin contar la prueba. Puedes parar cuando quieras: se guarda por dónde vas. Stockfish revisó antes cada posición, así que vale cualquier jugada que conserve tu material.",
+    "time": "Unos 25 minutos sin contar la prueba. Puedes parar cuando quieras: se guarda por dónde vas. Stockfish comprueba las jugadas, así que vale cualquier jugada que conserve tu material.",
     "ideas": {
       "threat": "Ver qué amenaza el rival",
       "take": "Contar antes de capturar",
@@ -460,7 +467,8 @@
     "solved": {
       "kept": "Conservas tu material. Resuelto.",
       "answered": "Correcto. No había nada que salvar ni que ganar.",
-      "corrected": "No era eso: no había nada que salvar ni que ganar."
+      "corrected": "No era eso: no había nada que salvar ni que ganar.",
+      "unchecked": "No pudimos comprobar esta jugada con Stockfish. No cuenta como acierto ni como fallo."
     },
     "solvedTake": "Capturada. Resuelto.",
     "better": "Vale. Según Stockfish, la mejor era {{move}}.",
@@ -483,7 +491,15 @@
       "r": "la torre de {{square}}",
       "q": "la dama de {{square}}",
       "k": "el rey de {{square}}"
-    }
+    },
+    "checking": "Comprobando tu jugada con Stockfish…"
   },
-  "partDone": "Con esto ya tienes la lección de hoy. Sigue mañana, o ahora si te apetece."
+  "partDone": "Con esto ya tienes la lección de hoy. Sigue mañana, o ahora si te apetece.",
+  "known": {
+    "title": "Esto ya lo sabes",
+    "body": "Lo resolviste dos veces sin ayuda, así que no está en la práctica. Irá a la prueba con lo demás.",
+    "allTitle": "Ya sabes las tres ideas",
+    "allBody": "Las resolviste dos veces cada una, sin ayuda. Puedes saltarte la explicación y la práctica: solo falta la prueba, en {{days}} días. Si prefieres leer la explicación, sigue abajo.",
+    "skip": "Saltar a la espera de la prueba"
+  }
 }

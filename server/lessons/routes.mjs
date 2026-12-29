@@ -12,7 +12,7 @@ export function createLessonRouter(service) {
     }
     try {
       if (p === "/api/lessons" && req.method === "GET") return respond(200, service.overview());
-      const m = p.match(/^\/api\/lessons\/([a-z-]+)(?:\/(start|step|answer|move|hint|give-up|next|test))?$/);
+      const m = p.match(/^\/api\/lessons\/([a-z-]+)(?:\/(start|step|skip|answer|move|hint|give-up|next|test))?$/);
       if (m) {
         const id = m[1];
         if (!m[2] && req.method === "GET") return respond(200, service.view(id));
@@ -20,8 +20,9 @@ export function createLessonRouter(service) {
           const input = await body();
           if (m[2] === "start") return respond(200, service.start(id));
           if (m[2] === "step") return respond(200, service.step(id, input.step));
+          if (m[2] === "skip") return respond(200, service.skip(id));
           if (m[2] === "answer") return respond(200, service.answer(id, input.item, input.value));
-          if (m[2] === "move") return respond(200, service.move(id, input.item, input.uci));
+          if (m[2] === "move") return respond(200, await service.playMove(id, input.item, input.uci));
           if (m[2] === "hint") return respond(200, service.hint(id, input.item));
           if (m[2] === "give-up") return respond(200, service.giveUp(id, input.item));
           if (m[2] === "next") return respond(200, service.next(id, input.item));

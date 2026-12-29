@@ -210,7 +210,7 @@ export function pickPosition(family, { used = new Set(), pawns = new Set(), rand
   const wanted = turn === "first" ? first : turn === "after" ? after : random() < 0.5 && after.length ? after : first;
   const fresh = (list) => list.filter((k) => !used.has(positionId(k)) && !(reply(k)?.next && list === after && used.has(positionId(reply(k).next))));
   const free = fresh(wanted).length ? fresh(wanted) : fresh(wanted === first ? after : first);
-  // With every position used, a repeat is better than no exercise.
+  // With every position used, a repeat is better than no exercise. It is marked, because a test cannot use it.
   const list = free.length ? free : wanted;
   const spread = list.filter((k) => !pawns.has(k.p));
   const from = spread.length ? spread : list;
@@ -219,7 +219,7 @@ export function pickPosition(family, { used = new Set(), pawns = new Set(), rand
   const p = squares[Math.floor(random() * squares.length)];
   const same = from.filter((k) => k.p === p); const k = same[Math.floor(random() * same.length)];
   const mirrored = random() < 0.5 ? { wk: k.wk ^ 7, bk: k.bk ^ 7, p: k.p ^ 7, turn: k.turn } : k;
-  return { fen: writeKpk(mirrored, colors && random() < 0.5 ? "b" : "w"), pawn: k.p };
+  return { fen: writeKpk(mirrored, colors && random() < 0.5 ? "b" : "w"), pawn: k.p, repeated: !free.length };
 }
 
 /* ---------- Playing it out ---------- */

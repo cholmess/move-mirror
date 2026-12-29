@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { Chess } from "chess.js";
 import { describe, expect, it } from "vitest";
 import { positionKey } from "../../shared/positions/seen.js";
@@ -8,6 +9,7 @@ import { createMaterialLesson, ownPosition } from "./material.mjs";
 
 const ID = "material"; const DAY = 86_400_000;
 // A knight that leaves the bishop on d4 alone, and castling with the bishop on b5 attacked by a pawn.
+const cp = (value) => async (fen) => ({ lines: [{ firstMoveUci: "a1a2", score: { cp: value(fen), mate: null } }] });
 const ownRow = { patternId: "piece-loss", gameId: "g1", fen: "5rk1/ppq2ppp/2n1pn2/8/3B4/5N2/PPP1QPPP/5RK1 w - - 0 14", moveUci: "f3e5", replyUci: "c6d4", referenceUci: "f1d1" };
 const dangerRow = { patternId: "piece-loss", gameId: "g2", fen: "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4", moveUci: "e1g1", replyUci: "a6b5", referenceUci: "b5a4" };
 
@@ -91,13 +93,66 @@ describe("material lesson", () => {
     expect(ownPosition(ownRow)).toMatchObject({ family: "leave", answer: "d4", idea: "f3e5", own: { gameId: "g1", moveNumber: 14 } });
     expect(ownPosition(dangerRow)).toMatchObject({ family: "threat", answer: "b5" });
     expect(ownPosition({ ...ownRow, patternId: "missed-mate" })).toBe(null);
-    const x = setup({ ownRows: () => [ownRow, dangerRow] }); x.begin();
+    const x = setup({ ownRows: () => [ownRow, dangerRow], analyse: cp(() => 0) }); x.begin();
     expect(x.raw().baseline.some((i) => i.own)).toBe(false);
     const own = x.raw().practice.filter((i) => i.own); expect(own.map((i) => i.family).sort()).toEqual(["leave", "threat"]);
-    for (const i of own) for (const uci of Object.keys(i.bad)) expect(uci === i.idea || leftBehind(i.startFen, uci).moves.length > 0 || uci === "e1g1").toBe(true);
+    for (const i of own) expect(Object.keys(i.bad)).toEqual([i.family === "leave" ? "f3e5" : "e1g1"]);
+    // Without an engine nobody could judge the other moves.
+    const none = setup({ ownRows: () => [ownRow, dangerRow] }); none.begin(); expect(none.raw().practice.some((i) => i.own)).toBe(false);
     // A position drilled lately in another mode waits.
-    const y = setup({ ownRows: () => [ownRow], recent: () => new Map([[positionKey(ownRow.fen), 1]]) }); y.begin();
+    const y = setup({ ownRows: () => [ownRow], analyse: cp(() => 0), recent: () => new Map([[positionKey(ownRow.fen), 1]]) }); y.begin();
     expect(y.raw().practice.some((i) => i.own)).toBe(false);
+  });
+
+  describe("moves in the player's own positions", () => {
+    // Scores are for the side to move, which after the player's move is the opponent.
+    async function own(analyse, uci) {
+      const x = setup({ ownRows: () => [ownRow], analyse }); x.begin(); while (!x.item().own) x.solve();
+      const i = x.item(); x.svc.answer(ID, i.id, i.truth);
+      return { x, i, r: await x.svc.playMove(ID, i.id, uci) };
+    }
+    const after = (uci) => { const c = new Chess(ownRow.fen); c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4) }); return c.fen(); };
+    it("one that loses according to Stockfish is wrong even when the count sees nothing", async () => {
+      expect(leftBehind(ownRow.fen, "a2a3").moves).toHaveLength(0);
+      const { x, r } = await own(cp((fen) => (fen === after("a2a3") ? 300 : 0)), "a2a3");
+      expect(r.mistake).toMatchObject({ uci: "a2a3" }); expect(x.item().result).toBe(null); expect(x.item().bad).toHaveProperty("a2a3");
+    });
+    it("one that Stockfish finds as good as the best is right, and near the limit too", async () => {
+      expect((await own(cp(() => 0), "a2a3")).r.lesson.item).toMatchObject({ result: "solved", reason: "kept" });
+      expect((await own(cp((fen) => (fen === after("a2a3") ? 169 : 0)), "a2a3")).r.lesson.item.result).toBe("solved");
+      expect((await own(cp((fen) => (fen === after("a2a3") ? 170 : 0)), "a2a3")).r.mistake).toBeTruthy();
+    });
+    it("one that could not be checked counts neither way", async () => {
+      const { r } = await own(async () => { throw new Error("engine"); }, "a2a3");
+      expect(r.mistake).toBeUndefined(); expect(r.lesson.item).toMatchObject({ result: "unchecked", reason: "unchecked" });
+    });
+    it("an unaided one that could not be checked is followed by a checked position", async () => {
+      const x = setup({ ownRows: () => [ownRow], analyse: async () => { throw new Error("engine"); } }); x.begin();
+      while (x.item().help !== "none" || x.item().family !== "leave") x.solve();
+      const s = x.raw().practice.find((i) => i.id === x.item().id); const n = x.raw().practice.length;
+      Object.assign(s, { startFen: ownRow.fen, fen: ownRow.fen, truth: "d4", idea: "f3e5", best: "f1d1", bad: { f3e5: "c6d4" }, own: { gameId: "g1" } });
+      x.svc.answer(ID, s.id, "d4"); await x.svc.playMove(ID, s.id, "a2a3"); x.svc.next(ID, s.id);
+      expect(x.raw().practice).toHaveLength(n + 1); expect(x.raw().practice.at(-1)).toMatchObject({ family: "leave", help: "none", own: null });
+    });
+    it("bank positions and illegal moves do not ask the engine", async () => {
+      let calls = 0; const x = setup({ analyse: async () => { calls++; return null; } }); x.begin();
+      const i = x.item(); x.svc.answer(ID, i.id, i.truth); await expect(x.svc.playMove(ID, i.id, "a1a1")).rejects.toThrow("invalid_move");
+      await x.svc.playMove(ID, i.id, i.best); expect(calls).toBe(0); expect(x.item().result).toBe("solved");
+    });
+  });
+
+  it("a test never repeats a position: an idea without enough new ones is left out and not passed", () => {
+    const bank = JSON.parse(readFileSync(new URL("../../shared/lessons/material-positions.json", import.meta.url), "utf8"));
+    // Enough positions to practise "threat", but only one where nothing is threatened, used below before the test.
+    let left = 1; const small = bank.filter((p) => p.family !== "threat" || p.answer !== NONE || left-- > 0);
+    const x = setup({ bank: small, seed: 5 }); x.begin(); while (x.raw().phase === "practice") x.solve();
+    x.raw().practice[0].startFen = small.find((p) => p.family === "threat" && p.answer === NONE).fen;
+    x.skip(7); const v = x.svc.startTest(ID);
+    expect(v).toMatchObject({ phase: "test", exhausted: ["threat"] }); expect(x.raw().tests[0].items.map((i) => i.family).sort()).toEqual(["leave", "leave", "leave", "take", "take", "take"]);
+    for (let k = 0; k < 6; k++) x.solve();
+    const end = x.svc.view(ID); expect(end).toMatchObject({ phase: "waiting", testReady: false, passedAt: null, test: { solved: 6, passed: false }, rules: { testTotal: 0 } });
+    expect(end.ideas.map((i) => [i.id, Boolean(i.passedAt)])).toEqual([["threat", false], ["take", true], ["leave", true]]);
+    expect(() => x.svc.startTest(ID)).toThrow("test_too_soon");
   });
 
   it("help only marks squares with a piece on the board shown", () => {
