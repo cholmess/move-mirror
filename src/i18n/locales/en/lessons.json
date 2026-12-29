@@ -1,0 +1,282 @@
+{
+  "loading": "Loading the lesson…",
+  "begin": "Start",
+  "backToday": "Back to Today",
+  "next": "Continue",
+  "giveUp": "I don't know",
+  "saved": "Answer saved. You will see the results at the end.",
+  "parts": {
+    "label": "Parts of the lesson",
+    "baseline": "Starting point",
+    "learn": "Learn",
+    "practice": "Practise",
+    "test": "Test days later"
+  },
+  "color": {
+    "white": "White",
+    "black": "Black"
+  },
+  "opposition": {
+    "title": "King and pawn against king: opposition and key squares",
+    "lede": "By the end you will be able to tell, without calculating twenty moves, whether this endgame is won or drawn. And you will be able to play it from both sides.",
+    "plan": [
+      "Three positions to see where you start from. Missing them is normal.",
+      "The idea explained, two step-by-step examples and three almost identical positions where the idea changes.",
+      "Eight exercises: first with full help, then with hints if you ask, and finally with none.",
+      "A test without help, on new positions, {{days}} days later."
+    ],
+    "time": "About 30 minutes, not counting the test. Stop whenever you like: your place is saved. No engine opinion here: the result of every position has been fully worked out."
+  },
+  "learn": {
+    "count": "Step {{n}} of {{total}}",
+    "back": "Previous",
+    "next": "Next",
+    "toPractice": "Go to practice",
+    "todo": {
+      "squares": "Mark the squares to go on.",
+      "question": "Choose an answer to go on.",
+      "line": "Reach the end of the example to go on.",
+      "contrast": "Choose an answer to go on."
+    },
+    "squaresLeft": "{{n}} of {{total}} found",
+    "right": "Correct.",
+    "notQuite": "Not that one.",
+    "also": "That wins too. We go on with the example's move.",
+    "prevMove": "Previous move",
+    "nextMove": "Next move",
+    "showMove": "Show the move"
+  },
+  "steps": {
+    "keySquares": {
+      "title": "Key squares",
+      "body": [
+        "With king and pawn against king, running with the pawn is not what matters: it is where your king gets to.",
+        "Every pawn has key squares. If your king steps on one, the pawn queens, whoever is to move. If it never gets there, it is a draw.",
+        "While the pawn has not crossed the middle of the board there are three: two ranks ahead of the pawn, on its file and on the files beside it. Once the pawn has reached the fifth rank, the three on the rank right in front of it count too."
+      ],
+      "ask": "The pawn is on d4. Tap its three key squares.",
+      "found": "That's it: c6, d6 and e6. That is where your king wants to be, ahead of the pawn and not behind it.",
+      "wrong": "Not {{square}}. Count two ranks ahead of the pawn."
+    },
+    "opposition": {
+      "title": "The opposition",
+      "body": [
+        "The other king knows those squares too and stands in the way. To get past it you need the opposition.",
+        "There is opposition when the kings face each other with a single square between them. The side that does NOT have to move has it: the other one must step aside and let the king through."
+      ],
+      "ask": "Black is to move. Who has the opposition?",
+      "options": {
+        "white": "The white king",
+        "black": "The black king"
+      },
+      "explain": "White has it, because Black has to move. If the black king goes to one side, the white king goes round the other to a key square. Here, having to move is a problem."
+    },
+    "attack": {
+      "title": "Example: how to win",
+      "body": [
+        "White is to move and wins. At the moments that matter, you make the move."
+      ],
+      "notes": [
+        "Your king is on e4 and the key squares are in green. Which move takes the opposition?",
+        "The kings face each other and Black is to move: the black king must step aside.",
+        "The black king went to e7 and left the other side free. Step on a key square.",
+        "King on c6, a key square. From here it is won whatever Black plays. Notice that the pawn has not moved yet.",
+        "Face to face again, and again Black has to step aside.",
+        "From e7 your king guards the pawn's whole path. Now the pawn can go.",
+        "The pawn queens. The order: king first, then pawn."
+      ],
+      "wrong": {
+        "0": "That move only draws: the black king gets in front. Look for a way to face the black king with one square in between.",
+        "2": "That move lets the win slip. The black king left the c-file side free: go through there."
+      }
+    },
+    "defend": {
+      "title": "Example: how to save it",
+      "body": [
+        "Now you defend, with Black. The pawn is two steps from queening and it is still a draw. But at each moment only one move saves it."
+      ],
+      "notes": [
+        "You have to go back. Where to?",
+        "Straight back, in front of the pawn. From there you can face the white king whichever side it comes up.",
+        "The white king came up to e6. How do you take the opposition?",
+        "Face to face, and White is to move. The white king cannot get any closer.",
+        "The pawn advances with check and you go back in front of it.",
+        "If the white king protects the pawn, you have no moves and are not in check: stalemate, a draw. If it does not, you take the pawn."
+      ],
+      "wrong": {
+        "0": "That loses: the white king comes up and takes the opposition, or the pawn gets through. Go straight back, in front of the pawn.",
+        "2": "That loses: the pawn advances and you have to let it through. Face the white king."
+      }
+    },
+    "contrastTurn": {
+      "title": "What if it is the other side's turn?",
+      "body": [
+        "This is the position from the opposition step, but now White is to move."
+      ],
+      "explain": "It is a draw. Now White has to step aside, and pushing the pawn does not help either. The black king does what you already know: in front of the pawn, then takes the opposition."
+    },
+    "contrastTempo": {
+      "title": "What if the pawn is one rank further back?",
+      "body": [
+        "White is to move here too, but the pawn is on d3 instead of d4."
+      ],
+      "explain": "White wins. The pawn goes to d4 and passes the turn to Black: that is the won position from before. This is why the pawn stays back, to keep a move in reserve."
+    },
+    "contrastRook": {
+      "title": "What if the pawn is on the edge?",
+      "body": [
+        "The kings face each other and Black is to move, as in the won position. But this is a rook's pawn: it stands on the a-file."
+      ],
+      "explain": "It is a draw, even though White has the opposition. There is no board on one side of the pawn, so the white king cannot go round. The black king gets into the corner and ends up stalemated."
+    },
+    "summary": {
+      "title": "The method in three questions",
+      "lead": "Before you move in a king and pawn endgame, ask yourself:",
+      "questions": [
+        "Is the pawn on the a-file or the h-file? If the defending king reaches the corner, it is a draw.",
+        "Can my king reach a key square? King first, then pawn.",
+        "If the kings face each other, whose turn is it? If it is mine, do I have a pawn move in reserve?"
+      ],
+      "defend": "If you are defending: stay in front of the pawn, go straight back and take the opposition as soon as the other king comes up."
+    }
+  },
+  "part": {
+    "baseline": "Starting point · {{n}} of {{total}}",
+    "practice": "Practice · {{n}} of {{total}}",
+    "test": "Test · {{n}} of {{total}}"
+  },
+  "intro": {
+    "baseline": "Answer what you think and play it out. There are no corrections or hints: we only want to know where you start from.",
+    "test": "Six positions you have not seen. No hints or corrections until the end."
+  },
+  "help": {
+    "full": "Full help: you see the key squares and the idea. If you go wrong, it is explained and you try again.",
+    "ask": "Hints only if you ask. If you go wrong, it is explained and you try again.",
+    "none": "No help. One mistake ends the exercise."
+  },
+  "answer": {
+    "turn": "{{color}} to move.",
+    "ask": "Does {{color}} win, or is it a draw?",
+    "win": "{{color}} wins",
+    "draw": "It is a draw",
+    "wrongWin": "It is not a draw: {{strong}} wins.",
+    "wrongDraw": "There is no win: it is a draw.",
+    "isWin": "{{strong}} wins.",
+    "isDraw": "It is a draw."
+  },
+  "prompt": {
+    "win": "You play {{learner}}. Take the pawn all the way to queen.",
+    "draw": "You play {{learner}}. Do not let the pawn queen: hold for {{n}} moves or reach a draw sooner.",
+    "held": "Held: {{done}} of {{n}}"
+  },
+  "idea": {
+    "win": {
+      "opposition": "Idea: take the opposition. Put your king opposite the other one, with one square in between.",
+      "key_square": "Idea: your king can step on a key square.",
+      "approach": "Idea: bring your king closer to the key squares before moving the pawn.",
+      "pawn": "Idea: now it is time to push the pawn, with your king guarding its path.",
+      "promote": "Idea: the pawn can queen now."
+    },
+    "draw": {
+      "opposition": "Idea: take the opposition. Put your king opposite the other one, with one square in between.",
+      "stay_in_front": "Idea: stay in front of the pawn, on its file.",
+      "corner": "Idea: this is a rook's pawn. Take your king towards the corner or shut the other king in on the edge.",
+      "approach": "Idea: bring your king closer to cover the key squares.",
+      "take_pawn": "Idea: the pawn is not protected."
+    }
+  },
+  "hint": {
+    "first": "Give me a hint",
+    "more": "Another hint",
+    "look": {
+      "win": "Look first at where your king wants to go, not the pawn.",
+      "draw": "Look at which squares the other king wants to reach and how to shut it out."
+    },
+    "squares": "The pawn's key squares are in green."
+  },
+  "why": {
+    "king_on_key": "The {{strong}} king is already on a key square.",
+    "has_opposition": "The kings face each other and {{weak}} is to move: that king has to step aside.",
+    "faces_opposition": "The kings face each other and {{strong}} is to move: that king has to step aside.",
+    "takes_opposition": "{{strong}} can take the opposition.",
+    "reaches_key": "The {{strong}} king reaches a key square in time.",
+    "defender_takes_opposition": "{{weak}} can take the opposition and shut the way.",
+    "straight_back": "The {{weak}} king stays in front of the pawn and can take the opposition when the other king comes up.",
+    "covers_key": "The {{weak}} king is in time to cover the key squares.",
+    "rook_corner": "This is a rook's pawn: the {{weak}} king reaches the corner, or shuts the other king in on the edge."
+  },
+  "mistake": {
+    "pawn_lost": "{{move}} leaves the pawn unprotected and it gets taken.",
+    "push_gave_opposition": "{{move}} pushes the pawn too early: the opponent plays {{reply}}, takes the opposition and your king no longer gets past.",
+    "push_early": "{{move}} pushes the pawn too early. The opponent answers {{reply}} and there is no win any more.",
+    "gave_opposition": "{{move}} lets the opponent take the opposition: after {{reply}} your king no longer gets past.",
+    "key_covered": "{{move}} is too late: the opponent plays {{reply}} and covers the key squares.",
+    "stalemate": "After {{move}} the other king has no moves and is not in check: stalemate, a draw.",
+    "minor_piece": "That piece alone cannot give mate. Promote to a queen or a rook.",
+    "repetition": "{{move}} repeats the position for the third time, which is a draw. The win is still there, but you have to make progress.",
+    "pawn_runs": "After {{move}} the opponent plays {{reply}}: the pawn advances and you can no longer stop it from queening.",
+    "left_corner": "After {{move}} the opponent plays {{reply}} and cuts you off from the corner.",
+    "defender_lost_opposition": "After {{move}} the opponent plays {{reply}} and takes the opposition. Now you have to step aside.",
+    "key_reached": "{{move}} lets the other king onto a key square: {{reply}}.",
+    "left_front": "After {{move}} the opponent plays {{reply}} and you are too late to shut the way."
+  },
+  "did": {
+    "opposition": "it takes the opposition",
+    "key_square": "it steps on a key square",
+    "stay_in_front": "it stays in front of the pawn",
+    "corner": "it keeps the way to the corner",
+    "approach": "it brings the king closer in time",
+    "pawn": "it pushes the pawn at the right moment",
+    "promote": "it queens",
+    "take_pawn": "it takes the pawn"
+  },
+  "tryAgain": "The position has not changed: try another move.",
+  "rightWas": "The move was {{move}}: {{idea}}.",
+  "solved": {
+    "promoted": "The pawn has queened. Solved.",
+    "held": "You held on. It is a draw.",
+    "stalemate": "Stalemate: a draw. Solved.",
+    "pawn_lost": "You took the pawn: a draw. Solved.",
+    "repetition": "The position came up three times: a draw. Solved."
+  },
+  "failed": "This one did not work out.",
+  "failedBy": {
+    "wrong_answer": "It was the other answer.",
+    "gave_up": "This was the answer:"
+  },
+  "reviewSolved": "Solved.",
+  "comesBack": "This idea comes back at the end of practice in two new positions: one with hints and one without help.",
+  "hintsUsed_one": "You used {{count}} hint.",
+  "hintsUsed_other": "You went as far as hint {{count}}.",
+  "noHints": "No hints used.",
+  "test": {
+    "waitTitle": "Your test is on {{date}}",
+    "waitBody": "You have finished the practice. Now let a few days pass: that way the test shows what has stayed with you and not what you have just read. It will be six new positions, without help, and you pass with {{pass}}. We will remind you in Today.",
+    "readyTitle": "You can take the test now",
+    "readyBody": "Six new positions, without help. You pass with {{pass}}. Do not review first: we want to see what has stayed with you.",
+    "start": "Take the test",
+    "passedTitle": "Test passed: {{solved}} of {{total}}",
+    "failedTitle": "Test: {{solved}} of {{total}}. Not yet.",
+    "passedBody_one": "You solved it {{count}} day after practising, on new positions and without help. What remains to be seen is whether it works in your games.",
+    "passedBody_other": "You solved it {{count}} days after practising, on new positions and without help. What remains to be seen is whether it works in your games.",
+    "failedBody_one": "We go back only to what failed, with new positions. After that there will be another test {{days}} days later.",
+    "failedBody_other": "We go back only to what failed, with new positions. After that there will be another test {{days}} days later.",
+    "before": "Before the lesson you solved {{solved}} of {{total}}.",
+    "review": "See the test positions"
+  },
+  "banner": {
+    "newTitle": "New lesson: king and pawn against king.",
+    "newBody": "Learn to tell whether it is won or drawn, and to play it. About 30 minutes, at your own pace.",
+    "newCta": "See the lesson",
+    "resumeTitle": "You have a lesson half done.",
+    "resumeBody": "King and pawn against king: pick up where you left off.",
+    "resumeCta": "Continue the lesson"
+  },
+  "errors": {
+    "request_failed": "Something went wrong. Try again.",
+    "lesson_not_found": "We could not find that lesson.",
+    "invalid_move": "That move is not legal.",
+    "item_not_open": "That exercise is no longer open. Reload the page.",
+    "test_too_soon": "It is not time for the test yet."
+  }
+}

@@ -171,6 +171,12 @@
         "title": "Revisa el mes con tu coach",
         "time": "Unos 5 minutos",
         "cta": "Hacer la revisión del mes"
+      },
+      "whyLesson": "Hace al menos una semana practicaste rey y peón contra rey. Hoy toca ver qué se te quedó: seis posiciones nuevas, sin ayuda.",
+      "lesson": {
+        "title": "Haz la prueba de tu lección",
+        "time": "Unos 10 minutos",
+        "cta": "Ir a la prueba"
       }
     },
     "otherWays": "Otras formas de entrenar",
@@ -185,6 +191,10 @@
     "exam": {
       "title": "Examen de nivel",
       "body": "Demuestra tu nivel en una sentada: tácticas largas, un final y una defensa contra Stockfish."
+    },
+    "kingPawn": {
+      "title": "Lección: rey y peón contra rey",
+      "body": "Oposición y casillas clave, de la explicación a una prueba días después."
     }
   }
 }
