@@ -124,6 +124,19 @@ describe("runEvaluation pipeline", () => {
     expect(quiet.evalEscalated).toBe(false);
   });
 
+  it("serves a slower forced mate cached as incorrect by the old rule as good", async () => {
+    const cache = new EvalCache(dir);
+    const metrics = new EvalMetrics(path.join(dir, "m-mate.json"));
+    const args = { fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", playedUci: "d2d4", referenceBestUci: null, engine: mockEngine(10), cache, metrics };
+    const { cacheKey } = await runEvaluation(args);
+    const old = cache.get("final", cacheKey);
+    const mate = (n) => ({ score: { cp: null, mate: n, numeric: 100_000 - n } });
+    cache.set("final", cacheKey, { ...old, status: "incorrect", best: mate(2), played: mate(3) });
+    expect((await runEvaluation(args)).status).toBe("verified_acceptable");
+    cache.set("final", cacheKey, { ...old, status: "incorrect", best: mate(2), played: old.played });
+    expect((await runEvaluation(args)).status).toBe("incorrect");
+  });
+
   it("49 cp escalates and uses deep for final classification", async () => {
     const cache = new EvalCache(dir);
     const metrics = new EvalMetrics(path.join(dir, "m2.json"));

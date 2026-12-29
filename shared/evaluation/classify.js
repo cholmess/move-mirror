@@ -15,11 +15,9 @@ export function isSuccessForAdaptive(status) {
   return status === "verified_best" || status === "verified_acceptable";
 }
 
+/** The best move mates by force and the played one does not, or the played one gets mated. A slower mate still wins. */
 export function worsensMateSequence(best, played) {
-  if (best.mate !== null && best.mate > 0) {
-    if (played.mate === null) return true;
-    if (played.mate > 0 && played.mate > best.mate) return true;
-  }
+  if (best.mate !== null && best.mate > 0 && played.mate === null) return true;
   if (played.mate !== null && played.mate < 0) return true;
   return false;
 }

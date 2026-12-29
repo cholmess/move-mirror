@@ -47,7 +47,10 @@ export async function runEvaluation({
   const cachedFinal = cache.getFinal(finalKeyInput);
   if (cachedFinal.entry) {
     metrics.recordHit();
-    return { ...cachedFinal.entry, cacheHit: true };
+    const entry = cachedFinal.entry;
+    // Verdicts cached before a slower forced mate counted as good; the engine numbers in them are still valid.
+    const slowerMate = entry.status === "incorrect" && entry.best?.score?.mate > 0 && entry.played?.score?.mate > 0;
+    return { ...entry, ...(slowerMate ? { status: "verified_acceptable", evalFinalStatus: "verified_acceptable" } : {}), cacheHit: true };
   }
   metrics.recordMiss();
 

@@ -1,3 +1,4 @@
+import { Chess } from "chess.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -98,6 +99,33 @@ describe("daily training service", () => {
     expect(first).toMatchObject({ status: "continue", replySan: "Kf1" });
     const second = await service.move(session.id, "e2c1");
     expect(second.status).toBe("correct");
+  });
+
+  it("checks a puzzle move that is not the line's with the engine before grading it", async () => {
+    // Answers per search: after the played move, after the puzzle's move, at the end of the line (opponent to move).
+    async function answer(scores) {
+      fs.rmSync(root, { recursive: true, force: true }); root = fs.mkdtempSync(path.join(os.tmpdir(), "daily-"));
+      const analyse = async () => {
+        clock += 40_000; // engine time, not thinking time
+        const cp = scores.shift();
+        return { lines: cp === undefined ? [] : [{ firstMoveUci: "a1a1", score: { cp, mate: null, numeric: cp } }] };
+      };
+      const service = makeService({ analyse });
+      let session = service.startSession(); let guard = 0;
+      while (!["mmfx02", "mmfx03", "mmfx04"].includes(session.current?.puzzleId) && guard++ < 20) { await service.reveal(session.id); session = service.next(session.id); }
+      const { puzzleId, fen } = session.current;
+      const solution = { mmfx02: "f6h5", mmfx03: "d2d5", mmfx04: "d4e2" }[puzzleId];
+      const other = new Chess(fen).moves({ verbose: true }).map((m) => m.lan).find((u) => u !== solution);
+      return service.move(session.id, other);
+    }
+    const good = await answer([-300, -310, -310]);
+    expect(good.status).toBe("correct");
+    expect(good.item.feedback).toMatchObject({ correct: true, alternative: true, grade: "easy", elapsedMs: 0 });
+    const bad = await answer([200, -310]);
+    expect(bad.item.feedback).toMatchObject({ correct: false, grade: "again" });
+    const unknown = await answer([]);
+    expect(unknown.status).toBe("unverified");
+    expect(unknown.item.feedback).toMatchObject({ unverified: true, grade: null });
   });
 
   it("reviews a fresh game: asks first, then reveals facts and records the cause", async () => {

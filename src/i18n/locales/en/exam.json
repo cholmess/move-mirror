@@ -80,11 +80,13 @@
   },
   "reply": "Good. The opponent replies {{move}}. Go on.",
   "thinking": "Stockfish is thinking…",
+  "checking": "Checking your move…",
   "tally": "Tactics missed: {{fails}} of {{allowed}} allowed.",
   "giveUp": "I don't see it",
   "reason": {
     "solved": "Solved.",
     "mate": "Solved: your move mates too.",
+    "alternative": "Solved: the engine confirms your move was just as good.",
     "wrong": "That was not the move.",
     "timeout": "Time ran out.",
     "gave_up": "You gave up on this one.",
@@ -112,6 +114,8 @@
     "review": "Review"
   },
   "errors": {
+    "move_unverified": "The engine could not check that move, so it does not count. Try again.",
+    "move_in_progress": "Wait: the engine is still checking your move.",
     "request_failed": "Something went wrong. Try again.",
     "engine_unavailable": "The engine is not available right now, and the exam needs it for the defence.",
     "no_puzzles": "There are not enough puzzles for this exam.",

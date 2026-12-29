@@ -78,6 +78,11 @@ describe("classifyEngineResult", () => {
     ).toBe("incorrect");
   });
 
+  it("slower forced mate → still good", () => {
+    const line = (mate: number) => ({ score: { cp: null, mate, numeric: 100_000 - mate }, pvUci: [], firstMoveUci: "a1a2" });
+    expect(classifyEngineResult({ ...baseInput, best: line(2), played: line(3), cpLoss: 1 })).toBe("verified_acceptable");
+  });
+
   it("null cpLoss → unverified", () => {
     expect(classifyEngineResult({ ...baseInput, cpLoss: null })).toBe("unverified");
   });
