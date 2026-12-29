@@ -1392,3 +1392,9 @@ select {
 .lesson-review { padding: 0; list-style: none; }
 .lesson-review li { display: grid; grid-template-columns: minmax(180px, 240px) 1fr; gap: 1rem; margin: 1rem 0; }
 @media (max-width: 700px) { .lesson-review li { grid-template-columns: 1fr; } }
+.lesson-counts { margin: .4rem 0; padding-left: 1.1rem; }
+.lesson-today { border-left: 3px solid var(--accent-dim); padding: .3rem .8rem; }
+.lesson-ideas { width: 100%; border-collapse: collapse; margin: .8rem 0; }
+.lesson-ideas th, .lesson-ideas td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--border); font-weight: 400; }
+.lesson-ideas thead th { color: var(--muted); }
+.lesson-ideas [data-passed="true"] td:last-child { color: var(--accent); }

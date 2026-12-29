@@ -8,9 +8,8 @@ import { judgeMoves, pliesToWin, probe, readKpk, squareIndex, squareName, tableM
 
 export const LESSON_RULES = Object.freeze({
   id: "opposition", version: "opposition-lesson-v1",
-  // The unaided test opens this many days after practice ends, always with positions the player has not had.
-  testAfterDays: 7,
-  testPass: 5,
+  // Rough minutes, to fit a day's part of the lesson into the day's training.
+  minutes: Object.freeze({ step: 1, exercise: 2 }),
   // A defence counts as held after this many own moves without losing the draw.
   holdMoves: 8,
   maxHint: 4,
@@ -135,6 +134,8 @@ function promotionPiece(k, m) {
 
 /* ---------- Exercises ---------- */
 
+export { seededRandom } from "./random.js";
+
 /** What the player has to do in each family of positions. */
 export const FAMILIES = Object.freeze({ attack: "win", hold: "draw", rook: "draw" });
 
@@ -198,12 +199,6 @@ export function familyPools() {
     if (f && (pliesToWin(k) > 0) === (FAMILIES[f] === "win")) out[f].after.push(k);
   }
   return (pools = out);
-}
-
-/** Small seeded generator, so a stored seed always gives the same choice. */
-export function seededRandom(seed) {
-  let a = seed >>> 0;
-  return () => { a = (a + 0x6d2b79f5) >>> 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
 }
 
 /**

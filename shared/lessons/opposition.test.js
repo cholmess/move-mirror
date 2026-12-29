@@ -47,7 +47,7 @@ describe("opposition lesson: what it claims", () => {
 
   it("every comment of a model line has its moment", () => {
     for (const lang of ["es", "en", "de"]) {
-      const { steps } = JSON.parse(readFileSync(new URL(`../../src/i18n/locales/${lang}/lessons.json`, import.meta.url), "utf8"));
+      const { steps } = JSON.parse(readFileSync(new URL(`../../src/i18n/locales/${lang}/lessons.json`, import.meta.url), "utf8")).opposition;
       for (const step of LEARN_STEPS.filter((s) => s.notes)) {
         expect(steps[step.id].notes).toHaveLength(step.notes.length);
         expect(Object.keys(steps[step.id].wrong)).toEqual(Object.keys(step.asks));

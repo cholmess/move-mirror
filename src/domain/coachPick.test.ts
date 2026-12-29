@@ -30,11 +30,22 @@ describe("chooseCoachPick", () => {
     expect(chooseCoachPick({ ...fresh, format: { calcFirst: false }, calc: { done: 0, target: 2, today: false } })).toBe("daily");
   });
   it("puts a lesson's test first once it is due, after a session in progress and the monthly review", () => {
-    const fresh = { session: null, finishedToday: false, pendingReviews: 0, lessons: [{ testReady: true }] };
+    const fresh = { session: null, finishedToday: false, pendingReviews: 0, lessonToday: { kind: "test" as const, started: false, done: false } };
     expect(chooseCoachPick(fresh)).toBe("lesson");
-    expect(chooseCoachPick({ ...fresh, lessons: [{ testReady: false }] })).toBe("daily");
+    expect(chooseCoachPick({ ...fresh, lessonToday: null })).toBe("daily");
     expect(chooseCoachPick({ ...fresh, cycle: { reviewDue: true } })).toBe("monthly");
     expect(chooseCoachPick({ ...fresh, session: { finishedAt: null } })).toBe("resume");
+  });
+  it("puts a lesson part before the cards, never on top of a full day", () => {
+    const part = { kind: "continue" as const, started: false, done: false };
+    const fresh = { session: null, finishedToday: false, pendingReviews: 0, format: { calcFirst: true }, calc: { done: 0, target: 3, today: false }, lessonToday: part };
+    expect(chooseCoachPick(fresh)).toBe("lesson");
+    expect(chooseCoachPick({ ...fresh, finishedToday: true, calc: { done: 3, target: 3, today: false } })).toBe("done");
+    expect(chooseCoachPick({ ...fresh, calc: { done: 1, target: 3, today: true } })).toBe("daily");
+    // Begun and left half way: finish it. Finished for today: the cards, and no long calculation on top.
+    expect(chooseCoachPick({ ...fresh, finishedToday: true, lessonToday: { ...part, started: true } })).toBe("lesson");
+    expect(chooseCoachPick({ ...fresh, lessonToday: { ...part, started: true, done: true } })).toBe("daily");
+    expect(chooseCoachPick({ ...fresh, finishedToday: true, lessonToday: { ...part, started: true, done: true } })).toBe("done");
   });
   it("puts the monthly review of the study cycle first, after a session in progress", () => {
     const fresh = { session: null, finishedToday: false, pendingReviews: 1, format: { calcFirst: true }, calc: { done: 0, target: 3, today: false } };

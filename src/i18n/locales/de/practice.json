@@ -172,11 +172,27 @@
         "time": "Etwa 5 Minuten",
         "cta": "Monatsrückschau machen"
       },
-      "whyLesson": "Vor mindestens einer Woche hast du König und Bauer gegen König geübt. Heute zeigt sich, was hängen geblieben ist: sechs neue Stellungen ohne Hilfe.",
       "lesson": {
-        "title": "Mach den Test zu deiner Lektion",
-        "time": "Etwa 10 Minuten",
-        "cta": "Zum Test"
+        "title": {
+          "new": "Neue Lektion: {{name}}",
+          "continue": "Setz deine Lektion fort: {{name}}",
+          "test": "Mach den Test: {{name}}"
+        },
+        "why": {
+          "pieces": "In deinen Partien der letzten 4 Wochen hast du {{count}}-mal eine Figur verloren oder eine Gelegenheit ausgelassen. Mehr Übungen erklären das nicht, diese Lektion schon. Sie ersetzt einen Teil deiner heutigen Einheit.",
+          "basics": "Wir kennen deine Partien noch nicht gut. Darum beginnen wir mit dem, was die meisten Partien entscheidet: keine Figuren verschenken. Die Lektion ersetzt einen Teil deiner heutigen Einheit.",
+          "endgames": "Das ist die Grundlage der Bauernendspiele. Die Lektion ersetzt einen Teil deiner heutigen Einheit.",
+          "continue": "Wir machen da weiter, wo du aufgehört hast. Die Lektion ersetzt einen Teil deiner heutigen Einheit.",
+          "test": "Du hast vor mindestens einer Woche geübt. Heute zeigt sich, was hängen geblieben ist, mit neuen Stellungen und ohne Hilfe."
+        },
+        "cta": {
+          "new": "Lektion beginnen",
+          "continue": "Lektion fortsetzen",
+          "test": "Zum Test"
+        },
+        "time": "Etwa {{minutes}} Minuten",
+        "cards": "Danach weniger Karten: etwa {{minutes}} Minuten",
+        "shorter": "Heute kürzer, weil du schon an deiner Lektion gearbeitet hast"
       }
     },
     "otherWays": "Weitere Trainingsarten",
@@ -195,6 +211,10 @@
     "kingPawn": {
       "title": "Lektion: König und Bauer gegen König",
       "body": "Opposition und Schlüsselfelder, von der Erklärung bis zu einem Test Tage später."
+    },
+    "material": {
+      "title": "Lektion: keine Figuren hängen lassen",
+      "body": "Drei Fragen vor jedem Zug, von der Erklärung bis zu einem Test Tage später."
     }
   }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { fetchWeeklyPlan, type TrainingFormat, type WeeklyPlan } from "../api/dailyClient";
+import { fetchWeeklyPlan, type LessonNow, type TrainingFormat, type WeeklyPlan } from "../api/dailyClient";
 
 /** The mix of the week for the player's level: how the time splits, and why (shared/coach/format.js). */
 export function TrainingMix({ format }: { format: TrainingFormat }) {
@@ -23,6 +23,24 @@ export function TrainingMix({ format }: { format: TrainingFormat }) {
   </div>;
 }
 
+/** What the lessons' own tests show, apart from the rates that come from real games. */
+function LessonsInPlan({ lessons }: { lessons: LessonNow[] }) {
+  const { t, i18n } = useTranslation(["daily", "lessons"]);
+  const begun = lessons.filter((l) => l.phase !== "start");
+  if (!begun.length) return null;
+  const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(i18n.language, { day: "numeric", month: "long" }) : "");
+  return <div data-testid="coach-plan-lessons">
+    <h3>{t("plan.lessons.title")}</h3>
+    <ul className="small">{begun.map((l) => {
+      const name = t(`lessons:${l.id}.short`); const passed = l.ideas.filter((i) => i.passedAt);
+      const state = l.phase === "passed" ? t("plan.lessons.done", { name, date: day(l.passedAt) }) : l.testReady || l.phase === "test" ? t("plan.lessons.ready", { name })
+        : l.phase === "waiting" ? t("plan.lessons.wait", { name, date: day(l.testDueAt) }) : t("plan.lessons.start", { name });
+      return <li key={l.id}><Link to={`/lessons/${l.id}`}>{state.charAt(0).toUpperCase() + state.slice(1)}</Link>{l.phase !== "passed" && passed.length > 0 && <> {t("plan.lessons.ideas", { ideas: passed.map((i) => t(`lessons:${l.id}.ideas.${i.id}`)).join("; ") })}</>}</li>;
+    })}</ul>
+    <p className="muted small">{t("plan.lessons.note")}</p>
+  </div>;
+}
+
 /** The coach's week: one focus, its drills, the commitments and whether the focus is going down in real games. */
 export function CoachWeekPlan({ onStart, busy }: { onStart: () => void; busy?: boolean }) {
   const { t } = useTranslation("daily");
@@ -32,6 +50,7 @@ export function CoachWeekPlan({ onStart, busy }: { onStart: () => void; busy?: b
   if (!plan.focus) return <section className="card coach-plan" data-testid="coach-plan">
     <h2>{t("plan.title")}</h2>
     <p className="muted">{t("plan.noFocus")}</p>
+    <LessonsInPlan lessons={plan.lessons?.all ?? []} />
     {plan.format && <TrainingMix format={plan.format} />}
   </section>;
   const focusName = t(`patterns:catalog.${plan.focus.patternId}.title`);
@@ -63,6 +82,7 @@ export function CoachWeekPlan({ onStart, busy }: { onStart: () => void; busy?: b
       </table>
     </div>}
 
+    <LessonsInPlan lessons={plan.lessons?.all ?? []} />
     {plan.format && <TrainingMix format={plan.format} />}
 
     <h3>{t("plan.commitTitle")}</h3>

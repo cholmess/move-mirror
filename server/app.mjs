@@ -59,6 +59,8 @@ import { createAnnotationRouter } from "./annotation/routes.mjs";
 import { createExamService } from "./exam/service.mjs";
 import { createExamRouter } from "./exam/routes.mjs";
 import { createLessonService } from "./lessons/service.mjs";
+import { oppositionLesson } from "./lessons/opposition.mjs";
+import { createMaterialLesson } from "./lessons/material.mjs";
 import { createLessonRouter } from "./lessons/routes.mjs";
 import { createSeenRegister } from "./positions/seen.mjs";
 import { createPositionsRouter } from "./positions/routes.mjs";
@@ -656,8 +658,11 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
         : null,
     });
     const handleExam = createExamRouter(examService);
-    // Complete lessons, also kept in the daily store. Results come from an exact solver, not from the engine.
-    const lessonService = createLessonService({ store: dailyStore, record });
+    // Complete lessons, also kept in the daily store. Results come from an exact solver or from positions checked beforehand.
+    const lessonService = createLessonService({
+      store: dailyStore, record,
+      lessons: [createMaterialLesson({ ownRows: () => patternService.decisionRows(), recent: () => seen.recent() }), oppositionLesson],
+    });
     lessonsRef = lessonService;
     const handleLessons = createLessonRouter(lessonService);
 

@@ -23,9 +23,196 @@
       "Drei Stellungen, um zu sehen, wo du stehst. Fehler sind hier normal.",
       "Die Idee erklärt, zwei Beispiele Schritt für Schritt und drei fast gleiche Stellungen, in denen sich die Idee ändert.",
       "Acht Übungen: erst mit voller Hilfe, dann mit Hinweisen auf Wunsch und am Ende ohne.",
-      "Ein Test ohne Hilfe mit neuen Stellungen nach {{days}} Tagen."
+      "Ein Test ohne Hilfe mit neuen Stellungen nach {{days}} Tagen. Jede Idee wird einzeln bestanden."
     ],
-    "time": "Etwa 30 Minuten ohne den Test. Du kannst jederzeit aufhören, dein Stand wird gespeichert. Hier schätzt keine Engine: Das Ergebnis jeder Stellung ist vollständig berechnet."
+    "time": "Etwa 30 Minuten ohne den Test. Du kannst jederzeit aufhören, dein Stand wird gespeichert. Hier schätzt keine Engine: Das Ergebnis jeder Stellung ist vollständig berechnet.",
+    "steps": {
+      "keySquares": {
+        "title": "Die Schlüsselfelder",
+        "body": [
+          "Bei König und Bauer gegen König kommt es nicht darauf an, mit dem Bauern loszulaufen, sondern darauf, wohin dein König kommt.",
+          "Jeder Bauer hat Schlüsselfelder. Betritt dein König eines davon, wandelt sich der Bauer um, egal wer am Zug ist. Kommt er nie hin, ist es remis.",
+          "Solange der Bauer die Brettmitte nicht überschritten hat, sind es drei: zwei Reihen vor dem Bauern, auf seiner Linie und den beiden daneben. Steht der Bauer auf der fünften Reihe, zählen auch die drei Felder der Reihe direkt vor ihm."
+        ],
+        "ask": "Der Bauer steht auf d4. Tippe seine drei Schlüsselfelder an.",
+        "found": "Genau: c6, d6 und e6. Dorthin will dein König, vor den Bauern und nicht dahinter.",
+        "wrong": "{{square}} ist es nicht. Zähle zwei Reihen vor dem Bauern."
+      },
+      "opposition": {
+        "title": "Die Opposition",
+        "body": [
+          "Der andere König kennt diese Felder auch und stellt sich in den Weg. Um vorbeizukommen, brauchst du die Opposition.",
+          "Opposition heißt: Die Könige stehen sich mit genau einem Feld dazwischen gegenüber. Sie hat, wer NICHT ziehen muss: Der andere muss ausweichen und den Weg freigeben."
+        ],
+        "ask": "Schwarz ist am Zug. Wer hat die Opposition?",
+        "options": {
+          "white": "Der weiße König",
+          "black": "Der schwarze König"
+        },
+        "explain": "Weiß hat sie, weil Schwarz ziehen muss. Geht der schwarze König zur einen Seite, kommt der weiße auf der anderen zu einem Schlüsselfeld. Ziehen zu müssen ist hier ein Problem."
+      },
+      "attack": {
+        "title": "Beispiel: So wird gewonnen",
+        "body": [
+          "Weiß ist am Zug und gewinnt. In den wichtigen Momenten ziehst du."
+        ],
+        "notes": [
+          "Dein König steht auf e4, die Schlüsselfelder sind grün. Welcher Zug nimmt die Opposition?",
+          "Die Könige stehen sich gegenüber und Schwarz ist am Zug: Der schwarze König muss ausweichen.",
+          "Der schwarze König ging nach e7 und gab die andere Seite frei. Geh auf ein Schlüsselfeld.",
+          "König auf c6, ein Schlüsselfeld. Ab hier ist es gewonnen, egal was Schwarz spielt. Der Bauer hat sich noch gar nicht bewegt.",
+          "Wieder stehen sie sich gegenüber, und wieder muss Schwarz ausweichen.",
+          "Von e7 aus schützt dein König den ganzen Weg des Bauern. Jetzt darf der Bauer laufen.",
+          "Der Bauer wandelt sich um. Die Reihenfolge: erst der König, dann der Bauer."
+        ],
+        "wrong": {
+          "0": "Dieser Zug reicht nur zum Remis: Der schwarze König stellt sich davor. Suche einen Weg, dem schwarzen König mit einem Feld dazwischen gegenüberzustehen.",
+          "2": "Damit ist der Gewinn weg. Der schwarze König hat die Seite der c-Linie freigegeben: Geh dort vorbei."
+        }
+      },
+      "defend": {
+        "title": "Beispiel: So wird gerettet",
+        "body": [
+          "Jetzt verteidigst du mit Schwarz. Der Bauer ist zwei Schritte vor der Umwandlung, und trotzdem ist es remis. Aber jedes Mal rettet nur ein einziger Zug."
+        ],
+        "notes": [
+          "Du musst zurück. Wohin?",
+          "Gerade zurück, vor den Bauern. Von dort kannst du dem weißen König gegenübertreten, egal auf welcher Seite er kommt.",
+          "Der weiße König kam nach e6. Wie nimmst du die Opposition?",
+          "Gegenüber, und Weiß ist am Zug. Näher kommt der weiße König nicht.",
+          "Der Bauer zieht mit Schach vor, und du gehst wieder vor ihn.",
+          "Deckt der weiße König den Bauern, hast du keinen Zug und stehst nicht im Schach: Patt, remis. Deckt er ihn nicht, schlägst du den Bauern."
+        ],
+        "wrong": {
+          "0": "Das verliert: Der weiße König kommt vor und nimmt selbst die Opposition, oder der Bauer kommt durch. Geh gerade zurück, vor den Bauern.",
+          "2": "Das verliert: Der Bauer zieht vor und du musst ihn durchlassen. Stell dich dem weißen König gegenüber."
+        }
+      },
+      "contrastTurn": {
+        "title": "Und wenn der andere am Zug ist?",
+        "body": [
+          "Das ist die Stellung aus dem Schritt zur Opposition, aber jetzt ist Weiß am Zug."
+        ],
+        "explain": "Es ist remis. Jetzt muss Weiß ausweichen, und den Bauern vorzuziehen hilft auch nicht. Der schwarze König macht, was du schon kennst: vor den Bauern und dann die Opposition nehmen."
+      },
+      "contrastTempo": {
+        "title": "Und wenn der Bauer eine Reihe weiter hinten steht?",
+        "body": [
+          "Auch hier ist Weiß am Zug, aber der Bauer steht auf d3 statt auf d4."
+        ],
+        "explain": "Weiß gewinnt. Der Bauer zieht nach d4 und gibt den Zug an Schwarz weiter: Das ist die gewonnene Stellung von vorhin. Darum bleibt der Bauer zurück, um einen Zug in Reserve zu haben."
+      },
+      "contrastRook": {
+        "title": "Und wenn der Bauer am Rand steht?",
+        "body": [
+          "Die Könige stehen sich gegenüber und Schwarz ist am Zug, wie in der gewonnenen Stellung. Aber es ist ein Randbauer: Er steht auf der a-Linie."
+        ],
+        "explain": "Es ist remis, obwohl Weiß die Opposition hat. Auf einer Seite des Bauern ist kein Brett mehr, also kann der weiße König ihn nicht umgehen. Der schwarze König geht in die Ecke und wird patt gesetzt."
+      },
+      "summary": {
+        "title": "Die Methode in drei Fragen",
+        "lead": "Frag dich vor deinem Zug im Endspiel mit König und Bauer:",
+        "questions": [
+          "Steht der Bauer auf der a- oder h-Linie? Erreicht der verteidigende König die Ecke, ist es remis.",
+          "Kann mein König ein Schlüsselfeld erreichen? Erst der König, dann der Bauer.",
+          "Wenn sich die Könige gegenüberstehen: Wer ist am Zug? Wenn ich es bin, habe ich noch einen Bauernzug in Reserve?"
+        ],
+        "defend": "Wenn du verteidigst: Bleib vor dem Bauern, geh gerade zurück und nimm die Opposition, sobald der andere König vorkommt."
+      }
+    },
+    "answer": {
+      "turn": "{{color}} ist am Zug.",
+      "ask": "Gewinnt {{color}}, oder ist es remis?",
+      "win": "{{color}} gewinnt",
+      "draw": "Es ist remis",
+      "wrongWin": "Es ist nicht remis: {{strong}} gewinnt.",
+      "wrongDraw": "Es gibt keinen Gewinn: Es ist remis.",
+      "isWin": "{{strong}} gewinnt.",
+      "isDraw": "Es ist remis."
+    },
+    "prompt": {
+      "win": "Du spielst {{learner}}. Bring den Bauern bis zur Umwandlung.",
+      "draw": "Du spielst {{learner}}. Lass den Bauern nicht zur Umwandlung kommen: Halte {{n}} Züge durch oder erreiche vorher das Remis.",
+      "held": "Gehalten: {{done}} von {{n}}"
+    },
+    "idea": {
+      "win": {
+        "opposition": "Idee: Nimm die Opposition. Stell deinen König dem anderen gegenüber, mit einem Feld dazwischen.",
+        "key_square": "Idee: Dein König kann auf ein Schlüsselfeld gehen.",
+        "approach": "Idee: Bring deinen König näher an die Schlüsselfelder, bevor du den Bauern ziehst.",
+        "pawn": "Idee: Jetzt zieht der Bauer vor, und dein König schützt seinen Weg.",
+        "promote": "Idee: Der Bauer kann sich jetzt umwandeln."
+      },
+      "draw": {
+        "opposition": "Idee: Nimm die Opposition. Stell deinen König dem anderen gegenüber, mit einem Feld dazwischen.",
+        "stay_in_front": "Idee: Bleib vor dem Bauern, auf seiner Linie.",
+        "corner": "Idee: Es ist ein Randbauer. Geh mit deinem König Richtung Ecke oder sperr den anderen König am Rand ein.",
+        "approach": "Idee: Bring deinen König näher, um die Schlüsselfelder zu decken.",
+        "take_pawn": "Idee: Der Bauer ist ungedeckt."
+      }
+    },
+    "why": {
+      "king_on_key": "Der König von {{strong}} steht schon auf einem Schlüsselfeld.",
+      "has_opposition": "Die Könige stehen sich gegenüber und {{weak}} ist am Zug: Dieser König muss ausweichen.",
+      "faces_opposition": "Die Könige stehen sich gegenüber und {{strong}} ist am Zug: Dieser König muss ausweichen.",
+      "takes_opposition": "{{strong}} kann die Opposition nehmen.",
+      "reaches_key": "Der König von {{strong}} erreicht rechtzeitig ein Schlüsselfeld.",
+      "defender_takes_opposition": "{{weak}} kann die Opposition nehmen und den Weg versperren.",
+      "straight_back": "Der König von {{weak}} bleibt vor dem Bauern und kann die Opposition nehmen, wenn der andere vorkommt.",
+      "covers_key": "Der König von {{weak}} deckt die Schlüsselfelder rechtzeitig.",
+      "rook_corner": "Es ist ein Randbauer: Der König von {{weak}} erreicht die Ecke oder sperrt den anderen König am Rand ein."
+    },
+    "mistake": {
+      "pawn_lost": "{{move}} lässt den Bauern ungedeckt, und er wird geschlagen.",
+      "push_gave_opposition": "{{move}} zieht den Bauern zu früh vor: Der Gegner spielt {{reply}}, nimmt die Opposition, und dein König kommt nicht mehr vorbei.",
+      "push_early": "{{move}} zieht den Bauern zu früh vor. Der Gegner antwortet {{reply}}, und der Gewinn ist weg.",
+      "gave_opposition": "{{move}} überlässt dem Gegner die Opposition: Nach {{reply}} kommt dein König nicht mehr vorbei.",
+      "key_covered": "{{move}} kommt zu spät: Der Gegner spielt {{reply}} und deckt die Schlüsselfelder.",
+      "stalemate": "Nach {{move}} hat der andere König keinen Zug und steht nicht im Schach: Patt, remis.",
+      "minor_piece": "Mit dieser Figur allein kann man nicht mattsetzen. Wandle in Dame oder Turm um.",
+      "repetition": "Mit {{move}} steht die Stellung zum dritten Mal da, das ist remis. Der Gewinn ist noch möglich, aber du musst vorankommen.",
+      "pawn_runs": "Nach {{move}} spielt der Gegner {{reply}}: Der Bauer zieht vor, und du kannst die Umwandlung nicht mehr verhindern.",
+      "left_corner": "Nach {{move}} spielt der Gegner {{reply}} und schneidet dir den Weg zur Ecke ab.",
+      "defender_lost_opposition": "Nach {{move}} spielt der Gegner {{reply}} und nimmt die Opposition. Jetzt musst du ausweichen.",
+      "key_reached": "{{move}} lässt den anderen König auf ein Schlüsselfeld: {{reply}}.",
+      "left_front": "Nach {{move}} spielt der Gegner {{reply}}, und du kannst den Weg nicht mehr versperren."
+    },
+    "did": {
+      "opposition": "Er nimmt die Opposition",
+      "key_square": "Er geht auf ein Schlüsselfeld",
+      "stay_in_front": "Er bleibt vor dem Bauern",
+      "corner": "Er hält den Weg zur Ecke offen",
+      "approach": "Er bringt den König rechtzeitig näher",
+      "pawn": "Er zieht den Bauern im richtigen Moment vor",
+      "promote": "Er wandelt den Bauern um",
+      "take_pawn": "Er schlägt den Bauern"
+    },
+    "solved": {
+      "promoted": "Der Bauer ist umgewandelt. Gelöst.",
+      "held": "Du hast gehalten. Es ist remis.",
+      "stalemate": "Patt: remis. Gelöst.",
+      "pawn_lost": "Bauer geschlagen: remis. Gelöst.",
+      "repetition": "Die Stellung stand dreimal da: remis. Gelöst."
+    },
+    "failedBy": {
+      "wrong_answer": "Es war die andere Antwort.",
+      "gave_up": "Das war die Antwort:"
+    },
+    "hint": {
+      "look": {
+        "win": "Schau zuerst, wohin dein König will, nicht der Bauer.",
+        "draw": "Schau, welche Felder der andere König erreichen will und wie du ihm den Weg versperrst."
+      },
+      "squares": "Die Schlüsselfelder des Bauern sind grün."
+    },
+    "helpFull": "Volle Hilfe: Du siehst die Schlüsselfelder und die Idee. Bei einem Fehler gibt es eine Erklärung und einen neuen Versuch.",
+    "also": "Das gewinnt auch. Wir machen mit dem Zug aus dem Beispiel weiter.",
+    "short": "König und Bauer gegen König",
+    "ideas": {
+      "attack": "Gewinnen mit dem König voran",
+      "hold": "Verteidigen vor dem Bauern",
+      "rook": "Verteidigen gegen einen Randbauern"
+    }
   },
   "learn": {
     "count": "Schritt {{n}} von {{total}}",
@@ -41,104 +228,9 @@
     "squaresLeft": "{{n}} von {{total}} gefunden",
     "right": "Richtig.",
     "notQuite": "Das ist es nicht.",
-    "also": "Das gewinnt auch. Wir machen mit dem Zug aus dem Beispiel weiter.",
     "prevMove": "Voriger Zug",
     "nextMove": "Nächster Zug",
     "showMove": "Zug zeigen"
-  },
-  "steps": {
-    "keySquares": {
-      "title": "Die Schlüsselfelder",
-      "body": [
-        "Bei König und Bauer gegen König kommt es nicht darauf an, mit dem Bauern loszulaufen, sondern darauf, wohin dein König kommt.",
-        "Jeder Bauer hat Schlüsselfelder. Betritt dein König eines davon, wandelt sich der Bauer um, egal wer am Zug ist. Kommt er nie hin, ist es remis.",
-        "Solange der Bauer die Brettmitte nicht überschritten hat, sind es drei: zwei Reihen vor dem Bauern, auf seiner Linie und den beiden daneben. Steht der Bauer auf der fünften Reihe, zählen auch die drei Felder der Reihe direkt vor ihm."
-      ],
-      "ask": "Der Bauer steht auf d4. Tippe seine drei Schlüsselfelder an.",
-      "found": "Genau: c6, d6 und e6. Dorthin will dein König, vor den Bauern und nicht dahinter.",
-      "wrong": "{{square}} ist es nicht. Zähle zwei Reihen vor dem Bauern."
-    },
-    "opposition": {
-      "title": "Die Opposition",
-      "body": [
-        "Der andere König kennt diese Felder auch und stellt sich in den Weg. Um vorbeizukommen, brauchst du die Opposition.",
-        "Opposition heißt: Die Könige stehen sich mit genau einem Feld dazwischen gegenüber. Sie hat, wer NICHT ziehen muss: Der andere muss ausweichen und den Weg freigeben."
-      ],
-      "ask": "Schwarz ist am Zug. Wer hat die Opposition?",
-      "options": {
-        "white": "Der weiße König",
-        "black": "Der schwarze König"
-      },
-      "explain": "Weiß hat sie, weil Schwarz ziehen muss. Geht der schwarze König zur einen Seite, kommt der weiße auf der anderen zu einem Schlüsselfeld. Ziehen zu müssen ist hier ein Problem."
-    },
-    "attack": {
-      "title": "Beispiel: So wird gewonnen",
-      "body": [
-        "Weiß ist am Zug und gewinnt. In den wichtigen Momenten ziehst du."
-      ],
-      "notes": [
-        "Dein König steht auf e4, die Schlüsselfelder sind grün. Welcher Zug nimmt die Opposition?",
-        "Die Könige stehen sich gegenüber und Schwarz ist am Zug: Der schwarze König muss ausweichen.",
-        "Der schwarze König ging nach e7 und gab die andere Seite frei. Geh auf ein Schlüsselfeld.",
-        "König auf c6, ein Schlüsselfeld. Ab hier ist es gewonnen, egal was Schwarz spielt. Der Bauer hat sich noch gar nicht bewegt.",
-        "Wieder stehen sie sich gegenüber, und wieder muss Schwarz ausweichen.",
-        "Von e7 aus schützt dein König den ganzen Weg des Bauern. Jetzt darf der Bauer laufen.",
-        "Der Bauer wandelt sich um. Die Reihenfolge: erst der König, dann der Bauer."
-      ],
-      "wrong": {
-        "0": "Dieser Zug reicht nur zum Remis: Der schwarze König stellt sich davor. Suche einen Weg, dem schwarzen König mit einem Feld dazwischen gegenüberzustehen.",
-        "2": "Damit ist der Gewinn weg. Der schwarze König hat die Seite der c-Linie freigegeben: Geh dort vorbei."
-      }
-    },
-    "defend": {
-      "title": "Beispiel: So wird gerettet",
-      "body": [
-        "Jetzt verteidigst du mit Schwarz. Der Bauer ist zwei Schritte vor der Umwandlung, und trotzdem ist es remis. Aber jedes Mal rettet nur ein einziger Zug."
-      ],
-      "notes": [
-        "Du musst zurück. Wohin?",
-        "Gerade zurück, vor den Bauern. Von dort kannst du dem weißen König gegenübertreten, egal auf welcher Seite er kommt.",
-        "Der weiße König kam nach e6. Wie nimmst du die Opposition?",
-        "Gegenüber, und Weiß ist am Zug. Näher kommt der weiße König nicht.",
-        "Der Bauer zieht mit Schach vor, und du gehst wieder vor ihn.",
-        "Deckt der weiße König den Bauern, hast du keinen Zug und stehst nicht im Schach: Patt, remis. Deckt er ihn nicht, schlägst du den Bauern."
-      ],
-      "wrong": {
-        "0": "Das verliert: Der weiße König kommt vor und nimmt selbst die Opposition, oder der Bauer kommt durch. Geh gerade zurück, vor den Bauern.",
-        "2": "Das verliert: Der Bauer zieht vor und du musst ihn durchlassen. Stell dich dem weißen König gegenüber."
-      }
-    },
-    "contrastTurn": {
-      "title": "Und wenn der andere am Zug ist?",
-      "body": [
-        "Das ist die Stellung aus dem Schritt zur Opposition, aber jetzt ist Weiß am Zug."
-      ],
-      "explain": "Es ist remis. Jetzt muss Weiß ausweichen, und den Bauern vorzuziehen hilft auch nicht. Der schwarze König macht, was du schon kennst: vor den Bauern und dann die Opposition nehmen."
-    },
-    "contrastTempo": {
-      "title": "Und wenn der Bauer eine Reihe weiter hinten steht?",
-      "body": [
-        "Auch hier ist Weiß am Zug, aber der Bauer steht auf d3 statt auf d4."
-      ],
-      "explain": "Weiß gewinnt. Der Bauer zieht nach d4 und gibt den Zug an Schwarz weiter: Das ist die gewonnene Stellung von vorhin. Darum bleibt der Bauer zurück, um einen Zug in Reserve zu haben."
-    },
-    "contrastRook": {
-      "title": "Und wenn der Bauer am Rand steht?",
-      "body": [
-        "Die Könige stehen sich gegenüber und Schwarz ist am Zug, wie in der gewonnenen Stellung. Aber es ist ein Randbauer: Er steht auf der a-Linie."
-      ],
-      "explain": "Es ist remis, obwohl Weiß die Opposition hat. Auf einer Seite des Bauern ist kein Brett mehr, also kann der weiße König ihn nicht umgehen. Der schwarze König geht in die Ecke und wird patt gesetzt."
-    },
-    "summary": {
-      "title": "Die Methode in drei Fragen",
-      "lead": "Frag dich vor deinem Zug im Endspiel mit König und Bauer:",
-      "questions": [
-        "Steht der Bauer auf der a- oder h-Linie? Erreicht der verteidigende König die Ecke, ist es remis.",
-        "Kann mein König ein Schlüsselfeld erreichen? Erst der König, dann der Bauer.",
-        "Wenn sich die Könige gegenüberstehen: Wer ist am Zug? Wenn ich es bin, habe ich noch einen Bauernzug in Reserve?"
-      ],
-      "defend": "Wenn du verteidigst: Bleib vor dem Bauern, geh gerade zurück und nimm die Opposition, sobald der andere König vorkommt."
-    }
   },
   "part": {
     "baseline": "Ausgangspunkt · {{n}} von {{total}}",
@@ -147,130 +239,46 @@
   },
   "intro": {
     "baseline": "Antworte, was du denkst, und spiel es aus. Es gibt keine Korrekturen und keine Hinweise: Wir wollen nur wissen, wo du stehst.",
-    "test": "Sechs Stellungen, die du noch nicht gesehen hast. Keine Hinweise und Korrekturen bis zum Ende."
+    "test": "Stellungen, die du noch nicht gesehen hast. Keine Hinweise und Korrekturen bis zum Ende."
   },
   "help": {
-    "full": "Volle Hilfe: Du siehst die Schlüsselfelder und die Idee. Bei einem Fehler gibt es eine Erklärung und einen neuen Versuch.",
     "ask": "Hinweise nur auf Wunsch. Bei einem Fehler gibt es eine Erklärung und einen neuen Versuch.",
     "none": "Ohne Hilfe. Ein Fehler beendet die Übung."
   },
-  "answer": {
-    "turn": "{{color}} ist am Zug.",
-    "ask": "Gewinnt {{color}}, oder ist es remis?",
-    "win": "{{color}} gewinnt",
-    "draw": "Es ist remis",
-    "wrongWin": "Es ist nicht remis: {{strong}} gewinnt.",
-    "wrongDraw": "Es gibt keinen Gewinn: Es ist remis.",
-    "isWin": "{{strong}} gewinnt.",
-    "isDraw": "Es ist remis."
-  },
-  "prompt": {
-    "win": "Du spielst {{learner}}. Bring den Bauern bis zur Umwandlung.",
-    "draw": "Du spielst {{learner}}. Lass den Bauern nicht zur Umwandlung kommen: Halte {{n}} Züge durch oder erreiche vorher das Remis.",
-    "held": "Gehalten: {{done}} von {{n}}"
-  },
-  "idea": {
-    "win": {
-      "opposition": "Idee: Nimm die Opposition. Stell deinen König dem anderen gegenüber, mit einem Feld dazwischen.",
-      "key_square": "Idee: Dein König kann auf ein Schlüsselfeld gehen.",
-      "approach": "Idee: Bring deinen König näher an die Schlüsselfelder, bevor du den Bauern ziehst.",
-      "pawn": "Idee: Jetzt zieht der Bauer vor, und dein König schützt seinen Weg.",
-      "promote": "Idee: Der Bauer kann sich jetzt umwandeln."
-    },
-    "draw": {
-      "opposition": "Idee: Nimm die Opposition. Stell deinen König dem anderen gegenüber, mit einem Feld dazwischen.",
-      "stay_in_front": "Idee: Bleib vor dem Bauern, auf seiner Linie.",
-      "corner": "Idee: Es ist ein Randbauer. Geh mit deinem König Richtung Ecke oder sperr den anderen König am Rand ein.",
-      "approach": "Idee: Bring deinen König näher, um die Schlüsselfelder zu decken.",
-      "take_pawn": "Idee: Der Bauer ist ungedeckt."
-    }
-  },
   "hint": {
     "first": "Gib mir einen Hinweis",
-    "more": "Noch ein Hinweis",
-    "look": {
-      "win": "Schau zuerst, wohin dein König will, nicht der Bauer.",
-      "draw": "Schau, welche Felder der andere König erreichen will und wie du ihm den Weg versperrst."
-    },
-    "squares": "Die Schlüsselfelder des Bauern sind grün."
-  },
-  "why": {
-    "king_on_key": "Der König von {{strong}} steht schon auf einem Schlüsselfeld.",
-    "has_opposition": "Die Könige stehen sich gegenüber und {{weak}} ist am Zug: Dieser König muss ausweichen.",
-    "faces_opposition": "Die Könige stehen sich gegenüber und {{strong}} ist am Zug: Dieser König muss ausweichen.",
-    "takes_opposition": "{{strong}} kann die Opposition nehmen.",
-    "reaches_key": "Der König von {{strong}} erreicht rechtzeitig ein Schlüsselfeld.",
-    "defender_takes_opposition": "{{weak}} kann die Opposition nehmen und den Weg versperren.",
-    "straight_back": "Der König von {{weak}} bleibt vor dem Bauern und kann die Opposition nehmen, wenn der andere vorkommt.",
-    "covers_key": "Der König von {{weak}} deckt die Schlüsselfelder rechtzeitig.",
-    "rook_corner": "Es ist ein Randbauer: Der König von {{weak}} erreicht die Ecke oder sperrt den anderen König am Rand ein."
-  },
-  "mistake": {
-    "pawn_lost": "{{move}} lässt den Bauern ungedeckt, und er wird geschlagen.",
-    "push_gave_opposition": "{{move}} zieht den Bauern zu früh vor: Der Gegner spielt {{reply}}, nimmt die Opposition, und dein König kommt nicht mehr vorbei.",
-    "push_early": "{{move}} zieht den Bauern zu früh vor. Der Gegner antwortet {{reply}}, und der Gewinn ist weg.",
-    "gave_opposition": "{{move}} überlässt dem Gegner die Opposition: Nach {{reply}} kommt dein König nicht mehr vorbei.",
-    "key_covered": "{{move}} kommt zu spät: Der Gegner spielt {{reply}} und deckt die Schlüsselfelder.",
-    "stalemate": "Nach {{move}} hat der andere König keinen Zug und steht nicht im Schach: Patt, remis.",
-    "minor_piece": "Mit dieser Figur allein kann man nicht mattsetzen. Wandle in Dame oder Turm um.",
-    "repetition": "Mit {{move}} steht die Stellung zum dritten Mal da, das ist remis. Der Gewinn ist noch möglich, aber du musst vorankommen.",
-    "pawn_runs": "Nach {{move}} spielt der Gegner {{reply}}: Der Bauer zieht vor, und du kannst die Umwandlung nicht mehr verhindern.",
-    "left_corner": "Nach {{move}} spielt der Gegner {{reply}} und schneidet dir den Weg zur Ecke ab.",
-    "defender_lost_opposition": "Nach {{move}} spielt der Gegner {{reply}} und nimmt die Opposition. Jetzt musst du ausweichen.",
-    "key_reached": "{{move}} lässt den anderen König auf ein Schlüsselfeld: {{reply}}.",
-    "left_front": "Nach {{move}} spielt der Gegner {{reply}}, und du kannst den Weg nicht mehr versperren."
-  },
-  "did": {
-    "opposition": "Er nimmt die Opposition",
-    "key_square": "Er geht auf ein Schlüsselfeld",
-    "stay_in_front": "Er bleibt vor dem Bauern",
-    "corner": "Er hält den Weg zur Ecke offen",
-    "approach": "Er bringt den König rechtzeitig näher",
-    "pawn": "Er zieht den Bauern im richtigen Moment vor",
-    "promote": "Er wandelt den Bauern um",
-    "take_pawn": "Er schlägt den Bauern"
+    "more": "Noch ein Hinweis"
   },
   "tryAgain": "Die Stellung ist unverändert: Probier einen anderen Zug.",
   "rightWas": "Der richtige Zug war {{move}}. {{idea}}.",
-  "solved": {
-    "promoted": "Der Bauer ist umgewandelt. Gelöst.",
-    "held": "Du hast gehalten. Es ist remis.",
-    "stalemate": "Patt: remis. Gelöst.",
-    "pawn_lost": "Bauer geschlagen: remis. Gelöst.",
-    "repetition": "Die Stellung stand dreimal da: remis. Gelöst."
-  },
   "failed": "Das hat nicht geklappt.",
-  "failedBy": {
-    "wrong_answer": "Es war die andere Antwort.",
-    "gave_up": "Das war die Antwort:"
-  },
   "reviewSolved": "Gelöst.",
   "comesBack": "Diese Idee kommt am Ende der Übung mit zwei neuen Stellungen zurück: eine mit Hinweisen und eine ohne Hilfe.",
   "hintsUsed_one": "Du hast {{count}} Hinweis benutzt.",
-  "hintsUsed_other": "Du bist bis Hinweis {{count}} gegangen.",
+  "hintsUsed_other": "Du hast {{count}} Hinweise benutzt.",
   "noHints": "Ohne Hinweise.",
   "test": {
     "waitTitle": "Dein Test ist am {{date}}",
-    "waitBody": "Die Übung ist fertig. Lass jetzt ein paar Tage vergehen: So zeigt der Test, was hängen geblieben ist, und nicht, was du gerade gelesen hast. Es werden sechs neue Stellungen ohne Hilfe, und du bestehst mit {{pass}}. Wir erinnern dich unter Heute.",
+    "waitBody": "Die Übung ist fertig. Lass jetzt ein paar Tage vergehen: So zeigt der Test, was hängen geblieben ist, und nicht, was du gerade gelesen hast. Es werden {{total}} neue Stellungen ohne Hilfe. Jede Idee wird einzeln bestanden, mit {{pass}} von {{per}}. Wir erinnern dich unter Heute.",
     "readyTitle": "Du kannst jetzt den Test machen",
-    "readyBody": "Sechs neue Stellungen ohne Hilfe. Du bestehst mit {{pass}}. Wiederhole vorher nichts: Wir wollen sehen, was hängen geblieben ist.",
+    "readyBody": "{{total}} neue Stellungen ohne Hilfe. Jede Idee wird einzeln bestanden, mit {{pass}} von {{per}}. Wiederhole vorher nichts: Wir wollen sehen, was hängen geblieben ist.",
     "start": "Test machen",
-    "passedTitle": "Test bestanden: {{solved}} von {{total}}",
-    "failedTitle": "Test: {{solved}} von {{total}}. Noch nicht.",
+    "passedTitle": "Test bestanden",
+    "failedTitle": "Ein Teil fehlt noch",
     "passedBody_one": "Du hast es {{count}} Tag nach dem Üben gelöst, mit neuen Stellungen und ohne Hilfe. Offen ist noch, ob es dir in deinen Partien gelingt.",
     "passedBody_other": "Du hast es {{count}} Tage nach dem Üben gelöst, mit neuen Stellungen und ohne Hilfe. Offen ist noch, ob es dir in deinen Partien gelingt.",
-    "failedBody_one": "Wir gehen nur zu dem zurück, was nicht geklappt hat, mit neuen Stellungen. Danach gibt es nach {{days}} Tagen einen neuen Test.",
-    "failedBody_other": "Wir gehen nur zu dem zurück, was nicht geklappt hat, mit neuen Stellungen. Danach gibt es nach {{days}} Tagen einen neuen Test.",
-    "before": "Vor der Lektion hast du {{solved}} von {{total}} gelöst.",
-    "review": "Teststellungen ansehen"
-  },
-  "banner": {
-    "newTitle": "Neue Lektion: König und Bauer gegen König.",
-    "newBody": "Lerne zu erkennen, ob es gewonnen oder remis ist, und es zu spielen. Etwa 30 Minuten, in deinem Tempo.",
-    "newCta": "Lektion ansehen",
-    "resumeTitle": "Du hast eine angefangene Lektion.",
-    "resumeBody": "König und Bauer gegen König: Mach da weiter, wo du aufgehört hast.",
-    "resumeCta": "Lektion fortsetzen"
+    "review": "Teststellungen ansehen",
+    "failedBody": "Was du bestanden hast, bleibt bestanden. Wir gehen nur zu dem zurück, was nicht geklappt hat, mit neuen Stellungen. Danach gibt es nach {{days}} Tagen einen neuen Test für diesen Teil.",
+    "table": {
+      "idea": "Idee",
+      "before": "Vorher",
+      "test": "Im Test",
+      "result": "Ergebnis",
+      "score": "{{solved}} von {{total}}",
+      "passed": "Bestanden",
+      "again": "Zurück zum Üben",
+      "earlier": "Früher bestanden"
+    }
   },
   "errors": {
     "request_failed": "Etwas ist schiefgegangen. Versuch es noch einmal.",
@@ -278,5 +286,204 @@
     "invalid_move": "Dieser Zug ist nicht erlaubt.",
     "item_not_open": "Diese Übung ist nicht mehr offen. Lade die Seite neu.",
     "test_too_soon": "Für den Test ist es noch zu früh."
-  }
+  },
+  "material": {
+    "short": "keine Figuren hängen lassen",
+    "title": "Keine Figuren hängen lassen: drei Fragen vor jedem Zug",
+    "lede": "Am Ende hast du eine kurze Gewohnheit für jeden Zug: sehen, was droht, vor dem Schlagen zählen und prüfen, was dein Zug ungedeckt lässt.",
+    "plan": [
+      "Drei Stellungen, um zu sehen, wo du stehst. Fehler sind hier normal.",
+      "Die Idee erklärt, ein Beispiel Schritt für Schritt und drei fast gleiche Stellungen, in denen sich die Antwort ändert.",
+      "Neun Übungen: erst mit voller Hilfe, dann mit Hinweisen auf Wunsch und am Ende ohne. Wenn eigene Fehler passen, kommen sie aus deinen Partien.",
+      "Ein Test ohne Hilfe mit neuen Stellungen nach {{days}} Tagen. Jede Idee wird einzeln bestanden."
+    ],
+    "time": "Etwa 25 Minuten ohne den Test. Du kannst jederzeit aufhören, dein Stand wird gespeichert. Stockfish hat jede Stellung vorher geprüft: Jeder Zug, der dein Material behält, ist richtig.",
+    "ideas": {
+      "threat": "Sehen, was der Gegner droht",
+      "take": "Vor dem Schlagen zählen",
+      "leave": "Sehen, was dein Zug ungedeckt lässt"
+    },
+    "also": "Das geht auch. Wir machen mit dem Zug aus dem Beispiel weiter.",
+    "helpFull": "Volle Hilfe: Du siehst, welche Figuren wichtig sind und wie viele sie angreifen und decken. Bei einem Fehler gibt es eine Erklärung und einen neuen Versuch.",
+    "steps": {
+      "loose": {
+        "title": "Ungedeckte Figuren",
+        "body": [
+          "Eine Figur ist ungedeckt, wenn keine deiner anderen Figuren sie schützt. Sie ist nicht verloren, aber ein einziger Angriff reicht für ein Problem. Zwei ungedeckte Figuren kann man gleichzeitig angreifen.",
+          "Bevor du rechnest, lohnt es sich zu wissen, welche es sind."
+        ],
+        "ask": "Weiß ist am Zug. Tippe auf die zwei weißen Figuren, die niemand deckt (Bauern zählen nicht).",
+        "found": "Genau: der Läufer auf c4 und der Springer auf e4. Den Springer auf f3 deckt der Bauer auf g2, und die Dame deckt der Springer auf f3.",
+        "wrong": "{{square}} ist es nicht. Suche eine weiße Figur, keinen Bauern, die von keiner anderen geschützt wird."
+      },
+      "count": {
+        "title": "Vor dem Schlagen zählen",
+        "body": [
+          "Ist eine Figur gedeckt, zähle der Reihe nach: Wer schlägt, wer schlägt zurück, und was gibt jede Seite dabei her?",
+          "Werte: Bauer 1, Springer und Läufer 3, Turm 5, Dame 9."
+        ],
+        "ask": "Weiß greift d5 zweimal an, mit Springer und Turm. Schwarz deckt einmal, mit einem Bauern. Was passiert, wenn Weiß schlägt?",
+        "options": {
+          "gain": "Weiß gewinnt Material",
+          "lose": "Weiß verliert Material"
+        },
+        "explain": "Weiß verliert Material. Der Springer schlägt einen Bauern, der Bauer auf e6 schlägt den Springer und der Turm schlägt diesen Bauern. Weiß gibt 3 und bekommt 2. Mehr Angreifer reichen nicht: Es zählt, was jede Figur wert ist."
+      },
+      "threat": {
+        "title": "Beispiel: Was droht der letzte Zug?",
+        "body": [
+          "Schwarz hat gerade a6 gespielt. Bevor du an deine Pläne denkst, frag dich, was Schwarz mit einem weiteren Zug täte."
+        ],
+        "notes": [
+          "Der Bauer auf a6 greift deinen Läufer auf b5 an. Ob er gedeckt ist, spielt keine Rolle: Ein Bauer ist weniger wert. Was machst du mit dem Läufer?",
+          "Der Läufer zieht sich zurück und schaut weiter auf den Springer auf c6.",
+          "Wieder greift ein Bauer den Läufer an. Welcher Zug rettet ihn?",
+          "Es war das einzige sichere Feld.",
+          "Jetzt greift ein Springer den Läufer auf b3 an. Musst du fliehen? Nein: Der Bauer auf a2 deckt ihn, und beide Figuren sind gleich viel wert.",
+          "Weil nichts wirklich droht, macht Weiß weiter und bringt den König in Sicherheit.",
+          "Die beiden Figuren werden getauscht und niemand verliert etwas. Die Frage war dreimal dieselbe, die Antwort nicht."
+        ],
+        "wrong": {
+          "0": "So schlägt der Bauer den Läufer. Zieh ihn auf ein Feld, wo er nicht angegriffen ist, oder tausche ihn gegen den Springer.",
+          "2": "So schlägt der Bauer den Läufer. Schau, welches Feld ihm bleibt."
+        }
+      },
+      "leave": {
+        "title": "Was dein Zug zurücklässt",
+        "body": [
+          "Zieht eine Figur, deckt sie nicht mehr, was sie gedeckt hat. So geht am häufigsten Material verloren, ohne dass etwas gedroht hat.",
+          "Weiß überlegt, den Springer von f3 nach e5 zu ziehen. Das Feld sieht großartig aus."
+        ],
+        "ask": "Wenn der Springer nach e5 geht: Welche weiße Figur verliert ihre einzige Deckung und kann geschlagen werden? Tippe darauf.",
+        "found": "Der Läufer auf d4. Nur der Springer auf f3 hat ihn gedeckt, und der Springer auf c6 hat ihn schon angegriffen.",
+        "wrong": "{{square}} ist es nicht. Schau, was der Springer von f3 aus gedeckt hat."
+      },
+      "contrastGuarded": {
+        "title": "Angegriffen und gedeckt",
+        "body": [
+          "Ein schwarzer Springer greift den weißen Springer auf e5 an. Der Turm auf e2 deckt ihn."
+        ],
+        "explain": "Er ist sicher. Schlägt der schwarze Springer, schlägt der Turm zurück: Springer gegen Springer."
+      },
+      "contrastPawn": {
+        "title": "Und wenn ihn auch ein Bauer angreift?",
+        "body": [
+          "Dieselbe Stellung, aber der schwarze Bauer von f7 steht jetzt auf f6."
+        ],
+        "explain": "Er fällt. Der Bauer schlägt den Springer, und selbst wenn der Turm zurückschlägt, gibt Weiß 3 und bekommt 1. Gegen einen Angreifer, der weniger wert ist, reicht Decken nicht."
+      },
+      "contrastPinned": {
+        "title": "Und wenn der Verteidiger nicht ziehen kann?",
+        "body": [
+          "Dieselbe Stellung wie am Anfang, aber der schwarze Turm steht auf a2 statt auf a8."
+        ],
+        "explain": "Er fällt. Der Turm auf e2 ist gefesselt: Schlägt er auf e5, steht sein König im Schach, und das ist nicht erlaubt. Es sieht nach Deckung aus und ist keine."
+      },
+      "contrastAsk": "Schwarz ist am Zug. Ist der Springer auf e5 in Gefahr?",
+      "contrastOptions": {
+        "safe": "Er ist sicher",
+        "falls": "Er fällt"
+      },
+      "summary": {
+        "title": "Die Methode in drei Fragen",
+        "lead": "Vor jedem Zug:",
+        "questions": [
+          "Was täte der Gegner mit einem weiteren Zug? Schau zuerst, was sein letzter Zug angreift.",
+          "Wenn ich schlagen will: Wer schlägt zurück, und was ist wert, was ich hergebe?",
+          "Was hat die Figur gedeckt, die ich ziehen will, und auf welchem Feld landet sie?"
+        ],
+        "defend": "Das dauert ein paar Sekunden. Sind die drei Antworten klar, spiel in Ruhe."
+      }
+    },
+    "ask": {
+      "threat": "Welche deiner Figuren könnte der Gegner jetzt gewinnen, wenn du nichts tust?",
+      "take": "Welche gegnerische Figur kannst du schlagen und dabei Material gewinnen?",
+      "leave": "Du überlegst, {{move}} zu spielen. Welche deiner Figuren könnte der Gegner danach gewinnen?"
+    },
+    "how": "Tippe auf die Figur und bestätige. Gibt es keine, sag es.",
+    "picked": "Du hast {{square}} markiert.",
+    "confirm": "Diese",
+    "none": "Keine",
+    "turn": "Du spielst {{color}}.",
+    "own": "Aus einer deiner Partien, Zug {{n}}.",
+    "ownNoMove": "Aus einer deiner Partien.",
+    "prompt": {
+      "threat": "Spiel jetzt einen Zug, der dein Material behält.",
+      "take": "Schlag sie jetzt richtig: Wähle, womit.",
+      "leave": "Wähle jetzt einen anderen Zug, der nichts ungedeckt lässt."
+    },
+    "look": {
+      "threat": "Schau, was die gegnerischen Figuren angreifen, zuerst die zuletzt gezogene.",
+      "take": "Suche gegnerische Figuren, die du angreifst und die niemand deckt oder die mehr wert sind als deine.",
+      "leave": "Schau auf zwei Dinge: auf welchem Feld die Figur landet und was sie vorher gedeckt hat."
+    },
+    "hintSquares": "Die wichtigen Figuren sind auf dem Brett markiert.",
+    "hintNothing": "Keine Figur sticht heraus. Denk daran.",
+    "hintMove": "Der Pfeil zeigt den Zug.",
+    "countRow": "{{piece}}: {{attackers}}-mal angegriffen, {{guards}}-mal gedeckt",
+    "why": {
+      "threat": {
+        "yes": "Der Gegner kann {{pieceAcc}} gewinnen.",
+        "no": "Es droht nichts."
+      },
+      "take": {
+        "yes": "Du kannst {{pieceAcc}} gewinnen.",
+        "no": "Es gibt nichts zu gewinnen."
+      },
+      "leave": {
+        "walked_in": "Mit {{idea}} landet die Figur auf einem Feld, wo der Gegner sie gewinnt: {{square}}.",
+        "left_guard": "Die Figur, die {{idea}} spielt, hat bisher {{pieceAcc}} mitgedeckt.",
+        "opened": "{{idea}} öffnet eine Linie, und der Gegner kann {{pieceAcc}} gewinnen.",
+        "no": "Nach {{idea}} fällt nichts."
+      }
+    },
+    "reason": {
+      "unguarded": "Nichts deckt dieses Feld.",
+      "cheaper": "Das Feld ist gedeckt, aber der Angreifer ist weniger wert.",
+      "outnumbered": "Zählt man die Schlagzüge der Reihe nach, reicht die Deckung nicht."
+    },
+    "safe": {
+      "own": "Schau auf {{pieceAcc}}: Der Gegner greift dieses Feld an, aber die Deckung reicht.",
+      "foe": "Auf {{square}} zu schlagen ist verlockend, aber der Gegner schlägt zurück und du verlierst mehr, als du gewinnst.",
+      "none": "Keine Figur ist in Gefahr."
+    },
+    "mistake": {
+      "still_there": "Nach {{move}} gewinnt der Gegner mit {{reply}} immer noch {{pieceAcc}}.",
+      "drops": "Nach {{move}} gewinnt der Gegner mit {{reply}} {{pieceAcc}}.",
+      "let_go": "Mit {{move}} lässt du die Chance aus, {{pieceAcc}} zu gewinnen.",
+      "line": "Nach {{move}} fällt nicht sofort eine Figur, aber laut Stockfish spielt der Gegner {{reply}} und du stehst schlechter da.",
+      "worse": "Nach {{move}} stehst du laut Stockfish schlechter da."
+    },
+    "rightWas": "Ein guter Zug war {{move}}.",
+    "right": "Richtig.",
+    "wrong": "Das ist es nicht.",
+    "solved": {
+      "kept": "Du behältst dein Material. Gelöst.",
+      "answered": "Richtig. Es gab nichts zu retten und nichts zu gewinnen.",
+      "corrected": "Nein: Es gab nichts zu retten und nichts zu gewinnen."
+    },
+    "solvedTake": "Geschlagen. Gelöst.",
+    "better": "In Ordnung. Laut Stockfish war {{move}} am besten.",
+    "failedBy": {
+      "wrong_answer": "Es war eine andere Antwort.",
+      "gave_up": "Das war die Antwort:"
+    },
+    "piece": {
+      "p": "der Bauer auf {{square}}",
+      "n": "der Springer auf {{square}}",
+      "b": "der Läufer auf {{square}}",
+      "r": "der Turm auf {{square}}",
+      "q": "die Dame auf {{square}}",
+      "k": "der König auf {{square}}"
+    },
+    "pieceAcc": {
+      "p": "den Bauern auf {{square}}",
+      "n": "den Springer auf {{square}}",
+      "b": "den Läufer auf {{square}}",
+      "r": "den Turm auf {{square}}",
+      "q": "die Dame auf {{square}}",
+      "k": "den König auf {{square}}"
+    }
+  },
+  "partDone": "Damit ist die Lektion für heute geschafft. Mach morgen weiter, oder jetzt, wenn du Lust hast."
 }

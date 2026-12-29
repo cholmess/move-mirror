@@ -6,7 +6,7 @@ export interface CoachPickInput {
   pendingReviews: number;
   calc?: { done: number; target: number; today: boolean } | null;
   format?: { calcFirst: boolean } | null;
-  lessons?: { testReady: boolean }[];
+  lessonToday?: { kind: "test" | "continue" | "new"; started: boolean; done: boolean } | null;
   cycle?: { reviewDue: boolean } | null;
 }
 
@@ -17,13 +17,17 @@ export interface CoachPickInput {
  * From about 1700 (training format "calcFirst", shared/coach/format.js) long calculation comes before the quick
  * cards on the days the week still needs it: at that level it is the main work and the quick cards the warm-down.
  * When a month of the study cycle is over, its review comes first: five minutes that set the next four weeks.
- * A lesson's test comes next once it is due: waiting much longer would measure something else.
+ * A lesson's test comes next once it is due: waiting much longer would measure something else. A part of a lesson
+ * comes before the cards, which get shorter that day (shared/lessons/plan.js), so the day's total does not grow.
  */
 export function chooseCoachPick(overview: CoachPickInput): CoachPickKind {
   if (overview.session && !overview.session.finishedAt) return "resume";
   if (overview.cycle?.reviewDue) return "monthly";
-  if (overview.lessons?.some((l) => l.testReady)) return "lesson";
-  const calcPending = Boolean(overview.calc && overview.calc.done < overview.calc.target && !overview.calc.today);
+  const lesson = overview.lessonToday && !overview.lessonToday.done ? overview.lessonToday : null;
+  if (lesson?.kind === "test") return "lesson";
+  // One long piece of work a day: a lesson part or long calculation. A full session already done also fills the day.
+  if (lesson && (lesson.started || (!overview.finishedToday && !overview.calc?.today))) return "lesson";
+  const calcPending = Boolean(overview.calc && overview.calc.done < overview.calc.target && !overview.calc.today && !overview.lessonToday?.started);
   if (calcPending && overview.format?.calcFirst) return "calc";
   if (!overview.finishedToday) return "daily";
   if (calcPending) return "calc";
