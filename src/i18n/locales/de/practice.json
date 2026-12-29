@@ -171,6 +171,12 @@
         "title": "Schau mit deinem Trainer auf den Monat",
         "time": "Etwa 5 Minuten",
         "cta": "Monatsrückschau machen"
+      },
+      "whyLesson": "Vor mindestens einer Woche hast du König und Bauer gegen König geübt. Heute zeigt sich, was hängen geblieben ist: sechs neue Stellungen ohne Hilfe.",
+      "lesson": {
+        "title": "Mach den Test zu deiner Lektion",
+        "time": "Etwa 10 Minuten",
+        "cta": "Zum Test"
       }
     },
     "otherWays": "Weitere Trainingsarten",
@@ -185,6 +191,10 @@
     "exam": {
       "title": "Stufenprüfung",
       "body": "Zehn Stellungen am Stück in der Schwierigkeit deiner Wahl: lange Taktik, ein Endspiel und eine Verteidigung gegen Stockfish."
+    },
+    "kingPawn": {
+      "title": "Lektion: König und Bauer gegen König",
+      "body": "Opposition und Schlüsselfelder, von der Erklärung bis zu einem Test Tage später."
     }
   }
 }

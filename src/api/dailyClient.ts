@@ -56,6 +56,7 @@ export interface DailyOverview {
   calc?: { week: string; done: number; target: number; today: boolean } | null;
   format?: { band: FormatBand; level: number | null; calcFirst: boolean; minutes: number } | null;
   games?: { analyzed: number; needed: number; online: boolean };
+  lessons?: LessonNow[];
   cycle?: CycleNow | null;
 }
 export type FormatBand = "base" | "club" | "advanced" | "expert";
@@ -78,6 +79,7 @@ export interface ReviewGameRow {
   outcome: "win" | "loss" | "draw"; control: string; analysed: boolean; moments: number; reviewed: boolean; started: boolean;
   annotation?: "draft" | "submitted" | null;
 }
+export interface LessonNow { id: string; phase: "start" | "baseline" | "learn" | "practice" | "waiting" | "test" | "passed"; testDueAt: string | null; testReady: boolean; passedAt: string | null }
 export interface ThoughtRead { mentionsOpponent: boolean; sawReply: boolean | null; candidates: string[]; words: number }
 export interface CoachAssessment { consideredOpponent: boolean; sawPunishingReply: boolean; candidatesNamed: number; hadPlan: boolean }
 export interface CoachFeedback { status: string; text: string | null; assessment: CoachAssessment | null; locale: string; explanationId?: string | null }
