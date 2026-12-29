@@ -12,7 +12,7 @@
   "skill3Desc": "Antes de capturar, revisa la recaptura, piezas colgadas y la primera respuesta táctica de tu rival.",
   "evidenceTitle": "Lo que vemos",
   "evidenceDiscovery": "Primera pasada: {{positions}} posiciones en {{games}} partidas distintas ({{pct}}% de alertas confirmadas)",
-  "evidenceValidation": "Comprobación posterior: {{positions}} posiciones en {{games}} partidas ({{pct}}% — estable)",
+  "evidenceValidation": "Comprobación posterior: {{positions}} posiciones en {{games}} partidas ({{pct}}%)",
   "evidenceSample": "Muestra: {{games}} partidas Rapid 10+0 · {{decisions}} decisiones revisadas",
   "evidenceFootnote": "Evento observable: tras tu jugada, tu rival tenía captura, jaque o línea forzada. Posible explicación: {{hypothesis}}",
   "progressTitle": "Progreso y tu próxima sesión",

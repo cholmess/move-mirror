@@ -77,7 +77,9 @@
     "openingBadge": "Apertura: {{name}}",
     "contextBadge": "Dónde pierdes puntos: {{name}}",
     "strategyBadge": "Estrategia",
-    "reviewBadge": "Repaso"
+    "reviewBadge": "Repaso",
+    "summaryUnverified_one": "{{count}} jugada quedó sin verificar y no cuenta ni como acierto ni como fallo.",
+    "summaryUnverified_other": "{{count}} jugadas quedaron sin verificar y no cuentan ni como aciertos ni como fallos."
   },
   "colors": {
     "white": "blancas",

@@ -23,6 +23,7 @@ import {
 } from "../api/sparringClient";
 import { fetchNextDefense } from "../api/defenseClient";
 import { fetchSeenPositions } from "../api/positionsClient";
+import { SPARRING_POLICY_VERSION, SPARRING_QUALITY_GATE_VERSION } from "@shared/sparring/constants.js";
 import { positionKey } from "@shared/positions/seen.js";
 import { PATTERN_ID } from "../data/constants";
 import { useApp } from "../context/AppContext";
@@ -396,20 +397,23 @@ export function SparringView() {
             <h2>{t("review.title")}</h2>
             {session.practicePatternId !== "general-practice" && <><p>{t("review.opportunities", { count: Number(review.opportunityCount ?? 0) })}</p>
             <p>{t("review.resolved", { count: Number(review.resolvedCount ?? 0) })}</p>
-            <p>{t("review.needsPractice", { count: Number(review.needsPracticeCount ?? 0) })}</p></>}
+            <p>{t("review.needsPractice", { count: Number(review.needsPracticeCount ?? 0) })}</p>
+            {Number(review.unverifiedCount ?? 0) > 0 && <p className="muted small">{t("review.unverifiedCount", { count: Number(review.unverifiedCount) })}</p>}
+            {((review.focus as Array<{ patternId: string; moments: number }> | undefined) ?? []).length > 0 && <div data-testid="sparring-focus"><h3>{t("review.focus")}</h3>
+              <ul>{(review.focus as Array<{ patternId: string; moments: number }>).map((f) => <li key={f.patternId}>{t(`review.practises.${f.patternId}`)}: {t("review.focusMoments", { count: f.moments })}</li>)}</ul></div>}</>}
             <h3>{t("review.moments")}</h3>
             <ul>
-              {(review.keyMoments as Array<{ playedMoveSan?: string; explanationKey?: string; fenBeforeMove?: string; evaluationStatus?: string }> | undefined)?.map(
+              {(review.keyMoments as Array<{ playedMoveSan?: string; explanationKey?: string; fenBeforeMove?: string; evaluationStatus?: string; explanationParams?: { piece?: string; square?: string } }> | undefined)?.map(
                 (m, i) => (
                   <li key={i}>
-                    {m.playedMoveSan} — {t(m.explanationKey?.replace("sparring.", "review.") ?? "review.neutral")}
+                    {m.playedMoveSan} — {t(m.explanationKey?.replace("sparring.review.", "review.") ?? "review.neutral", { square: m.explanationParams?.square, piece: m.explanationParams?.piece ? t(`review.piece.${m.explanationParams.piece}`) : "" })}
                     {m.fenBeforeMove && <button type="button" className="btn" onClick={() => setReviewFen(m.fenBeforeMove!)}>{tp("seePosition")}</button>}
                   </li>
                 ),
               )}
             </ul>
             {reviewFen && <section className="board-panel"><PlayBoard fen={reviewFen} orientation={session.userColor} disabled onMove={() => false} /><button type="button" className="btn primary" disabled={busy} onClick={() => void startSession({ mode: "targeted_position", startingFen: reviewFen, userColor: session.userColor, patternId: session.practicePatternId ?? PATTERN_ID, style: session.style, clockMode: "untimed", maxPlies: 40 })}>{tp("practicePosition")}</button></section>}
-            <p>{t(review.recommendationKey ? String(review.recommendationKey).replace("sparring.", "review.") : "review.recommend.continue")}</p>
+            <p>{t(review.recommendationKey ? String(review.recommendationKey).replace("sparring.review.", "review.") : "review.recommend.continue")}</p>
           </section>
         )}
         <div className="btn-row">
@@ -442,8 +446,8 @@ export function SparringView() {
         {showTechnical && session && (
           <TechnicalDetails defaultOpen>
             <p>{t("technical.title")}</p>
-            <TechnicalRow label={t("technical.policy")} value="sparring-policy-v1" />
-            <TechnicalRow label={t("technical.qualityGate")} value="sparring-quality-gate-v1" />
+            <TechnicalRow label={t("technical.policy")} value={SPARRING_POLICY_VERSION} />
+            <TechnicalRow label={t("technical.qualityGate")} value={SPARRING_QUALITY_GATE_VERSION} />
             <TechnicalRow label={t("technical.budget")} value="sparring-multipv-80k-v1" />
             <TechnicalRow label={t("technical.seed")} value={session.sessionId} />
           </TechnicalDetails>

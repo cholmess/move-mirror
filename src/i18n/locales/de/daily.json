@@ -77,7 +77,9 @@
     "openingBadge": "Eröffnung: {{name}}",
     "contextBadge": "Wo du Punkte verlierst: {{name}}",
     "strategyBadge": "Strategie",
-    "reviewBadge": "Wiederholung"
+    "reviewBadge": "Wiederholung",
+    "summaryUnverified_one": "{{count}} Zug konnte nicht geprüft werden und zählt weder als richtig noch als falsch.",
+    "summaryUnverified_other": "{{count}} Züge konnten nicht geprüft werden und zählen weder als richtig noch als falsch."
   },
   "colors": {
     "white": "Weiß",

@@ -57,6 +57,7 @@ export function DailySessionView() {
     const minutes = Math.max(1, Math.round(((session.finishedAt ? Date.parse(session.finishedAt) : Date.now()) - Date.parse(session.startedAt)) / 60000));
     return <div className="page" data-testid="daily-summary"><h1>{t("session.summaryTitle")}</h1>
       <p className="lede">{session.total ? t("session.summary", { correct: session.correct, answered: session.answered, minutes }) : t("session.empty")}</p>
+      {(session.unverified ?? 0) > 0 && <p className="muted small">{t("session.summaryUnverified", { count: session.unverified })}</p>}
       <p className="muted">{session.kind === "first" ? t("first.after") : t("session.summaryHint")}</p>
       <Link className="btn primary" to="/daily">{t("session.backHome")}</Link></div>;
   }
@@ -112,7 +113,7 @@ export function DailySessionView() {
         {error && <p className="error">{error}</p>}
         {item.status === "active" && <button type="button" className="btn ghost" disabled={busy} onClick={() => void act(() => revealDrill(sessionId))}>{t("session.giveUp")}</button>}
         {fb && <div className="daily-feedback" data-testid="daily-feedback" aria-live="polite">
-          <p className={fb.correct ? "status status-completed" : "status status-failed"}>
+          <p className={fb.unverified ? "status" : fb.correct ? "status status-completed" : "status status-failed"}>
             {fb.unverified ? t("session.unverified") : fb.correct ? (fb.alternative ? t("session.correctAlt") : t("session.correct")) : fb.revealed ? t("session.revealed") : t("session.wrong")}
             {fb.grade && <> · {t(`session.grade.${fb.grade}`)}</>}
           </p>

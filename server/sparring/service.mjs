@@ -16,7 +16,7 @@ import {
   sideToMoveIsAgent,
 } from "../../shared/sparring/chess-rules.js";
 import { agentMovePublicDto, sessionPublicDto } from "../../shared/sparring/dto.js";
-import { buildProfileSnapshot, applyReviewToProfile, profileNeedsFromStore } from "../../shared/sparring/profile.js";
+import { buildProfileSnapshot, applyReviewToProfile, focusFromPatterns, profileNeedsFromStore } from "../../shared/sparring/profile.js";
 import {
   clockPublicDto,
   markClockExpired,
@@ -61,13 +61,7 @@ function lastMoveIsAgent(session) {
 }
 
 function recentMotifsFromDecisions(decisions) {
-  return decisions
-    .map((d) => {
-      const f = d.chosen?.pressureFeatures;
-      if (!f) return "";
-      return `${f.givesCheck ? "c" : ""}${f.createsForcingCapture ? "x" : ""}${f.createsNarrowDefense ? "n" : ""}`;
-    })
-    .filter(Boolean);
+  return decisions.map((d) => d.chosen?.pressureFeatures?.motif ?? "");
 }
 
 export function createSparringService({
@@ -80,6 +74,7 @@ export function createSparringService({
   cacheRoot,
   monotonicEpochId = randomUUID(),
   validation = null,
+  recurrentPatterns = () => [],
 }) {
   const cache = new SparringCache(cacheRoot);
   const resumeInflight = new Map();
@@ -323,6 +318,7 @@ export function createSparringService({
       const profile = store.readProfile();
       const snapshot = buildProfileSnapshot({
         patternId: input.priorityPatternId,
+        focus: input.priorityPatternId === "general-practice" ? [] : focusFromPatterns(recurrentPatterns()),
         defenseResourceNeeds: profileNeedsFromStore(profile),
         uncertainty: Object.fromEntries(
           Object.entries(profile.byResource ?? {}).map(([k, v]) => [k, v.uncertainty ?? 0.5]),
@@ -596,16 +592,20 @@ export function createSparringService({
         const { fen } = rebuildChess(session.startingFen, session.movesUci.slice(0, ply.moveIndex));
         const evalResult = await evaluate({ fen, moveUci: ply.uci });
         const agentDecision = session.decisions.find((d) => d.ply === ply.moveIndex && ply.moveIndex > 0);
+        const features = agentDecision?.chosen?.pressureFeatures ?? null;
         evaluated.push({
           ply: ply.ply,
           fenBeforeMove: fen,
           playedMoveUci: ply.uci,
           playedMoveSan: ply.san,
           evaluation: evalResult,
-          matchedPriorityPattern: agentDecision?.chosen?.pressureFeatures?.matchesPriorityPattern ?? false,
-          defensiveResource: agentDecision?.chosen?.pressureFeatures?.likelyDefensiveResource ?? null,
+          matchedPriorityPattern: features?.matchesPriorityPattern ?? false,
+          defensiveResource: features?.likelyDefensiveResource ?? null,
+          practises: features?.practises ?? [],
+          threat: features?.threats?.find((t) => t.fresh) ?? null,
           hintUsed: session.hintUsedPlies?.includes(ply.moveIndex) ?? false,
-          agentCreated: Boolean(agentDecision),
+          // Only moves that asked something of the player; games begun before v2 have no such record.
+          agentCreated: Boolean(features) && (!features.threats || features.givesCheck || features.threats.some((t) => t.fresh) || features.matchesPriorityPattern),
         });
       }
 

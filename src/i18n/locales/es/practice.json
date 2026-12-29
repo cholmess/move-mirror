@@ -190,7 +190,7 @@
     },
     "exam": {
       "title": "Examen de nivel",
-      "body": "Demuestra tu nivel en una sentada: tácticas largas, un final y una defensa contra Stockfish."
+      "body": "Diez posiciones seguidas de la dificultad que elijas: tácticas largas, un final y una defensa contra Stockfish."
     },
     "kingPawn": {
       "title": "Lección: rey y peón contra rey",

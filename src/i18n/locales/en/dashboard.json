@@ -12,7 +12,7 @@
   "skill3Desc": "Before you capture, check the recapture, hanging pieces, and your opponent’s first tactical reply.",
   "evidenceTitle": "What we see",
   "evidenceDiscovery": "First pass: {{positions}} positions in {{games}} different games ({{pct}}% of confirmed alerts)",
-  "evidenceValidation": "Later check: {{positions}} positions in {{games}} games ({{pct}}% — stable)",
+  "evidenceValidation": "Later check: {{positions}} positions in {{games}} games ({{pct}}%)",
   "evidenceSample": "Sample: {{games}} Rapid 10+0 games · {{decisions}} decisions reviewed",
   "evidenceFootnote": "Observable event: after your move, your opponent had a capture, check, or forcing line. Possible explanation: {{hypothesis}}",
   "progressTitle": "Progress and your next session",

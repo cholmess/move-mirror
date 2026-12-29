@@ -352,6 +352,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       sparringService ??= createSparringService({
         store: sparringStore, engine, engineAvailable, queue: ownedQueue, evaluate,
         defenseDatasetFile: DEFENSE_FILE, cacheRoot: sparringStore.dirs.cache, validation: validationService,
+        recurrentPatterns: () => patternService.summary().patterns,
       });
       return sparringService;
     });

@@ -241,10 +241,12 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
 
   function sessionView(id) {
     const session = findSession(id);
-    const done = session.items.filter(i => ["correct", "failed"].includes(i.status));
+    // A move the engine could not check is neither right nor wrong: it stays out of the score.
+    const isUnverified = i => Boolean(i.feedback?.unverified);
+    const done = session.items.filter(i => ["correct", "failed"].includes(i.status) && !isUnverified(i));
     const elapsedMs = now() - Date.parse(session.startedAt);
     return { id: session.id, kind: session.kind ?? "daily", date: session.date, startedAt: session.startedAt, finishedAt: session.finishedAt, minutes: session.minutes,
-      total: session.items.length, index: session.index, answered: done.length, correct: done.filter(i => i.status === "correct").length,
+      total: session.items.length, index: session.index, answered: done.length, correct: done.filter(i => i.status === "correct").length, unverified: session.items.filter(isUnverified).length,
       elapsedMs, overTime: elapsedMs > session.minutes * 60_000, stats: session.stats,
       current: session.finishedAt ? null : itemDto(session, session.index) };
   }

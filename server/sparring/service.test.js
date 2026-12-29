@@ -51,6 +51,18 @@ describe("sparring service closure", () => {
     rmSync(root, { recursive: true, force: true });
   });
 
+  it("stores the recurrent mistakes from the player's games as what the opponent aims for", () => {
+    const patterns = [{ id: "piece-loss", status: "recurrent", priority: 9 }, { id: "closed-center", status: "watching", priority: 20 }];
+    const own = createSparringService({ store, engine: mockEngine(), engineAvailable: true, queue: { enqueue: async (fn) => fn({}) },
+      evaluate: async () => ({}), defenseDatasetFile: null, cacheRoot: store.dirs.cache, monotonicEpochId: TEST_EPOCH, recurrentPatterns: () => patterns });
+    const start = (patternId) => {
+      const { sessionId } = own.createSession({ mode: "targeted_position", userColor: "white", startingFen: fen, patternId });
+      return store.readSession(sessionId).profileSnapshot;
+    };
+    expect(start("cct-opponent-refutation").focus).toEqual([{ patternId: "piece-loss", weight: 1 }]);
+    expect(start("general-practice").focus).toBeUndefined();
+  });
+
   it("resumes same session with identical state", async () => {
     const created = service.createSession({
       mode: "targeted_position",

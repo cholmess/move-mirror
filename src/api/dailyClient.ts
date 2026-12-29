@@ -47,7 +47,7 @@ export interface DrillItem {
 }
 export interface DailySession {
   id: string; kind?: "daily" | "first"; date: string; startedAt: string; finishedAt: string | null; minutes: number; total: number; index: number;
-  answered: number; correct: number; elapsedMs: number; overTime: boolean; stats: { due: number; newOwn: number; newOpening?: number; newContext?: number; newPuzzles: number };
+  answered: number; correct: number; unverified?: number; elapsedMs: number; overTime: boolean; stats: { due: number; newOwn: number; newOpening?: number; newContext?: number; newPuzzles: number };
   current: DrillItem | null;
 }
 export interface DailyOverview {

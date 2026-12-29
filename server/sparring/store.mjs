@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { SPARRING_SESSION_VERSION, SPARRING_PROFILE_VERSION } from "../../shared/sparring/constants.js";
-import { emptySparringProfile } from "../../shared/sparring/profile.js";
+import { emptySparringProfile, migrateProfile } from "../../shared/sparring/profile.js";
 import { initialClock } from "../../shared/sparring/clock.js";
 
 function atomicJson(file, value) {
@@ -101,7 +101,7 @@ export function createSparringStore(root) {
 
   function readProfile() {
     ensure();
-    return readJson(path.join(dirs.profile, "local.json"), emptySparringProfile());
+    return migrateProfile(readJson(path.join(dirs.profile, "local.json"), emptySparringProfile()));
   }
 
   function saveProfile(profile) {

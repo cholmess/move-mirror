@@ -50,16 +50,37 @@
     "start": "Review erzeugen",
     "loading": "Deine Entscheidungen werden analysiert…",
     "moments": "Schlüsselmomente",
-    "opportunities": "{{count}} relevante Momente erzeugt",
-    "resolved": "{{count}} solide Verteidigungen",
-    "needsPractice": "{{count}} brauchen mehr Übung",
-    "missedForcingReply": "Hier war eine erzwungene Antwort möglich.",
-    "solidDefense": "Du hast solide verteidigt.",
+    "opportunities": "Aufgaben, die dir der Gegner stellte: {{count}}",
+    "resolved": "Gut gelöst: {{count}}",
+    "needsPractice": "Noch zu üben: {{count}}",
+    "missedForcingReply": "Der gegnerische Zug verlangte eine genaue Antwort.",
+    "solidDefense": "Du hast die Aufgabe des Gegners gut beantwortet.",
     "neutral": "Entscheidung gespeichert.",
     "unverified": "Engine konnte diesen Zug nicht verifizieren.",
     "recommend": {
-      "forcingReply": "Die nächste Sitzung priorisiert Verteidigungen gegen erzwungene Schläge, weil diese Ressource oft auftauchte und noch wenig Meisterschaftsbelege vorliegen.",
-      "continue": "Sparringe weiter mit ausgewogenem Druck auf dein Prioritätsmuster."
+      "forcingReply": "Die nächste Partie stellt dir wieder Drohungen wie die, die du übersehen hast.",
+      "continue": "Spiel weiter: Der Gegner sucht weiter die Stellungen, die dir am schwersten fallen."
+    },
+    "unverifiedCount": "Züge, die die Engine nicht prüfen konnte: {{count}}. Sie zählen nicht als Fehler.",
+    "missedPieceThreat": "Der Gegner drohte Materialgewinn: {{piece}} auf {{square}}.",
+    "missedMateThreat": "Der Gegner drohte Matt in einem Zug.",
+    "focus": "Worauf der Gegner zielte",
+    "focusMoments_one": "{{count}} Moment",
+    "focusMoments_other": "{{count}} Momente",
+    "piece": {
+      "p": "Bauer",
+      "n": "Springer",
+      "b": "Läufer",
+      "r": "Turm",
+      "q": "Dame"
+    },
+    "practises": {
+      "piece-loss": "Deine Figuren bedrohen",
+      "forcing-reply": "Forcierende Züge wie Schachs und Drohungen",
+      "allowed-forcing-reply": "Forcierende Züge wie Schachs und Drohungen",
+      "missed-capture": "Dir lohnende Schläge anbieten",
+      "closed-center": "Das Zentrum geschlossen halten",
+      "endgame-decisions": "Dich in Stellungen mit wenigen Figuren führen"
     }
   },
   "exportPgn": "PGN exportieren",

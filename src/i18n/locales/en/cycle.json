@@ -104,7 +104,7 @@
       "not_enough": "Not enough data"
     },
     "strategy": {
-      "achieved": "Mastered",
+      "achieved": "Target met",
       "better": "On target",
       "not_yet": "Not yet",
       "not_enough": "Not enough positions"

@@ -212,6 +212,8 @@ The Dvoretsky / Yusupov / Botvinnik method: the player annotates the whole game 
 
 ## Level exam (`/exam`, `level-exam-v1`)
 
+Passing says that ten positions of that difficulty were solved almost without a miss. The app does not present it as the player's Elo.
+
 To claim a level, the player proves it in one sitting. Rules in `shared/exam/exam.js`, service in `server/exam/`, state in the daily store under `exam`. Levels 1000-2200 in steps of 200, on the level scale (Chess.com / OTB).
 
 - **Tactics.** 8 Lichess puzzles in a window around the level's puzzle rating (level + 250, from -50 to +250), no endgames, at most two per pattern group. Line length grows with the level: 2 moves of the player's own up to 1200, 3 from 1400, 4 from 2000 (the bank keeps lines of up to 4). When the bank is short, the window widens first and the length drops by one last (`relaxed`, shown to the player). Clock: 45 s + 60 s per own move; running out counts as a miss. A different move that the engine finds just as good solves the puzzle (same check as in the daily session). The clock stops during that check, and if the engine cannot answer, the puzzle stays open.

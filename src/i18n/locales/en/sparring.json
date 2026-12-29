@@ -50,16 +50,37 @@
     "start": "Generate review",
     "loading": "Analyzing your decisions…",
     "moments": "Key moments",
-    "opportunities": "{{count}} relevant moments created",
-    "resolved": "{{count}} solid defenses",
-    "needsPractice": "{{count}} need more practice",
-    "missedForcingReply": "A forcing reply was possible here.",
-    "solidDefense": "You found a solid defense.",
+    "opportunities": "Problems the opponent set you: {{count}}",
+    "resolved": "Solved well: {{count}}",
+    "needsPractice": "To practise more: {{count}}",
+    "missedForcingReply": "The opponent's move called for a precise reply.",
+    "solidDefense": "You answered the opponent's problem well.",
     "neutral": "Decision recorded.",
     "unverified": "Engine could not verify this move.",
     "recommend": {
-      "forcingReply": "Next sessions will prioritize defenses against forcing captures because this resource appeared often and evidence of mastery is still limited.",
-      "continue": "Keep sparring with balanced pressure on your priority pattern."
+      "forcingReply": "The next game will set you more threats like the ones you missed.",
+      "continue": "Keep playing: the opponent will keep aiming for the positions you find hardest."
+    },
+    "unverifiedCount": "Moves the engine could not verify: {{count}}. They do not count as mistakes.",
+    "missedPieceThreat": "The opponent was threatening to win your {{piece}} on {{square}}.",
+    "missedMateThreat": "The opponent was threatening mate in one.",
+    "focus": "What the opponent aimed for",
+    "focusMoments_one": "{{count}} moment",
+    "focusMoments_other": "{{count}} moments",
+    "piece": {
+      "p": "pawn",
+      "n": "knight",
+      "b": "bishop",
+      "r": "rook",
+      "q": "queen"
+    },
+    "practises": {
+      "piece-loss": "Threatening your pieces",
+      "forcing-reply": "Forcing moves, such as checks and threats",
+      "allowed-forcing-reply": "Forcing moves, such as checks and threats",
+      "missed-capture": "Leaving you captures worth making",
+      "closed-center": "Keeping the centre closed",
+      "endgame-decisions": "Taking you into positions with few pieces"
     }
   },
   "exportPgn": "Export PGN",
