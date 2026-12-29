@@ -34,7 +34,16 @@ describe("the lesson of the day", () => {
     for (const level of [1000, 1500, 1800, 2100]) {
       const { daily } = trainingFormat(level); const light = lighterDay(daily);
       expect(light.minutes + PART_MINUTES).toBeLessThanOrEqual(daily.minutes);
-      expect(light.quickCards).toBeLessThan(daily.quickCards); expect(light.size).toBe(light.quickCards + light.maxNewStrategy);
+      expect(light.quickCards).toBeLessThanOrEqual(daily.quickCards); expect(light.size).toBe(light.quickCards + light.maxNewStrategy);
+    }
+  });
+  it("never makes the day longer, not even with a whole test, and always leaves a couple of cards", () => {
+    for (const level of [1000, 1500, 1800, 2100]) for (const minutes of [10, 14, 18]) {
+      const { daily } = trainingFormat(level); const light = lighterDay(daily, minutes);
+      const perCard = (daily.minutes - daily.maxNewStrategy * 5) / daily.quickCards;
+      expect(minutes + light.minutes).toBeLessThanOrEqual(daily.minutes);
+      expect(light.quickCards * perCard + light.maxNewStrategy * 5).toBeLessThanOrEqual(light.minutes);
+      expect(light.quickCards).toBeGreaterThanOrEqual(2);
     }
   });
 });

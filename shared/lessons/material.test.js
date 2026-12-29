@@ -19,6 +19,13 @@ describe("material lesson: position bank", () => {
     expect(new Set(bank.map((p) => materialKey(p.fen))).size).toBe(bank.length);
   });
 
+  it("a position is the same one mirrored or with colours swapped, and another one with the other side to move", () => {
+    const fen = "4k3/8/3p4/8/8/2N5/8/4K3 w - - 0 1"; const key = materialKey(fen);
+    expect(materialKey("4k3/8/2n5/8/8/3P4/8/4K3 b - - 5 20")).toBe(key);
+    expect(materialKey("3k4/8/4p3/8/8/5N2/8/3K4 w - - 0 1")).toBe(key);
+    expect(materialKey(fen.replace(" w ", " b "))).not.toBe(key);
+  });
+
   it("every answer is what the board says, and no other piece would do", () => {
     for (const p of bank) {
       const facts = factsFor(p.family, p.fen, p.idea);

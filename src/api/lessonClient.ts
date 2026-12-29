@@ -12,7 +12,7 @@ export interface LessonItem {
   lastMove: { from: string; to: string } | null; movesSan: string[]; finished: boolean; hint: number; hintsUsed: number;
   answer?: string | null; arrow?: { from: string; to: string } | null;
   // Only in practice, or in a finished test
-  result?: "solved" | "failed" | null; reason?: string | null; family?: string; mistakes?: number; mistake?: LessonMistakeInfo | null;
+  result?: "solved" | "failed" | "unchecked" | null; reason?: string | null; family?: string; mistakes?: number; mistake?: LessonMistakeInfo | null;
 }
 export interface OppositionItem extends LessonItem {
   strong: Side;
@@ -30,8 +30,10 @@ export interface LessonScore { solved: number; total: number }
 export type IdeaScore = LessonScore & { id: string };
 export interface LessonState extends LessonNow {
   rules: { testAfterDays: number; perIdea: number; passPerIdea: number; testTotal: number };
+  /** Ideas shown at the starting point; whether nothing is left to practise; ideas with no new positions left to test. */
+  known: string[]; canSkip: boolean; skipped: boolean; exhausted: string[];
   learnStep: number; startedAt: string | null; practisedAt: string | null;
-  progress: { index: number; total: number; marks: Array<"solved" | "failed" | "done" | null> } | null;
+  progress: { index: number; total: number; marks: Array<"solved" | "failed" | "unchecked" | "done" | null> } | null;
   item: LessonItem | null; baseline: (LessonScore & { ideas: IdeaScore[] }) | null; attempts: number;
   test: (LessonScore & { passed: boolean; finishedAt: string; days: number; ideas: (IdeaScore & { passed: boolean })[]; items: LessonItem[] }) | null;
 }
@@ -49,6 +51,7 @@ const post = (id: string, action: string, body: unknown = {}) => fetch(`/api/les
 export const fetchLesson = (id: string) => fetch(`/api/lessons/${id}`).then(r => json<LessonState>(r));
 export const startLesson = (id: string) => post(id, "start").then(r => json<LessonState>(r));
 export const saveLessonStep = (id: string, step: number) => post(id, "step", { step }).then(r => json<LessonState>(r));
+export const skipLesson = (id: string) => post(id, "skip").then(r => json<LessonState>(r));
 export const answerLesson = (id: string, item: string, value: string) => post(id, "answer", { item, value }).then(r => json<LessonTurn>(r));
 export const moveLesson = (id: string, item: string, uci: string) => post(id, "move", { item, uci }).then(r => json<LessonTurn>(r));
 export const hintLesson = (id: string, item: string) => post(id, "hint", { item }).then(r => json<LessonState>(r));

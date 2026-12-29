@@ -2,6 +2,8 @@
  * Complete lessons. Every lesson goes through
  *   start → baseline (no feedback) → learn → practice (full help, help on request, none)
  *   → waiting (7 days) → test (new positions, no help) → passed, or back to practice on the ideas that failed.
+ * An idea shown twice at the start skips its practice, not its test. A test never repeats a position: an idea without
+ * enough new ones is left out and stays unconfirmed.
  * This file is what all lessons share: the parts, the order of help, the test by separate ideas and the time spent
  * each day. What an exercise is, and what counts as right, comes from the lesson itself (opposition.mjs,
  * material.mjs); see docs/lessons.md for the shape of a lesson.
@@ -19,6 +21,8 @@ export const LESSON_BASE = Object.freeze({
   // Each idea is tested and passed on its own: a good result in one cannot hide another that fails.
   perIdea: 3,
   passPerIdea: 2,
+  // Starting positions of one idea solved unaided, all of them, from which its practice can be left out.
+  knownFrom: 2,
 });
 const WORK_DAYS = 14;
 const IN_PROGRESS = ["baseline", "learn", "practice", "test"];
@@ -45,6 +49,16 @@ export function createLessonService({ store, lessons, now = () => Date.now(), se
   const ideaPassed = (l, idea) => l.phase === "passed" ? l.ideas[idea]?.passedAt ?? l.passedAt : l.ideas[idea]?.passedAt ?? null;
   const pendingIdeas = (d, l) => d.ideas.filter((idea) => !ideaPassed(l, idea));
 
+  /** Ideas already shown at the starting point: solved there every time, at least `knownFrom` times. */
+  const knownIdeas = (d, l) => d.ideas.filter((idea) => {
+    const items = l.baseline.filter((i) => i.family === idea);
+    return items.length >= LESSON_BASE.knownFrom && items.every((i) => i.result === "solved");
+  });
+  /** Ideas with too few new positions left for a test. A new lesson version, with more positions, clears the mark. */
+  const exhaustedIdeas = (d, l) => pendingIdeas(d, l).filter((idea) => l.exhausted?.[idea] === d.rules.version);
+  const testableIdeas = (d, l) => { const out = exhaustedIdeas(d, l); return pendingIdeas(d, l).filter((idea) => !out.includes(idea)); };
+  const practicePlan = (d, l) => { const known = knownIdeas(d, l); return d.practice.filter((s) => !known.includes(s.family)); };
+
   function makeItems(d, l, specs) {
     const random = seededRandom(seed());
     return d.pick(specs, { items: allItems(l), random }).map((core, n) => ({
@@ -56,24 +70,24 @@ export function createLessonService({ store, lessons, now = () => Date.now(), se
 
   /* ---------- What the coach and "Hoy" need ---------- */
 
-  const testReady = (l) => l.phase === "waiting" && now() >= Date.parse(l.testDueAt);
+  const testReady = (d, l) => l.phase === "waiting" && now() >= Date.parse(l.testDueAt) && testableIdeas(d, l).length > 0;
   const workedToday = (l) => l.work[today()] ?? 0;
   /** A day's part is over after about PART_MINUTES of work, or when the lesson has nothing more to ask today. */
-  const doneToday = (l) => workedToday(l) > 0 && l.phase !== "test" && !testReady(l) && (workedToday(l) >= PART_MINUTES || !IN_PROGRESS.includes(l.phase));
+  const doneToday = (d, l) => workedToday(l) > 0 && l.phase !== "test" && !testReady(d, l) && (workedToday(l) >= PART_MINUTES || !IN_PROGRESS.includes(l.phase));
   function minutesLeft(d, l) {
     const { step, exercise } = d.rules.minutes; const open = part(l).filter((i) => !i.closed).length;
-    if (testReady(l)) return pendingIdeas(d, l).length * LESSON_BASE.perIdea * exercise;
+    if (testReady(d, l)) return testableIdeas(d, l).length * LESSON_BASE.perIdea * exercise;
     if (l.phase === "test") return open * exercise;
     if (l.phase === "practice") return open * exercise;
-    if (l.phase === "learn") return (d.learnSteps - l.learnStep) * step + d.practice.length * exercise;
+    if (l.phase === "learn") return (d.learnSteps - l.learnStep) * step + practicePlan(d, l).length * exercise;
     if (l.phase === "baseline") return open * exercise + d.learnSteps * step + d.practice.length * exercise;
     if (l.phase === "start") return (d.ideas.length + d.practice.length) * exercise + d.learnSteps * step;
     return 0;
   }
   const summary = (d, l) => ({
-    id: d.id, phase: l.phase, testDueAt: l.testDueAt, testReady: testReady(l), passedAt: l.passedAt,
+    id: d.id, phase: l.phase, testDueAt: l.testDueAt, testReady: testReady(d, l), passedAt: l.passedAt,
     ideas: d.ideas.map((id) => ({ id, passedAt: ideaPassed(l, id) })),
-    minutesLeft: Math.round(minutesLeft(d, l)), workedToday: Math.round(workedToday(l)), doneToday: doneToday(l),
+    minutesLeft: Math.round(minutesLeft(d, l)), workedToday: Math.round(workedToday(l)), doneToday: doneToday(d, l),
   });
   const overview = () => ({ lessons: [...defs.values()].map((d) => summary(d, read(d))) });
   const spend = (l, minutes) => {
@@ -103,7 +117,7 @@ export function createLessonService({ store, lessons, now = () => Date.now(), se
     const lastTest = l.tests.at(-1); const finishedTest = lastTest?.finishedAt ? lastTest : null;
     const before = l.phase === "start" || l.phase === "baseline" ? null : l.baseline;
     return {
-      ...summary(d, l), rules: { ...LESSON_BASE, ...d.rules, testTotal: pendingIdeas(d, l).length * LESSON_BASE.perIdea }, learnStep: l.learnStep, startedAt: l.startedAt, practisedAt: l.practisedAt,
+      ...summary(d, l), rules: { ...LESSON_BASE, ...d.rules, testTotal: testableIdeas(d, l).length * LESSON_BASE.perIdea }, learnStep: l.learnStep, startedAt: l.startedAt, practisedAt: l.practisedAt,
       progress: items.length ? { index: current ? items.indexOf(current) : items.length, total: items.length, marks: items.map((i) => (!i.closed ? null : quiet ? "done" : i.result)) } : null,
       item: current && itemDto(d, current, { reveal: !quiet }),
       baseline: before && { ...score(before), ideas: byIdea(d, before) },
@@ -112,6 +126,8 @@ export function createLessonService({ store, lessons, now = () => Date.now(), se
         ...score(finishedTest.items), passed: finishedTest.passed, finishedAt: finishedTest.finishedAt, days: finishedTest.days,
         ideas: byIdea(d, finishedTest.items).map((x) => ({ ...x, passed: enough(x) })), items: finishedTest.items.map((i) => itemDto(d, i, { reveal: true })),
       } : null,
+      known: knownIdeas(d, l), canSkip: l.phase === "learn" && !practicePlan(d, l).length, skipped: Boolean(l.practisedAt) && !l.practice.length,
+      exhausted: exhaustedIdeas(d, l),
       attempts: l.tests.filter((t) => t.finishedAt).length,
     };
   }
@@ -133,9 +149,22 @@ export function createLessonService({ store, lessons, now = () => Date.now(), se
     if (!Number.isInteger(value) || value < 0 || value > d.learnSteps || value > l.learnStep + 1) throw new Error("invalid_request");
     mutate(d, (x) => {
       if (value > x.learnStep) { x.learnStep = value; spend(x, d.rules.minutes.step); }
-      if (x.learnStep >= d.learnSteps) { x.practice = makeItems(d, x, d.practice); x.phase = "practice"; }
+      if (x.learnStep < d.learnSteps) return;
+      const plan = practicePlan(d, x);
+      if (!plan.length) { wait(x); return; }
+      x.practice = makeItems(d, x, plan); x.phase = "practice";
     });
     prepare(d); return view(id);
+  }
+
+  const wait = (l) => { l.phase = "waiting"; l.practisedAt = iso(); l.testDueAt = iso(now() + LESSON_BASE.testAfterDays * DAY_MS); };
+  /** Straight to the wait for the test, for someone who already showed every idea. */
+  function skip(id) {
+    const d = definition(id); const l = read(d);
+    if (l.phase !== "learn" || practicePlan(d, l).length) throw new Error("invalid_request");
+    mutate(d, wait);
+    record("lesson_phase", { lesson: id, phase: "waiting" });
+    return view(id);
   }
 
   function open(d, itemId) {
@@ -174,9 +203,20 @@ export function createLessonService({ store, lessons, now = () => Date.now(), se
     change(d, (x) => {
       if (played.mistake) { x.mistakes.push(played.mistake); if (x.help === "none") settle(x, "failed", played.mistake.reason); return; }
       Object.assign(x, played.changes, { hint: 0 });
-      if (played.done) settle(x, "solved", played.done);
+      if (played.done) settle(x, played.result ?? "solved", played.done);
     });
     return measuring(read(d)) || !played.mistake ? { lesson: view(id) } : { mistake: played.mistake, lesson: view(id) };
+  }
+
+  /** A move as the page sends it: what the lesson cannot judge by itself is checked with the engine first. */
+  async function playMove(id, itemId, uci) {
+    const d = definition(id); const i = open(d, itemId);
+    if (d.verify && !d.needsAnswer(i)) {
+      const verdict = await d.verify(i, uci);
+      // The item may have been closed from another tab meanwhile.
+      if (verdict) { open(d, itemId); change(d, (x) => Object.assign(x, verdict(x))); }
+    }
+    return move(id, itemId, uci);
   }
 
   function hint(id, itemId) {
@@ -204,9 +244,16 @@ export function createLessonService({ store, lessons, now = () => Date.now(), se
     mutate(d, (x) => {
       const it = currentOf(x); it.closed = true; spend(x, d.rules.minutes.exercise);
       if (x.phase === "practice" && it.help === "none" && it.result === "failed") x.practice.push(...makeItems(d, x, again([it.family])));
+      // Nobody could judge the move, so the idea is still to be shown: another one, from the checked positions.
+      if (x.phase === "practice" && it.help === "none" && it.result === "unchecked") x.practice.push(...makeItems(d, x, [{ family: it.family, help: "none", bank: true }]));
       if (currentOf(x)) return;
-      if (x.phase === "baseline") x.phase = "learn";
-      else if (x.phase === "practice") { x.phase = "waiting"; x.practisedAt = iso(); x.testDueAt = iso(now() + LESSON_BASE.testAfterDays * DAY_MS); }
+      if (x.phase === "baseline") {
+        // One right answer can be luck. A second position of the same idea tells whether its practice is needed.
+        const second = x.baseline.length === d.ideas.length ? x.baseline.filter((i) => i.result === "solved").map((i) => i.family) : [];
+        if (second.length) x.baseline.push(...makeItems(d, x, second.map((family) => ({ family, help: "none", measure: true }))));
+        else x.phase = "learn";
+      }
+      else if (x.phase === "practice") wait(x);
       else finishTest(d, x);
     });
     const after = read(d);
@@ -220,7 +267,10 @@ export function createLessonService({ store, lessons, now = () => Date.now(), se
     for (const x of byIdea(d, t.items)) if (enough(x)) l.ideas[x.id] = { passedAt: t.finishedAt };
     const left = pendingIdeas(d, l); t.passed = !left.length;
     if (t.passed) { l.phase = "passed"; l.passedAt = t.finishedAt; return; }
-    l.practice.push(...makeItems(d, l, again(left)));
+    const failed = testableIdeas(d, l);
+    // Only ideas that could not be tested are left: there is nothing to practise because of them.
+    if (!failed.length) { l.phase = "waiting"; return; }
+    l.practice.push(...makeItems(d, l, again(failed)));
     l.phase = "practice";
   }
 
@@ -228,14 +278,19 @@ export function createLessonService({ store, lessons, now = () => Date.now(), se
     const d = definition(id); const l = read(d);
     if (l.phase === "test") return view(id);
     if (l.phase !== "waiting") throw new Error("test_not_open");
-    if (!testReady(l)) throw new Error("test_too_soon");
+    if (!testReady(d, l)) throw new Error("test_too_soon");
     mutate(d, (x) => {
-      const specs = pendingIdeas(d, x).flatMap((family) => Array.from({ length: LESSON_BASE.perIdea }, (_, n) => ({ family, help: "none", measure: true, n })));
-      x.tests.push({ startedAt: iso(), finishedAt: null, passed: null, days: Math.floor((now() - Date.parse(x.practisedAt)) / DAY_MS), items: makeItems(d, x, shuffled(specs)) });
+      const specs = testableIdeas(d, x).flatMap((family) => Array.from({ length: LESSON_BASE.perIdea }, (_, n) => ({ family, help: "none", measure: true, n })));
+      const picked = makeItems(d, x, shuffled(specs));
+      const short = new Set(picked.filter((i) => i.repeated).map((i) => i.family));
+      for (const idea of short) x.exhausted = { ...x.exhausted, [idea]: d.rules.version };
+      const items = picked.filter((i) => !short.has(i.family));
+      if (!items.length) return;
+      x.tests.push({ startedAt: iso(), finishedAt: null, passed: null, days: Math.floor((now() - Date.parse(x.practisedAt)) / DAY_MS), items });
       x.phase = "test";
     });
     prepare(d); return view(id);
   }
 
-  return { overview, view, start, step, answer, move, hint, giveUp, next, startTest };
+  return { overview, view, start, step, skip, answer, move, playMove, hint, giveUp, next, startTest };
 }

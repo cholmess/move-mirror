@@ -71,6 +71,12 @@ export function poisoned(fen) {
   return out;
 }
 
-/** Same position whichever side has it: colours swapped count as one. */
-export const materialKey = (fen) => fen.split(" ").slice(0, 2).join(" ");
+const swapCase = (s) => s.replace(/[a-z]/gi, (c) => (c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()));
+/** Same position for the player to move whichever colour they have and whichever side of the board it is on. */
+export function materialKey(fen) {
+  const [board, turn] = fen.split(" ");
+  const rows = turn === "w" ? board.split("/") : swapCase(board).split("/").reverse();
+  const mirrored = rows.map((r) => [...r].reverse().join(""));
+  return [rows.join("/"), mirrored.join("/")].sort()[0];
+}
 export const passTurnFen = (fen) => passTurn(fen)?.fen() ?? null;

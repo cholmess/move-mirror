@@ -661,7 +661,12 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     // Complete lessons, also kept in the daily store. Results come from an exact solver or from positions checked beforehand.
     const lessonService = createLessonService({
       store: dailyStore, record,
-      lessons: [createMaterialLesson({ ownRows: () => patternService.decisionRows(), recent: () => seen.recent() }), oppositionLesson],
+      lessons: [createMaterialLesson({
+        ownRows: () => patternService.decisionRows(), recent: () => seen.recent(),
+        analyse: engineAvailable && engine
+          ? (fen, { multiPv, nodes }) => ownedQueue.enqueue((ctx) => (ctx.worker ?? engine).analyseMultiPv(fen, { multiPv, nodes, threads: 1, hashMb: 128, signal: ctx.signal }))
+          : null,
+      }), oppositionLesson],
     });
     lessonsRef = lessonService;
     const handleLessons = createLessonRouter(lessonService);

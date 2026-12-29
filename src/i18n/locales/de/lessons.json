@@ -20,7 +20,7 @@
     "title": "König und Bauer gegen König: Opposition und Schlüsselfelder",
     "lede": "Am Ende kannst du sagen, ob dieses Endspiel gewonnen oder remis ist, ohne zwanzig Züge zu rechnen. Und du kannst es mit beiden Farben spielen.",
     "plan": [
-      "Drei Stellungen, um zu sehen, wo du stehst. Fehler sind hier normal.",
+      "Drei Stellungen, um zu sehen, wo du stehst. Fehler sind normal. Zu jeder Idee, die du löst, kommt eine zweite Stellung: Bei zwei von zwei überspringst du ihre Übungen.",
       "Die Idee erklärt, zwei Beispiele Schritt für Schritt und drei fast gleiche Stellungen, in denen sich die Idee ändert.",
       "Acht Übungen: erst mit voller Hilfe, dann mit Hinweisen auf Wunsch und am Ende ohne.",
       "Ein Test ohne Hilfe mit neuen Stellungen nach {{days}} Tagen. Jede Idee wird einzeln bestanden."
@@ -238,7 +238,7 @@
     "test": "Test · {{n}} von {{total}}"
   },
   "intro": {
-    "baseline": "Antworte, was du denkst, und spiel es aus. Es gibt keine Korrekturen und keine Hinweise: Wir wollen nur wissen, wo du stehst.",
+    "baseline": "Antworte, was du denkst, und spiel es aus. Es gibt keine Korrekturen und keine Hinweise: Wir wollen nur wissen, wo du stehst. Wenn du eine löst, kommt später noch eine zur selben Idee.",
     "test": "Stellungen, die du noch nicht gesehen hast. Keine Hinweise und Korrekturen bis zum Ende."
   },
   "help": {
@@ -277,8 +277,15 @@
       "score": "{{solved}} von {{total}}",
       "passed": "Bestanden",
       "again": "Zurück zum Üben",
-      "earlier": "Früher bestanden"
-    }
+      "earlier": "Früher bestanden",
+      "noNew": "Nicht geprüft"
+    },
+    "waitBodyKnown": "Du hast alle drei Ideen schon ohne Hilfe gelöst. Der Test prüft, ob sie einige Tage später noch sitzen. Es sind {{total}} neue Stellungen. Jede Idee wird einzeln bestanden, mit {{pass}} von {{per}}. Wir erinnern dich unter Heute.",
+    "passedBodyKnown_one": "Du hast es {{count}} Tag später wieder gelöst, mit neuen Stellungen und ohne Hilfe. Offen ist, ob es dir auch in deinen Partien gelingt.",
+    "passedBodyKnown_other": "Du hast es {{count}} Tage später wieder gelöst, mit neuen Stellungen und ohne Hilfe. Offen ist, ob es dir auch in deinen Partien gelingt.",
+    "partBody": "Was du bestanden hast, bleibt bestanden. Der Rest ließ sich nicht mit neuen Stellungen prüfen.",
+    "exhaustedTitle": "Keine neuen Stellungen mehr",
+    "exhausted": "Du hast fast alle Stellungen zu diesen Ideen gesehen. Sie zu wiederholen würde nur dein Gedächtnis messen, deshalb können wir sie nicht als bestanden werten:"
   },
   "errors": {
     "request_failed": "Etwas ist schiefgegangen. Versuch es noch einmal.",
@@ -292,12 +299,12 @@
     "title": "Keine Figuren hängen lassen: drei Fragen vor jedem Zug",
     "lede": "Am Ende hast du eine kurze Gewohnheit für jeden Zug: sehen, was droht, vor dem Schlagen zählen und prüfen, was dein Zug ungedeckt lässt.",
     "plan": [
-      "Drei Stellungen, um zu sehen, wo du stehst. Fehler sind hier normal.",
+      "Drei Stellungen, um zu sehen, wo du stehst. Fehler sind normal. Zu jeder Idee, die du löst, kommt eine zweite Stellung: Bei zwei von zwei überspringst du ihre Übungen.",
       "Die Idee erklärt, ein Beispiel Schritt für Schritt und drei fast gleiche Stellungen, in denen sich die Antwort ändert.",
       "Neun Übungen: erst mit voller Hilfe, dann mit Hinweisen auf Wunsch und am Ende ohne. Wenn eigene Fehler passen, kommen sie aus deinen Partien.",
       "Ein Test ohne Hilfe mit neuen Stellungen nach {{days}} Tagen. Jede Idee wird einzeln bestanden."
     ],
-    "time": "Etwa 25 Minuten ohne den Test. Du kannst jederzeit aufhören, dein Stand wird gespeichert. Stockfish hat jede Stellung vorher geprüft: Jeder Zug, der dein Material behält, ist richtig.",
+    "time": "Etwa 25 Minuten ohne den Test. Du kannst jederzeit aufhören, dein Stand wird gespeichert. Stockfish prüft die Züge: Jeder Zug, der dein Material behält, ist richtig.",
     "ideas": {
       "threat": "Sehen, was der Gegner droht",
       "take": "Vor dem Schlagen zählen",
@@ -460,7 +467,8 @@
     "solved": {
       "kept": "Du behältst dein Material. Gelöst.",
       "answered": "Richtig. Es gab nichts zu retten und nichts zu gewinnen.",
-      "corrected": "Nein: Es gab nichts zu retten und nichts zu gewinnen."
+      "corrected": "Nein: Es gab nichts zu retten und nichts zu gewinnen.",
+      "unchecked": "Wir konnten diesen Zug nicht mit Stockfish prüfen. Er zählt weder als richtig noch als falsch."
     },
     "solvedTake": "Geschlagen. Gelöst.",
     "better": "In Ordnung. Laut Stockfish war {{move}} am besten.",
@@ -483,7 +491,15 @@
       "r": "den Turm auf {{square}}",
       "q": "die Dame auf {{square}}",
       "k": "den König auf {{square}}"
-    }
+    },
+    "checking": "Dein Zug wird mit Stockfish geprüft…"
   },
-  "partDone": "Damit ist die Lektion für heute geschafft. Mach morgen weiter, oder jetzt, wenn du Lust hast."
+  "partDone": "Damit ist die Lektion für heute geschafft. Mach morgen weiter, oder jetzt, wenn du Lust hast.",
+  "known": {
+    "title": "Das kannst du schon",
+    "body": "Du hast es zweimal ohne Hilfe gelöst, deshalb fehlt es in den Übungen. Im Test kommt es mit dem Rest dran.",
+    "allTitle": "Du kannst schon alle drei Ideen",
+    "allBody": "Du hast jede zweimal ohne Hilfe gelöst. Du kannst Erklärung und Übungen überspringen: Es fehlt nur der Test in {{days}} Tagen. Wenn du die Erklärung lieber lesen willst, mach unten weiter.",
+    "skip": "Überspringen und auf den Test warten"
+  }
 }

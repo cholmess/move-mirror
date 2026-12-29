@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { judgeMoves, readKpk } from "../../shared/lessons/kpk.js";
-import { FAMILIES, lessonKey } from "../../shared/lessons/opposition.js";
+import { judgeMoves, readKpk, writeKpk } from "../../shared/lessons/kpk.js";
+import { FAMILIES, familyPools, lessonKey, seededRandom } from "../../shared/lessons/opposition.js";
 import { LEARN_STEPS } from "../../shared/lessons/opposition-content.js";
 import { createLessonService } from "./service.mjs";
 import { oppositionLesson } from "./opposition.mjs";
@@ -42,6 +42,42 @@ describe("complete lesson", () => {
     expect(r).not.toHaveProperty("right"); expect(r.lesson.item).not.toHaveProperty("result"); expect(r.lesson.item.finished).toBe(true);
     x.svc.next(x.ID, i.id); x.fail(); expect(x.fail().phase).toBe("learn");
     expect(x.svc.view(x.ID).baseline).toMatchObject({ solved: 0, total: 3, ideas: [{ id: "attack", solved: 0, total: 1 }, { id: "hold" }, { id: "rook" }] });
+  });
+
+  it("one right answer brings a second position; two of two leave that idea out of the practice, not of the test", () => {
+    const x = setup(); x.svc.start(x.ID); const known = x.item().family;
+    x.solve(); x.fail(); expect(x.fail().phase).toBe("baseline");
+    expect(x.raw().baseline.map((i) => i.family).slice(3)).toEqual([known]);
+    expect(x.solve()).toMatchObject({ phase: "learn", known: [known], canSkip: false, baseline: { solved: 2, total: 4 } });
+    expect(() => x.svc.skip(x.ID)).toThrow("invalid_request");
+    x.learn(); expect(x.raw().practice.some((i) => i.family === known)).toBe(false); expect(x.raw().practice.length).toBeGreaterThan(3);
+    while (x.raw().phase === "practice") x.solve();
+    x.skip(7); x.svc.startTest(x.ID); expect(x.raw().tests[0].items.filter((i) => i.family === known)).toHaveLength(3);
+  });
+
+  it("a second position that fails keeps the practice", () => {
+    const x = setup(); x.svc.start(x.ID); x.solve(); x.fail(); x.fail();
+    expect(x.fail()).toMatchObject({ phase: "learn", known: [] }); x.learn(); expect(x.raw().practice).toHaveLength(8);
+  });
+
+  it("someone who shows every idea can go straight to the wait for the test, and one that fails there is practised", () => {
+    const x = setup(); x.svc.start(x.ID); for (let i = 0; i < 6; i++) x.solve();
+    expect(x.svc.view(x.ID)).toMatchObject({ phase: "learn", canSkip: true });
+    expect(x.svc.skip(x.ID)).toMatchObject({ phase: "waiting", testReady: false, skipped: true, rules: { testTotal: 9 } });
+    expect(() => x.svc.startTest(x.ID)).toThrow("test_too_soon"); x.skip(7); x.svc.startTest(x.ID);
+    for (let i = 0; i < 9; i++) (x.item().family === "hold" ? x.fail : x.solve)();
+    expect(x.raw().phase).toBe("practice"); expect(x.item().family).toBe("hold");
+  });
+
+  it("opposition marks a measured position only when no new one is left", () => {
+    const seen = familyPools().rook.first.concat(familyPools().rook.after).map((k) => ({ history: [writeKpk(k)] }));
+    const pick = (items) => oppositionLesson.pick([{ family: "rook", help: "none", measure: true }], { items, random: seededRandom(3) })[0];
+    expect(pick([]).repeated).toBeUndefined(); expect(pick(seen).repeated).toBe(true);
+  });
+
+  it("reading the whole lesson with nothing left to practise also leads to the wait", () => {
+    const x = setup(); x.svc.start(x.ID); for (let i = 0; i < 6; i++) x.solve(); x.learn();
+    expect(x.raw().phase).toBe("waiting"); expect(x.raw().practice).toHaveLength(0);
   });
 
   it("does not skip teaching steps and then opens practice with full help", () => {

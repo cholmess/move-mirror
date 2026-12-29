@@ -35,10 +35,13 @@ export const oppositionLesson = {
   pick(specs, { items, random }) {
     const used = new Set([...TAUGHT, ...items.flatMap((i) => i.history)].map(lessonKey).filter(Boolean)); const pawns = new Set();
     return specs.map((spec) => {
-      const { fen, pawn } = pickPosition(spec.family, { used, pawns, random, turn: spec.turn ?? "any", colors: spec.help === "none" });
+      const { fen, pawn, repeated } = pickPosition(spec.family, { used, pawns, random, turn: spec.turn ?? "any", colors: spec.help === "none" });
       used.add(lessonKey(fen)); pawns.add(pawn);
       const { strong } = readKpk(fen); const target = FAMILIES[spec.family];
-      return { target, strong, learner: target === "win" ? strong : strong === "w" ? "b" : "w", startFen: fen, fen, moves: [], history: [fen] };
+      const learner = target === "win" ? strong : strong === "w" ? "b" : "w";
+      // When the opponent moves first, the position after that move is the one the player meets.
+      if (new Chess(fen).turn() !== learner) { const c = new Chess(fen); c.move(toMove(opponentMove(fen, [fen]))); used.add(lessonKey(c.fen())); }
+      return { target, strong, learner, startFen: fen, fen, moves: [], history: [fen], ...(repeated && spec.measure ? { repeated } : {}) };
     });
   },
 

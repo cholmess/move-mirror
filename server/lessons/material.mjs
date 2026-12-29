@@ -2,16 +2,22 @@
  * Material safety, as a lesson: answer one question about the board (tap a piece, or "none"), then play a move that
  * keeps the material. Bank positions were checked with Stockfish move by move (scripts/build-material-lesson.mjs).
  * In practice, positions from the player's own games come first when there are any that fit; the starting point and
- * the test only use bank positions, so they measure the same thing for everybody.
+ * the test only use bank positions, so they measure the same thing for everybody. In the player's own positions
+ * Stockfish checks each move when it is played (verify), with the bank's limit.
  */
 import { readFileSync } from "node:fs";
 import { Chess } from "chess.js";
+import { ALTERNATIVE_RULES, checkAlternative } from "../../shared/evaluation/alternative.js";
 import { positionKey } from "../../shared/positions/seen.js";
 
 import { LEARN_STEPS, LESSON_RULES } from "../../shared/lessons/material-content.js";
 import { FAMILIES, NONE, decoys, howLeft, leftBehind, materialKey, poisoned, sanOf, threatened, toMove, whyLoose } from "../../shared/lessons/material.js";
 
 const BANK = JSON.parse(readFileSync(new URL("../../shared/lessons/material-positions.json", import.meta.url), "utf8"));
+/** Centipawns against the best move from which a move fails, as in scripts/build-material-lesson.mjs. */
+const OWN_RULES = Object.freeze({ ...ALTERNATIVE_RULES, marginCp: 169 });
+/** Positions of the teaching part are never used to measure. */
+const TAUGHT = new Set(LEARN_STEPS.filter((s) => s.fen).map((s) => materialKey(s.fen)));
 const colorName = (c) => (c === "w" ? "white" : "black");
 const arrowOf = (u) => (u ? { from: u.slice(0, 2), to: u.slice(2, 4) } : null);
 const turnOf = (fen) => fen.split(" ")[1];
@@ -23,7 +29,8 @@ const needsAnswer = (i) => !i.answer;
 
 /**
  * A decision from the player's games that this lesson can use: they lost a piece, the board facts show which one,
- * and it either was already in danger or was left behind by the move they played.
+ * and it either was already in danger or was left behind by the move they played. `bad` starts with that move only;
+ * the others are judged by the engine when they come up.
  */
 export function ownPosition(row) {
   if (row?.patternId !== "piece-loss" || !row.fen || !row.moveUci || !row.replyUci || !row.referenceUci) return null;
@@ -31,10 +38,8 @@ export function ownPosition(row) {
     const danger = threatened(row.fen); if (!danger?.clean) return null;
     const square = row.replyUci.slice(2, 4); const left = leftBehind(row.fen, row.moveUci);
     if (left.check || left.squares.length !== 1 || left.squares[0] !== square) return null;
-    const legal = new Chess(row.fen).moves({ verbose: true }).map((m) => `${m.from}${m.to}${m.promotion ?? ""}`);
+    if (row.referenceUci === row.moveUci) return null;
     const bad = { [row.moveUci]: row.replyUci };
-    for (const uci of legal) { const w = uci === row.referenceUci || bad[uci] ? null : leftBehind(row.fen, uci).moves[0]; if (w) bad[uci] = w.uci; }
-    if (bad[row.referenceUci]) return null;
     const base = { fen: row.fen, last: null, best: row.referenceUci, bad, own: { gameId: row.gameId ?? null, moveNumber: Number(row.fen.split(" ")[5]) || null } };
     if (danger.squares.length === 1 && danger.squares[0] === square) return { family: "threat", answer: square, ...base };
     return danger.squares.length ? null : { family: "leave", answer: square, idea: row.moveUci, ...base };
@@ -72,8 +77,8 @@ function explainMove(i, uci) {
   const reply = i.bad[uci]; return { ...base, reason: reply ? "line" : "worse", reply: reply ? { uci: reply, san: sanOf(after.fen(), reply) } : null };
 }
 
-/** @param ownRows analysed decisions of the player; @param recent positions seen lately in other modes (key → time) */
-export function createMaterialLesson({ ownRows = () => [], recent = () => new Map(), bank = BANK } = {}) {
+/** @param ownRows analysed decisions of the player; @param recent positions seen lately in other modes (key → time); @param analyse engine search, or null */
+export function createMaterialLesson({ ownRows = () => [], recent = () => new Map(), bank = BANK, analyse = null } = {}) {
   function ownPool(used) {
     let rows = []; let seen = new Map();
     try { rows = ownRows(); seen = recent(); } catch { rows = []; }
@@ -97,17 +102,20 @@ export function createMaterialLesson({ ownRows = () => [], recent = () => new Ma
 
     pick(specs, { items, random }) {
       const used = new Set(items.map((i) => materialKey(i.startFen)));
-      const own = specs.some((s) => !s.measure) ? ownPool(used) : [];
+      // Without an engine nobody could judge the moves in the player's own positions.
+      const own = analyse && specs.some((s) => !s.measure) ? ownPool(used) : [];
       return specs.map((spec) => {
-        const mine = spec.measure || spec.none ? null : own.find((p) => p.family === spec.family && !used.has(materialKey(p.fen)));
-        const all = bank.filter((p) => p.family === spec.family); const fresh = all.filter((p) => !used.has(materialKey(p.fen)));
+        const mine = spec.measure || spec.none || spec.bank ? null : own.find((p) => p.family === spec.family && !used.has(materialKey(p.fen)));
+        const all = bank.filter((p) => p.family === spec.family); const fresh = all.filter((p) => !used.has(materialKey(p.fen)) && !(spec.measure && TAUGHT.has(materialKey(p.fen))));
         // One of the three per idea in the test has nothing to find, so always saying "none" does not pass. In practice,
         // about one in three; the starting point always has something.
         const none = spec.none ?? (spec.n === undefined ? !spec.measure && random() < 0.35 : spec.n === 0);
-        const from = fresh.length ? fresh : all; const same = from.filter((p) => (p.answer === NONE) === none); const list = same.length ? same : from;
+        const kind = (list) => list.filter((p) => (p.answer === NONE) === none);
+        // To practise, another kind of answer or a known position is better than nothing. To measure it is not, so it is marked.
+        const list = [kind(fresh), fresh, all].find((x) => x.length); const repeated = Boolean(spec.measure) && !kind(fresh).length;
         const p = mine ?? list[Math.floor(random() * list.length)];
         used.add(materialKey(p.fen));
-        return { startFen: p.fen, fen: p.fen, last: p.last, truth: p.answer, idea: p.idea ?? null, best: p.best, bad: p.bad, own: p.own ?? null, played: null };
+        return { startFen: p.fen, fen: p.fen, last: p.last, truth: p.answer, idea: p.idea ?? null, best: p.best, bad: p.bad, own: p.own ?? null, played: null, ...(repeated ? { repeated } : {}) };
       });
     },
 
@@ -118,12 +126,31 @@ export function createMaterialLesson({ ownRows = () => [], recent = () => new Ma
     /** With nothing to save or win, the answer is the exercise. */
     endsWithAnswer: (i) => i.truth === NONE,
 
+    /**
+     * Only for the player's own positions, where just the move of the game and the best one are known. Returns how to
+     * note the verdict on the item, or null when there is nothing to check or the engine gave no answer.
+     */
+    async verify(i, uci) {
+      if (!i.own || !analyse || uci === i.best || Object.hasOwn(i.bad, uci) || i.checked?.includes(uci)) return null;
+      try { new Chess(i.startFen).move(toMove(uci)); } catch { return null; }
+      const replies = new Map();
+      const watched = async (fen, options) => { const out = await analyse(fen, options); replies.set(fen, out?.lines?.[0]?.firstMoveUci ?? null); return out; };
+      const { verified, accepted } = await checkAlternative({ fen: i.startFen, playedUci: uci, line: [i.best], analyse: watched, rules: OWN_RULES });
+      if (!verified) return null;
+      if (accepted) return (x) => ({ checked: [...(x.checked ?? []), uci] });
+      const after = new Chess(i.startFen); after.move(toMove(uci));
+      return (x) => ({ bad: { ...x.bad, [uci]: replies.get(after.fen()) ?? null } });
+    },
+
     play(i, uci) {
       try { new Chess(i.startFen).move(toMove(uci)); } catch { throw new Error("invalid_move"); }
       const known = Object.hasOwn(i.bad, uci) || Object.hasOwn(i.bad, uci.slice(0, 4));
       if (known) return { mistake: explainMove(i, Object.hasOwn(i.bad, uci) ? uci : uci.slice(0, 4)) };
       const c = new Chess(i.startFen); c.move(toMove(uci));
-      return { changes: { fen: c.fen(), played: uci }, done: "kept" };
+      const changes = { fen: c.fen(), played: uci };
+      // Not checked is neither right nor wrong.
+      if (i.own && uci !== i.best && !i.checked?.includes(uci)) return { changes, done: "unchecked", result: "unchecked" };
+      return { changes, done: "kept" };
     },
 
     // Where to look, which pieces, how many attack and guard them; after the answer, the move.
