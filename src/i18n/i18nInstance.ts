@@ -31,6 +31,7 @@ import enStrategy from "./locales/en/strategy.json";
 import enCycle from "./locales/en/cycle.json";
 import enAnnotate from "./locales/en/annotate.json";
 import enExam from "./locales/en/exam.json";
+import enLessons from "./locales/en/lessons.json";
 
 import esCommon from "./locales/es/common.json";
 import esNavigation from "./locales/es/navigation.json";
@@ -60,6 +61,7 @@ import esStrategy from "./locales/es/strategy.json";
 import esCycle from "./locales/es/cycle.json";
 import esAnnotate from "./locales/es/annotate.json";
 import esExam from "./locales/es/exam.json";
+import esLessons from "./locales/es/lessons.json";
 
 import deCommon from "./locales/de/common.json";
 import deNavigation from "./locales/de/navigation.json";
@@ -89,6 +91,7 @@ import deStrategy from "./locales/de/strategy.json";
 import deCycle from "./locales/de/cycle.json";
 import deAnnotate from "./locales/de/annotate.json";
 import deExam from "./locales/de/exam.json";
+import deLessons from "./locales/de/lessons.json";
 
 const resources = {
   en: {
@@ -120,6 +123,7 @@ const resources = {
     cycle: enCycle,
     annotate: enAnnotate,
     exam: enExam,
+    lessons: enLessons,
   },
   es: {
     common: esCommon,
@@ -150,6 +154,7 @@ const resources = {
     cycle: esCycle,
     annotate: esAnnotate,
     exam: esExam,
+    lessons: esLessons,
   },
   de: {
     common: deCommon,
@@ -180,6 +185,7 @@ const resources = {
     cycle: deCycle,
     annotate: deAnnotate,
     exam: deExam,
+    lessons: deLessons,
   },
 } as const;
 
@@ -217,6 +223,7 @@ void i18n.use(initReactI18next).init({
     "cycle",
     "annotate",
     "exam",
+    "lessons",
   ],
   interpolation: { escapeValue: false },
   returnNull: false,

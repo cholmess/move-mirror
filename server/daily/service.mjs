@@ -37,7 +37,7 @@ const FOCUS_WEIGHT = 3;
 const isPlanCard = (card) => Boolean(card?.strategyTheme);
 const clip = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) || null : null);
 
-export function createDailyService({ store, patterns, puzzleBankFile, evaluate, analyse = null, explain, patternIds = [], syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, strategyRows = null, strategySummary = null, recentPositions = () => new Map(), calcWeek = null, annotations = () => [], approxRating = () => null, hasOnlineAccount = () => true, now = () => Date.now() }) {
+export function createDailyService({ store, patterns, puzzleBankFile, evaluate, analyse = null, explain, patternIds = [], syncRecent = null, lastSyncAt = () => null, autoSync = false, openingRows = null, contextRows = null, strategyRows = null, strategySummary = null, recentPositions = () => new Map(), calcWeek = null, lessons = () => [], annotations = () => [], approxRating = () => null, hasOnlineAccount = () => true, now = () => Date.now() }) {
   let bank = null;
 
   function loadBank() {
@@ -540,6 +540,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
       calc: (() => { try { return calcWeek ? calcWeek() : null; } catch { return null; } })(),
       format: (() => { const f = format(); return { band: f.band, level: f.level, calcFirst: f.calcFirst, minutes: f.daily.minutes }; })(),
       cycle: cycleNowSafe(),
+      lessons: (() => { try { return lessons(); } catch { return []; } })(),
       // Until this many games are analysed the plan is general: puzzles and foundations, never an invented weakness.
       games: { analyzed: patterns.summary().analyzedGames ?? 0, needed: FIRST_RULES.minGames, online: hasOnlineAccount() } };
   }

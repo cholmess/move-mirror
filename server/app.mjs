@@ -58,6 +58,8 @@ import { createAnnotationService } from "./annotation/service.mjs";
 import { createAnnotationRouter } from "./annotation/routes.mjs";
 import { createExamService } from "./exam/service.mjs";
 import { createExamRouter } from "./exam/routes.mjs";
+import { createLessonService } from "./lessons/service.mjs";
+import { createLessonRouter } from "./lessons/routes.mjs";
 import { createSeenRegister } from "./positions/seen.mjs";
 import { createPositionsRouter } from "./positions/routes.mjs";
 import { createCycleService } from "./cycle/service.mjs";
@@ -561,6 +563,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
 
     // "Cálculo serio" keeps its sessions in the daily store, so the weekly plan and "Hoy" can count them.
     let dailyRef = null;
+    let lessonsRef = null;
     const calcService = createCalcService({
       store: dailyStore,
       recentPositions: () => seen.recent(),
@@ -592,6 +595,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
       // The daily session schedules its own reviews: only the other modes keep a new card waiting.
       recentPositions: () => seen.recent({ except: ["daily"] }),
       calcWeek: () => calcService.week(),
+      lessons: () => lessonsRef?.overview().lessons ?? [],
       annotations: () => annotationService.submitted(),
       approxRating: () => gamesStore.readIdentity().approxRating ?? null,
       hasOnlineAccount: () => {
@@ -651,12 +655,16 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
         : null,
     });
     const handleExam = createExamRouter(examService);
+    // Complete lessons, also kept in the daily store. Results come from an exact solver, not from the engine.
+    const lessonService = createLessonService({ store: dailyStore, record });
+    lessonsRef = lessonService;
+    const handleLessons = createLessonRouter(lessonService);
 
     if (engineAvailable) patternService.schedule();
 
     return {
       userId, paths, gamesStore, patternService, openingsService, dailyService, importService, validationService, startOnboardingImport, onboardingDone: () => onboardingBackground, lastSyncAt, ratingRange, events, record, explain,
-      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleCycle, handleCalc, handleAnnotation, handleExam, handleOpenings, handleContexts, handleStrategy, handlePatterns, handleDefense, handlePositions: createPositionsRouter(seen), handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
+      handlers: { handleTransfer, handleScoresheet, handleGames, handleDaily, handleCycle, handleCalc, handleAnnotation, handleExam, handleLessons, handleOpenings, handleContexts, handleStrategy, handlePatterns, handleDefense, handlePositions: createPositionsRouter(seen), handleSparring, handleValidation: createValidationRouter(() => validationService), handleCoach },
     };
   }
 
@@ -738,6 +746,7 @@ export function createApp({ root, env = process.env, startEngine = true, log = c
     if (url.startsWith("/api/calc") && (await h.handleCalc(req, res))) return true;
     if (url.startsWith("/api/annotate") && (await h.handleAnnotation(req, res))) return true;
     if (url.startsWith("/api/cycle") && (await h.handleCycle(req, res))) return true;
+    if (url.startsWith("/api/lessons") && (await h.handleLessons(req, res))) return true;
     if (url.startsWith("/api/exam") && (await h.handleExam(req, res))) return true;
     if (url.startsWith("/api/positions") && (await h.handlePositions(req, res))) return true;
     if (url.startsWith("/api/defense") && (await h.handleDefense(req, res))) return true;

@@ -29,6 +29,13 @@ describe("chooseCoachPick", () => {
     expect(chooseCoachPick({ ...fresh, session: { finishedAt: null }, calc: { done: 0, target: 3, today: false } })).toBe("resume");
     expect(chooseCoachPick({ ...fresh, format: { calcFirst: false }, calc: { done: 0, target: 2, today: false } })).toBe("daily");
   });
+  it("puts a lesson's test first once it is due, after a session in progress and the monthly review", () => {
+    const fresh = { session: null, finishedToday: false, pendingReviews: 0, lessons: [{ testReady: true }] };
+    expect(chooseCoachPick(fresh)).toBe("lesson");
+    expect(chooseCoachPick({ ...fresh, lessons: [{ testReady: false }] })).toBe("daily");
+    expect(chooseCoachPick({ ...fresh, cycle: { reviewDue: true } })).toBe("monthly");
+    expect(chooseCoachPick({ ...fresh, session: { finishedAt: null } })).toBe("resume");
+  });
   it("puts the monthly review of the study cycle first, after a session in progress", () => {
     const fresh = { session: null, finishedToday: false, pendingReviews: 1, format: { calcFirst: true }, calc: { done: 0, target: 3, today: false } };
     expect(chooseCoachPick({ ...fresh, cycle: { reviewDue: true } })).toBe("monthly");

@@ -171,6 +171,12 @@
         "title": "Review the month with your coach",
         "time": "About 5 minutes",
         "cta": "Do the monthly review"
+      },
+      "whyLesson": "At least a week ago you practised king and pawn against king. Today is the day to see what stayed with you: six new positions, without help.",
+      "lesson": {
+        "title": "Take your lesson's test",
+        "time": "About 10 minutes",
+        "cta": "Go to the test"
       }
     },
     "otherWays": "Other ways to train",
@@ -185,6 +191,10 @@
     "exam": {
       "title": "Level exam",
       "body": "Prove your level in one sitting: long tactics, an endgame and a defence against Stockfish."
+    },
+    "kingPawn": {
+      "title": "Lesson: king and pawn against king",
+      "body": "Opposition and key squares, from the explanation to a test days later."
     }
   }
 }

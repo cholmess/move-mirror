@@ -1,0 +1,282 @@
+{
+  "loading": "Cargando la lección…",
+  "begin": "Empezar",
+  "backToday": "Volver a Hoy",
+  "next": "Seguir",
+  "giveUp": "No lo sé",
+  "saved": "Respuesta guardada. Los resultados se ven al final.",
+  "parts": {
+    "label": "Partes de la lección",
+    "baseline": "Punto de partida",
+    "learn": "Aprender",
+    "practice": "Practicar",
+    "test": "Prueba días después"
+  },
+  "color": {
+    "white": "blancas",
+    "black": "negras"
+  },
+  "opposition": {
+    "title": "Rey y peón contra rey: oposición y casillas clave",
+    "lede": "Al terminar sabrás decir, sin calcular veinte jugadas, si este final se gana o es tablas. Y sabrás jugarlo con los dos colores.",
+    "plan": [
+      "Tres posiciones para ver desde dónde partes. Es normal fallarlas.",
+      "La idea explicada, dos ejemplos paso a paso y tres posiciones casi iguales donde la idea cambia.",
+      "Ocho ejercicios: primero con toda la ayuda, después con pistas si las pides y al final sin nada.",
+      "Una prueba sin ayuda, con posiciones nuevas, a los {{days}} días."
+    ],
+    "time": "Unos 30 minutos sin contar la prueba. Puedes parar cuando quieras: se guarda por dónde vas. Aquí no opina un motor: el resultado de cada posición está calculado entero."
+  },
+  "learn": {
+    "count": "Paso {{n}} de {{total}}",
+    "back": "Anterior",
+    "next": "Siguiente",
+    "toPractice": "Ir a practicar",
+    "todo": {
+      "squares": "Marca las casillas para seguir.",
+      "question": "Elige una respuesta para seguir.",
+      "line": "Llega al final del ejemplo para seguir.",
+      "contrast": "Elige una respuesta para seguir."
+    },
+    "squaresLeft": "{{n}} de {{total}} encontradas",
+    "right": "Correcto.",
+    "notQuite": "No es eso.",
+    "also": "También gana. Seguimos con la jugada del ejemplo.",
+    "prevMove": "Jugada anterior",
+    "nextMove": "Siguiente jugada",
+    "showMove": "Ver la jugada"
+  },
+  "steps": {
+    "keySquares": {
+      "title": "Las casillas clave",
+      "body": [
+        "Con rey y peón contra rey, lo importante no es correr con el peón: es dónde llega tu rey.",
+        "Cada peón tiene unas casillas clave. Si tu rey pisa una, el peón corona, le toque a quien le toque. Si nunca llega, es tablas.",
+        "Mientras el peón no pasa de la mitad del tablero, son tres: dos filas por delante del peón, la de su columna y las dos de al lado. Cuando el peón ya cruzó a la quinta fila, también valen las tres de la fila justo delante de él."
+      ],
+      "ask": "El peón está en d4. Toca sus tres casillas clave.",
+      "found": "Eso es: c6, d6 y e6. Ahí quiere llegar tu rey, delante del peón y no detrás.",
+      "wrong": "{{square}} no es. Cuenta dos filas por delante del peón."
+    },
+    "opposition": {
+      "title": "La oposición",
+      "body": [
+        "El rey rival también conoce esas casillas y se pone en medio. Para pasar necesitas la oposición.",
+        "Hay oposición cuando los reyes están frente a frente con una sola casilla entre ellos. La tiene quien NO mueve: el otro está obligado a apartarse y deja pasar."
+      ],
+      "ask": "Juegan las negras. ¿Quién tiene la oposición?",
+      "options": {
+        "white": "Las blancas",
+        "black": "Las negras"
+      },
+      "explain": "La tienen las blancas, porque les toca mover a las negras. Si el rey negro va a un lado, el blanco entra por el otro a una casilla clave. Aquí tener que mover es un problema."
+    },
+    "attack": {
+      "title": "Ejemplo: cómo se gana",
+      "body": [
+        "Juegan las blancas y ganan. En los momentos importantes, la jugada la haces tú."
+      ],
+      "notes": [
+        "Tu rey está en e4 y las casillas clave, en verde. ¿Qué jugada toma la oposición?",
+        "Reyes frente a frente y le toca al negro: tiene que apartarse.",
+        "El rey negro se fue a e7 y dejó libre el otro lado. Entra en una casilla clave.",
+        "Rey en c6, casilla clave. Desde aquí ya está ganado, juegue lo que juegue el negro. Fíjate en que el peón no se ha movido.",
+        "Otra vez frente a frente, y otra vez le toca apartarse al negro.",
+        "Desde e7 tu rey protege todo el camino del peón. Ahora sí, el peón avanza.",
+        "El peón corona. Orden: primero el rey, después el peón."
+      ],
+      "wrong": {
+        "0": "Con esa jugada es tablas: el rey negro se pone delante. Busca quedar frente al rey negro, con una casilla en medio.",
+        "2": "Con esa jugada se escapa la victoria. El rey negro dejó libre el lado de la c: pasa por ahí."
+      }
+    },
+    "defend": {
+      "title": "Ejemplo: cómo se salva",
+      "body": [
+        "Ahora defiendes tú, con negras. El peón está a dos pasos de coronar y aun así es tablas. Pero en cada momento solo hay una jugada que salva."
+      ],
+      "notes": [
+        "Tienes que retroceder. ¿A dónde?",
+        "Recto hacia atrás, delante del peón. Desde ahí puedes ponerte enfrente del rey blanco, suba por donde suba.",
+        "El rey blanco subió a e6. ¿Cómo le tomas la oposición?",
+        "Frente a frente y le toca al blanco. Ya no puede acercarse más.",
+        "El peón avanza con jaque y tú vuelves delante de él.",
+        "Si el rey blanco protege el peón, te quedas sin jugadas y no estás en jaque: ahogado, tablas. Si no lo protege, te lo comes."
+      ],
+      "wrong": {
+        "0": "Así pierdes: el rey blanco sube y toma él la oposición, o el peón pasa. Retrocede recto, delante del peón.",
+        "2": "Así pierdes: el peón avanza y tienes que dejarle paso. Ponte frente al rey blanco."
+      }
+    },
+    "contrastTurn": {
+      "title": "¿Y si le toca al otro?",
+      "body": [
+        "Es la misma posición de la oposición, pero ahora juegan las blancas."
+      ],
+      "explain": "Son tablas. Ahora son las blancas las que tienen que apartarse, y avanzar el peón tampoco ayuda. El rey negro repite lo que ya sabes: delante del peón y a tomar la oposición."
+    },
+    "contrastTempo": {
+      "title": "¿Y si el peón está una fila más atrás?",
+      "body": [
+        "También juegan las blancas, pero el peón está en d3 en vez de d4."
+      ],
+      "explain": "Ganan las blancas. El peón avanza a d4 y le pasa el turno a las negras: queda la posición ganada de antes. Por eso el peón se deja atrás, para tener una jugada de reserva."
+    },
+    "contrastRook": {
+      "title": "¿Y si el peón está en el borde?",
+      "body": [
+        "Reyes frente a frente y juegan las negras, como en la posición ganada. Pero el peón es de torre: está en la columna a."
+      ],
+      "explain": "Son tablas, aunque las blancas tengan la oposición. Por un lado del peón no hay tablero, así que el rey blanco no puede rodear. El rey negro se mete en la esquina y acaba ahogado."
+    },
+    "summary": {
+      "title": "El método en tres preguntas",
+      "lead": "Antes de mover en un final de rey y peón, pregúntate:",
+      "questions": [
+        "¿El peón está en la columna a o en la h? Si el rey defensor llega a la esquina, son tablas.",
+        "¿Puede mi rey llegar a una casilla clave? Primero el rey, después el peón.",
+        "Si los reyes están frente a frente, ¿a quién le toca? Si me toca a mí, ¿me queda una jugada de peón de reserva?"
+      ],
+      "defend": "Si defiendes: quédate delante del peón, retrocede recto y toma la oposición en cuanto el otro rey suba."
+    }
+  },
+  "part": {
+    "baseline": "Punto de partida · {{n}} de {{total}}",
+    "practice": "Práctica · {{n}} de {{total}}",
+    "test": "Prueba · {{n}} de {{total}}"
+  },
+  "intro": {
+    "baseline": "Responde lo que creas y juégalo. No hay correcciones ni pistas: solo queremos saber desde dónde partes.",
+    "test": "Seis posiciones que no has visto. Sin pistas ni correcciones hasta el final."
+  },
+  "help": {
+    "full": "Con toda la ayuda: ves las casillas clave y la idea. Si te equivocas, se explica y pruebas otra vez.",
+    "ask": "Con pistas solo si las pides. Si te equivocas, se explica y pruebas otra vez.",
+    "none": "Sin ayuda. Un error termina el ejercicio."
+  },
+  "answer": {
+    "turn": "Juegan las {{color}}.",
+    "ask": "¿Ganan las {{color}} o son tablas?",
+    "win": "Ganan las {{color}}",
+    "draw": "Son tablas",
+    "wrongWin": "No son tablas: ganan las {{strong}}.",
+    "wrongDraw": "No ganan: son tablas.",
+    "isWin": "Ganan las {{strong}}.",
+    "isDraw": "Son tablas."
+  },
+  "prompt": {
+    "win": "Juegas con las {{learner}}. Lleva el peón hasta coronar.",
+    "draw": "Juegas con las {{learner}}. No dejes que el peón corone: aguanta {{n}} jugadas o llega antes a tablas.",
+    "held": "Aguantadas: {{done}} de {{n}}"
+  },
+  "idea": {
+    "win": {
+      "opposition": "Idea: toma la oposición. Pon tu rey frente al otro, con una casilla en medio.",
+      "key_square": "Idea: tu rey puede entrar en una casilla clave.",
+      "approach": "Idea: acerca tu rey a las casillas clave antes de mover el peón.",
+      "pawn": "Idea: ahora toca avanzar el peón, con tu rey cuidándole el camino.",
+      "promote": "Idea: el peón ya puede coronar."
+    },
+    "draw": {
+      "opposition": "Idea: toma la oposición. Pon tu rey frente al otro, con una casilla en medio.",
+      "stay_in_front": "Idea: quédate delante del peón, en su misma columna.",
+      "corner": "Idea: es un peón de torre. Lleva tu rey hacia la esquina o encierra al otro rey en el borde.",
+      "approach": "Idea: acerca tu rey para cubrir las casillas clave.",
+      "take_pawn": "Idea: el peón está sin defensa."
+    }
+  },
+  "hint": {
+    "first": "Dame una pista",
+    "more": "Otra pista",
+    "look": {
+      "win": "Mira primero a dónde quiere llegar tu rey, no el peón.",
+      "draw": "Mira qué casillas quiere pisar el rey rival y cómo le cierras el paso."
+    },
+    "squares": "En verde están las casillas clave del peón."
+  },
+  "why": {
+    "king_on_key": "El rey de las {{strong}} ya está en una casilla clave.",
+    "has_opposition": "Los reyes están frente a frente y les toca a las {{weak}}: tienen que apartarse.",
+    "faces_opposition": "Los reyes están frente a frente y les toca a las {{strong}}: son ellas las que tienen que apartarse.",
+    "takes_opposition": "Las {{strong}} pueden tomar la oposición.",
+    "reaches_key": "El rey de las {{strong}} llega a tiempo a una casilla clave.",
+    "defender_takes_opposition": "Las {{weak}} pueden tomar la oposición y cerrar el paso.",
+    "straight_back": "El rey de las {{weak}} se queda delante del peón y podrá tomar la oposición cuando el otro suba.",
+    "covers_key": "El rey de las {{weak}} llega a tiempo de cubrir las casillas clave.",
+    "rook_corner": "Es un peón de torre: el rey de las {{weak}} llega a la esquina, o encierra al otro rey en el borde."
+  },
+  "mistake": {
+    "pawn_lost": "Con {{move}} dejas el peón sin defensa y el rival se lo come.",
+    "push_gave_opposition": "Con {{move}} el peón avanza antes de tiempo: el rival juega {{reply}}, toma la oposición y tu rey ya no pasa.",
+    "push_early": "Con {{move}} el peón avanza antes de tiempo. El rival responde {{reply}} y ya no puedes ganar.",
+    "gave_opposition": "Con {{move}} dejas que el rival tome la oposición: juega {{reply}} y tu rey ya no pasa.",
+    "key_covered": "Con {{move}} llegas tarde: el rival juega {{reply}} y cubre las casillas clave.",
+    "stalemate": "Con {{move}} el rey rival se queda sin jugadas y sin jaque: ahogado, tablas.",
+    "minor_piece": "Con esa pieza sola no se puede dar mate. Corona dama o torre.",
+    "repetition": "Con {{move}} se repite la posición por tercera vez y son tablas. La victoria sigue ahí, pero hay que avanzar.",
+    "pawn_runs": "Con {{move}} el rival juega {{reply}}: el peón avanza y ya no puedes impedir que corone.",
+    "left_corner": "Con {{move}} el rival juega {{reply}} y te corta el camino a la esquina.",
+    "defender_lost_opposition": "Con {{move}} el rival juega {{reply}} y toma la oposición. Ahora tienes que apartarte tú.",
+    "key_reached": "Con {{move}} dejas entrar al rey rival en una casilla clave: {{reply}}.",
+    "left_front": "Con {{move}} el rival juega {{reply}} y ya no llegas a cerrarle el paso."
+  },
+  "did": {
+    "opposition": "toma la oposición",
+    "key_square": "entra en una casilla clave",
+    "stay_in_front": "se queda delante del peón",
+    "corner": "mantiene el camino a la esquina",
+    "approach": "acerca el rey a tiempo",
+    "pawn": "avanza el peón en el momento justo",
+    "promote": "corona",
+    "take_pawn": "se come el peón"
+  },
+  "tryAgain": "La posición sigue igual: prueba otra jugada.",
+  "rightWas": "La jugada era {{move}}: {{idea}}.",
+  "solved": {
+    "promoted": "Peón coronado. Resuelto.",
+    "held": "Aguantaste. Son tablas.",
+    "stalemate": "Ahogado: tablas. Resuelto.",
+    "pawn_lost": "Peón capturado: tablas. Resuelto.",
+    "repetition": "La posición se repitió tres veces: tablas. Resuelto."
+  },
+  "failed": "Esta no salió.",
+  "failedBy": {
+    "wrong_answer": "La respuesta era la otra.",
+    "gave_up": "La respuesta era esta:"
+  },
+  "reviewSolved": "Resuelta.",
+  "comesBack": "Esta idea vuelve al final de la práctica con dos posiciones nuevas: una con pistas y otra sin ayuda.",
+  "hintsUsed_one": "Usaste {{count}} pista.",
+  "hintsUsed_other": "Llegaste hasta la pista {{count}}.",
+  "noHints": "Sin usar pistas.",
+  "test": {
+    "waitTitle": "Tu prueba es el {{date}}",
+    "waitBody": "Has terminado la práctica. Ahora toca dejar pasar unos días: así la prueba muestra lo que se te quedó y no lo que acabas de leer. Serán seis posiciones nuevas, sin ayuda, y se aprueba con {{pass}}. Te lo recordaremos en Hoy.",
+    "readyTitle": "Ya puedes hacer la prueba",
+    "readyBody": "Seis posiciones nuevas, sin ayuda. Se aprueba con {{pass}}. No repases antes: queremos ver qué se te quedó.",
+    "start": "Hacer la prueba",
+    "passedTitle": "Prueba aprobada: {{solved}} de {{total}}",
+    "failedTitle": "Prueba: {{solved}} de {{total}}. Todavía no.",
+    "passedBody_one": "Lo resolviste {{count}} día después de practicar, con posiciones nuevas y sin ayuda. Lo que falta por ver es si te sale en tus partidas.",
+    "passedBody_other": "Lo resolviste {{count}} días después de practicar, con posiciones nuevas y sin ayuda. Lo que falta por ver es si te sale en tus partidas.",
+    "failedBody_one": "Volvemos solo a lo que falló, con posiciones nuevas. Después habrá otra prueba a los {{days}} días.",
+    "failedBody_other": "Volvemos solo a lo que falló, con posiciones nuevas. Después habrá otra prueba a los {{days}} días.",
+    "before": "Antes de la lección resolviste {{solved}} de {{total}}.",
+    "review": "Ver las posiciones de la prueba"
+  },
+  "banner": {
+    "newTitle": "Lección nueva: rey y peón contra rey.",
+    "newBody": "Aprende a saber si se gana o es tablas, y a jugarlo. Unos 30 minutos, a tu ritmo.",
+    "newCta": "Ver la lección",
+    "resumeTitle": "Tienes una lección a medias.",
+    "resumeBody": "Rey y peón contra rey: sigue donde lo dejaste.",
+    "resumeCta": "Seguir la lección"
+  },
+  "errors": {
+    "request_failed": "Algo falló. Prueba otra vez.",
+    "lesson_not_found": "No encontramos esa lección.",
+    "invalid_move": "Esa jugada no es legal.",
+    "item_not_open": "Ese ejercicio ya no está abierto. Recarga la página.",
+    "test_too_soon": "Todavía no toca la prueba."
+  }
+}
