@@ -13,7 +13,7 @@ import { buildClaimFacts } from "../../shared/coach/claims.js";
 import { positionKey, puzzleKey } from "../../shared/positions/seen.js";
 
 // Engine budgets. The root gets three lines at the deep budget; the rest is lighter.
-export const CALC_ENGINE = Object.freeze({ rootMultiPv: 3, rootNodes: 500_000, candidateNodes: 300_000, lineEndNodes: 150_000 });
+export const CALC_ENGINE = Object.freeze({ rootMultiPv: 3, rootNodes: 500_000, candidateNodes: 300_000, replyMultiPv: 5, replyNodes: 500_000, lineEndNodes: 150_000 });
 const MAX_TEXT = 200;
 const MAX_NOTE = 1000;
 
@@ -162,6 +162,24 @@ export function createCalcService({ store, patterns, puzzleRows = () => [], rece
     return chess.turn() === solver ? top.score : -top.score;
   }
 
+  /**
+   * The opponent's replies to the chosen move, best first, scored from the opponent's view. A reply the player wrote
+   * that is not in the engine's list is scored on its own when it could still be as good as the best one.
+   */
+  async function chosenReplies(fen, chosenUci, lines, solver) {
+    const next = fenAfter(fen, [chosenUci]); const chess = new Chess(next);
+    if (chess.isGameOver()) return [];
+    const replies = (await engineLines(next, CALC_ENGINE.replyMultiPv, CALC_ENGINE.replyNodes)).filter((r) => r.uci && Number.isFinite(r.score));
+    if (!replies.length || replies[0].score - replies.at(-1).score > CALC_RULES.replyMarginCp) return replies;
+    const seen = new Set(lines.filter((l) => l.uci[0] === chosenUci && l.uci[1]).map((l) => l.uci[1]));
+    for (const uci of seen) {
+      if (replies.some((r) => r.uci === uci)) continue;
+      const score = await lineEndScore(fen, [chosenUci, uci], solver);
+      if (Number.isFinite(score)) replies.push({ uci, pv: [uci], score: -score });
+    }
+    return replies;
+  }
+
   async function submit(id, index, input = {}) {
     const { p } = position(id, index);
     if (p.result) return view(id);
@@ -192,9 +210,12 @@ export function createCalcService({ store, patterns, puzzleRows = () => [], rece
       const [top] = await engineLines(fen, 1, CALC_ENGINE.candidateNodes);
       after[uci] = { replyPv: top?.pv ?? [], score: Number.isFinite(top?.score) ? -top.score : null };
     }
+    // The chosen move also gets the opponent's best replies: any that defends as well as the strongest is right.
+    const replies = await chosenReplies(p.fen, chosenUci, lines, solver);
+    if (replies.length) after[chosenUci] = { replyPv: replies[0].pv, score: after[chosenUci]?.score ?? -replies[0].score };
     const lineEnds = [];
     for (const l of lines) lineEnds.push(await lineEndScore(p.fen, l.uci, solver));
-    const engine = { root, after, lineEnds };
+    const engine = { root, after, replies, lineEnds };
     const grade = gradeTree({ fen: p.fen, lines, chosenUci, engine });
     const chosenReply = after[chosenUci]?.replyPv ?? [];
     const result = {
@@ -231,6 +252,7 @@ export function createCalcService({ store, patterns, puzzleRows = () => [], rece
       chosen: lineToSan(p.fen, [p.chosenUci])[0] ?? null,
       chosen_quality: r.grade.checks.decision.verdict,
       strongest_reply: r.grade.checks.defence.replySan,
+      equally_good_replies: r.grade.checks.defence.equalSan ?? [],
       engine_line_after_chosen: r.chosenLine,
       checks: {
         found_a_working_candidate: r.grade.checks.candidates.ok,

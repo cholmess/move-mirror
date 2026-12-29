@@ -478,6 +478,8 @@
         "short": "Verteidigung",
         "ok_one": "Du hast die beste Antwort des Gegners auf {{move}} angeschaut: {{reply}}. Deine Variante folgt der Engine {{count}} Zug lang.",
         "ok_other": "Du hast die beste Antwort des Gegners auf {{move}} angeschaut: {{reply}}. Deine Variante folgt der Engine {{count}} Züge lang.",
+        "alternative": "Du hast {{seen}} angeschaut, eine Antwort auf {{move}}, die so gut ist wie {{reply}}, die erste Wahl der Engine.",
+        "equal": "Genauso gut: {{list}}.",
         "no": "Du hast die beste Antwort des Gegners auf {{move}} nicht angeschaut: {{reply}}.",
         "none": "Nach {{move}} gibt es keine Antwort anzuschauen."
       },

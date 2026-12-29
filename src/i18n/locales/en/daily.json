@@ -478,6 +478,8 @@
         "short": "Defence",
         "ok_one": "You looked at the opponent's best reply to {{move}}: {{reply}}. Your line follows the engine for {{count}} move.",
         "ok_other": "You looked at the opponent's best reply to {{move}}: {{reply}}. Your line follows the engine for {{count}} moves.",
+        "alternative": "You looked at {{seen}}, a reply to {{move}} as good as {{reply}}, the engine's first choice.",
+        "equal": "Just as good: {{list}}.",
         "no": "You did not look at the opponent's best reply to {{move}}: {{reply}}.",
         "none": "After {{move}} there is no reply to look at."
       },

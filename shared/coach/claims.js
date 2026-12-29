@@ -8,12 +8,14 @@
  *     wins or loses, what the move leaves undefended, and what happens to the king.
  *  2. Claude answers as a list of claims, each citing the facts it rests on.
  *  3. verifyClaims rejects an answer when a claim cites no fact or a fact that does not exist, or when it asserts
- *     material, king danger, mate or a threat that none of its cited facts supports.
- * Version: coach-claims-v2 (v2: a "line" fact with the engine lines in SAN, and the concrete-reason check).
+ *     material, king danger, mate, a threat, a pin or a fork that none of its cited facts supports.
+ * Version: coach-claims-v3 (v2: a "line" fact with the engine lines in SAN, and the concrete-reason check; v3: who
+ * wins or loses and how many pieces must match the facts, accents are read, and pins and forks need a fact).
  */
 import { Chess } from "chess.js";
+import { forkStatements, kingStatements, materialStatements, mateStatements, pinStatements, threatStatements } from "./claim-language.js";
 
-export const CLAIMS_VERSION = "coach-claims-v2";
+export const CLAIMS_VERSION = "coach-claims-v3";
 
 const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const NAME = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
@@ -122,7 +124,8 @@ export function buildClaimFacts({ fen, playedUci = null, replyUci = [], bestUci 
           const attacked = loosePieces(reply, color).filter((p) => reply.attackers(p.square, enemy).includes(r.to));
           if (attacked.length) parts.push(`then attacks ${attacked.map((a) => `the ${a.piece} on ${a.square}`).join(" and ")}`);
           add("refutation", `The engine's reply ${r.san} ${parts.length ? parts.join(", ") : "is the strongest answer"}${recapturable ? ` (the player can take back on ${r.to})` : ""}.`,
-            { line: "played", pieces: [...(r.captured ? [NAME[r.captured]] : []), ...attacked.map((a) => a.piece)], capture: Boolean(r.captured), recapturable, check: r.san.includes("+"), mate: r.san.includes("#"), threat: attacked.length > 0 });
+            { line: "played", pieces: [...(r.captured ? [NAME[r.captured]] : []), ...attacked.map((a) => a.piece)], capture: Boolean(r.captured), recapturable, check: r.san.includes("+"), mate: r.san.includes("#"), threat: attacked.length > 0,
+              captured: r.captured ? NAME[r.captured] : null, attacked: [...attacked.map((a) => a.piece), ...(r.san.includes("+") ? ["king"] : [])], by: [NAME[r.promotion ?? r.piece]] });
         }
         if (line.settled) add("material", line.delta === 0
           ? `After ${line.san.join(" ")}, material stays level.`
@@ -155,13 +158,15 @@ export function buildClaimFacts({ fen, playedUci = null, replyUci = [], bestUci 
         { phase: "best", pieces: opp.map((p) => p.piece), square: opp[0].square });
     }
   }
+  for (const p of pinFacts({ start, fen, color, playedUci, replyUci, bestUci })) add("pin", p.text, p.data);
   const lines = lineFact({ fen, playedUci, replyUci, bestUci });
   if (lines) add(lines.kind, lines.text, lines.data);
   // What each first move attacks at once (after the line fact, so the numbering above stays the same).
-  if (attacks) {
+  // Without `attacks`, only a move that attacks two pieces at once: a fork may not be named without a fact.
+  {
     for (const [which, uci] of [["best", bestUci?.[0]], ["played", playedUci]]) {
       const a = moveAttacks(fen, uci);
-      if (!a?.targets.length) continue;
+      if (!a?.targets.length || (!attacks && a.targets.length < 2)) continue;
       const list = a.targets.map((t) => `the ${t.piece} on ${t.square} (with the ${t.by.piece} on ${t.by.square})`).join(" and ");
       const who = which === "best" ? `The engine's move ${a.san}` : `The played move ${a.san}`;
       add("threat", `${who} attacks ${list}${a.targets.length >= 2 ? ": two pieces at once" : ""}.`,
@@ -169,6 +174,44 @@ export function buildClaimFacts({ fen, playedUci = null, replyUci = [], bestUci 
     }
   }
   return facts;
+}
+
+const LINES = { b: [[1, 1], [1, -1], [-1, 1], [-1, -1]], r: [[1, 0], [-1, 0], [0, 1], [0, -1]] };
+LINES.q = [...LINES.b, ...LINES.r];
+/** Pins on the board: a piece (not a pawn) that cannot leave a line without exposing its king or a more valuable piece than the attacker. */
+export function pinsOn(chess) {
+  const out = [];
+  for (const row of chess.board()) for (const by of row) for (const [df, dr] of LINES[by?.type] ?? []) {
+    const hit = [];
+    for (let f = by.square.charCodeAt(0) + df, r = Number(by.square[1]) + dr; f >= 97 && f <= 104 && r >= 1 && r <= 8 && hit.length < 2; f += df, r += dr) {
+      const p = chess.get(String.fromCharCode(f) + r); if (p) hit.push({ ...p, square: String.fromCharCode(f) + r });
+    }
+    const [pinned, behind] = hit;
+    if (!behind || pinned.color === by.color || behind.color === by.color || ["p", "k"].includes(pinned.type)) continue;
+    if (behind.type !== "k" && !(VALUE[behind.type] > VALUE[by.type] && VALUE[behind.type] > VALUE[pinned.type])) continue;
+    out.push({ by, pinned, behind });
+  }
+  return out;
+}
+
+/** Pins before the move, and the new ones after the engine's move, the played move and its reply (two each at most). */
+function pinFacts({ start, fen, color, playedUci, replyUci, bestUci }) {
+  const out = []; const seen = new Set();
+  const see = (phase, when, chess) => {
+    const fresh = pinsOn(chess).filter((p) => !seen.has(`${p.by.square}${p.pinned.square}`)).slice(0, 2);
+    for (const { by, pinned, behind } of fresh) {
+      seen.add(`${by.square}${pinned.square}`);
+      const [whose, victim] = by.color === color ? ["player's", "opponent's"] : ["opponent's", "player's"];
+      out.push({ text: `${when}, the ${whose} ${NAME[by.type]} on ${by.square} pins the ${victim} ${NAME[pinned.type]} on ${pinned.square} to the ${NAME[behind.type]} on ${behind.square}.`,
+        data: { phase, pieces: [NAME[by.type], NAME[pinned.type], NAME[behind.type]], square: pinned.square, squares: [by.square, pinned.square, behind.square] } });
+    }
+  };
+  const after = (...ucis) => { const c = new Chess(fen); let san = null; for (const u of ucis) { const m = play(c, u); if (!m) return null; san = m.san; } return { c, san }; };
+  see("before", "Before the move", start);
+  const best = bestUci?.[0] ? after(bestUci[0]) : null; if (best) see("best", `After the engine's move ${best.san}`, best.c);
+  const played = playedUci ? after(playedUci) : null; if (played) see("played", `After ${played.san}`, played.c);
+  const reply = played && replyUci?.[0] ? after(playedUci, replyUci[0]) : null; if (reply) see("reply", `After the reply ${reply.san}`, reply.c);
+  return out;
 }
 
 /**
@@ -217,6 +260,7 @@ export function isConcreteFact(fact) {
   const d = fact?.data ?? {};
   if (fact?.kind === "material") return Number(d.delta) !== 0;
   if (fact?.kind === "refutation") return Boolean((d.capture && !d.recapturable) || d.check || d.mate || d.threat);
+  if (fact?.kind === "pin") return d.phase !== "before";
   return ["hanging", "king", "mate", "threat"].includes(fact?.kind);
 }
 
@@ -235,77 +279,136 @@ export const NO_CONCRETE_REASON = Object.freeze({
 
 // ---------- claim checking ----------
 
-const PIECE_WORDS = {
-  pawn: ["peón", "peon", "peones", "pawn", "pawns", "bauer", "bauern"],
-  knight: ["caballo", "knight", "springer"],
-  bishop: ["alfil", "bishop", "läufer", "laufer"],
-  rook: ["torre", "rook", "turm"],
-  queen: ["dama", "reina", "queen", "dame"],
-};
-// Assertions that need a fact behind them. Each pattern is checked in every language, so a reply in the wrong
-// language is still checked.
-const MATERIAL = [
-  /\b(gan(a|as|an|ar|ando|aba|aría|aste|ó)|pierde(s|n)?|perd(er|iendo|ía|iste|ió)|cae|regala(s)?|entrega(s)?)\b[^.;:]{0,30}\b(peón|peon|peones|pieza|piezas|calidad|alfil|caballo|torre|dama|reina|material)\b/i,
-  /\b(peón|pieza|calidad) de (más|menos)\b/i,
-  /\b(wins?|winning|won|loses?|losing|lost|drops?|dropping|hangs?|hanging|gives? up|giving up)\b[^.;:]{0,30}\b(pawns?|pieces?|exchange|bishop|knight|rook|queen|material)\b/i,
-  /\b(pawn|piece|exchange) (up|down)\b/i,
-  /\b(gewinn(t|st|en)|verlier(t|st|en)|verloren|hängt|einbüßen)\b[^.;:]{0,30}\b(bauern?|figur(en)?|qualität|läufer|springer|turm|dame|material)\b/i,
-];
-const KING = [
-  /\brey\b[^.;:]{0,30}\b(expuest|desprotegid|insegur|débil|debil|abiert|vulnerable|desnud)/i,
-  /\bking\b[^.;:]{0,30}\b(expos|unsafe|vulnerable|weak|open|bare|naked|unprotected)/i,
-  /\bkönig\b[^.;:]{0,30}\b(ungeschützt|offen|unsicher|schwach|exponiert|entblößt|nackt)/i,
-];
-const MATE = [/\b(jaque ?mate|mate)\b/i, /\b(checkmate|mates?|mating)\b/i, /\bmatt\b/i];
-const THREAT = [
-  /\bamenaza(ba|s|n)?\b[^.;:]{0,15}\b(con |de )?(capturar|comer|tomar|ganar|dar jaque|atrapar)\b/i,
-  /\bthreat(en|ens|ened|ening)?s?\b[^.;:]{0,15}\b(to )?(take|capture|win|trap|check|fork)\b/i,
-  /\bdroh(t|te|en|st)\b[^.;:]{0,20}\b(schlagen|gewinnen|fangen|schach|gabel)/i,
-];
+const NO_CONTEXT = { you: true, moverOf: () => null };
 
-const any = (patterns, text) => patterns.some((p) => p.test(text));
-function piecesNamed(text) {
-  const t = text.toLowerCase(); const out = [];
-  for (const [piece, words] of Object.entries(PIECE_WORDS)) if (words.some((w) => new RegExp(`\\b${w}\\b`, "i").test(t))) out.push(piece);
-  return out;
-}
-
-/** What a claim asserts that must be backed by facts. */
+/** What a claim asserts that must be backed by facts. The language rules live in ./claim-language.js. */
 export function claimAssertions(text) {
   const out = [];
-  if (any(MATERIAL, text)) out.push("material");
-  if (any(KING, text)) out.push("king");
-  if (any(MATE, text)) out.push("mate");
-  if (any(THREAT, text)) out.push("threat");
+  if (materialStatements(text, NO_CONTEXT).length) out.push("material");
+  if (kingStatements(text, NO_CONTEXT).length) out.push("king");
+  if (mateStatements(text, NO_CONTEXT).length) out.push("mate");
+  if (threatStatements(text, NO_CONTEXT).length) out.push("threat");
+  if (forkStatements(text, NO_CONTEXT).length) out.push("fork");
+  if (pinStatements(text, NO_CONTEXT).length) out.push("pin");
   return out;
 }
 
-function supports(assertion, fact, text) {
+/** Who plays each move of the engine lines, from the "line" facts; null when both sides or nobody play it. */
+function moversIn(facts) {
+  const movers = new Map(); const key = (san) => san.replace(/[+#]$/, "");
+  for (const f of facts) if (f.kind === "line") for (const line of [f.data?.best ?? [], f.data?.played ?? []]) line.forEach((san, i) => {
+    const who = i % 2 ? "opponent" : "player"; const known = movers.get(key(san));
+    movers.set(key(san), known && known !== who ? null : who);
+  });
+  return (san) => movers.get(key(san)) ?? null;
+}
+
+const count = (list, piece) => (list ?? []).filter((p) => p === piece).length;
+const MINOR = ["knight", "bishop"];
+
+/** Whether a settled material fact shows the player gaining (or losing) `n` of a piece. */
+function materialShows(d, gain, { piece, count: n }) {
+  const known = Array.isArray(d.won) && Array.isArray(d.lost);
+  const net = (p) => (known ? (gain ? 1 : -1) * (count(d.won, p) - count(d.lost, p)) : count(d.pieces, p));
+  const size = Math.abs(d.delta);
+  if (piece === "material") return true;
+  if (piece === "piece") return size >= 3 * n || ["knight", "bishop", "rook", "queen"].reduce((sum, p) => sum + Math.max(0, net(p)), 0) >= n;
+  if (piece === "exchange") return known ? net("rook") >= 1 && MINOR.some((p) => net(p) < 0) : size === 2;
+  return net(piece) >= n || (piece === "pawn" && size >= n);
+}
+
+/** Pieces one side can take, or has just taken, according to a fact that is not a material count. */
+function piecesAtStake(fact, gain, level) {
   const d = fact.data ?? {};
-  if (assertion === "material") {
-    const changes = (fact.kind === "material" && d.delta !== 0) || (fact.kind === "refutation" && d.capture && !d.recapturable) || fact.kind === "hanging" || fact.kind === "threat";
-    if (!changes) return false;
-    // A named piece (other than "material") must be one the fact is about.
-    const named = piecesNamed(text).filter((p) => p !== "pawn" || /\b(peón|peon|peones|pawns?|bauern?)\b/i.test(text));
-    if (!named.length) return true;
-    return named.some((p) => (d.pieces ?? []).includes(p)) || (named.includes("pawn") && fact.kind === "material" && Math.abs(d.delta) >= 1);
+  if (fact.kind === "refutation") {
+    if (gain) return [];
+    const captured = d.capture && !d.recapturable ? (d.captured ? [d.captured] : d.pieces ?? []) : [];
+    return level === "certain" ? captured : [...captured, ...(d.attacked ?? (d.threat ? d.pieces ?? [] : []))];
   }
-  if (assertion === "king") return (fact.kind === "king") || (fact.kind === "refutation" && (d.check || d.mate)) || fact.kind === "mate";
-  if (assertion === "mate") return fact.kind === "mate" || (fact.kind === "refutation" && d.mate);
-  if (assertion === "threat") return ["threat", "refutation", "hanging"].includes(fact.kind);
-  return false;
+  if (level === "certain") return [];
+  if (fact.kind === "hanging") return gain ? [] : d.pieces ?? [];
+  if (fact.kind === "threat") return !d.phase || (d.phase === "before") !== gain ? d.pieces ?? [] : [];
+  return [];
+}
+
+function materialSupported(statement, gain, cited, facts, mixed) {
+  const usable = cited.filter((f) => {
+    const d = f.data ?? {};
+    if (f.kind !== "material" || !d.delta) return false;
+    // Taking something with the played move is no gain when the line then gives it back.
+    if (d.line === "played-move" && facts.some((x) => x.kind === "material" && x.data?.line === "played" && x.data.delta <= 0)) return false;
+    // "You lose a pawn but win the knight" may name both sides of the exchange; on its own, the balance decides.
+    return (d.delta > 0) === gain || mixed;
+  });
+  return statement.items.every((item) => {
+    if (usable.some((f) => materialShows(f.data, gain, item))) return true;
+    const stake = cited.flatMap((f) => piecesAtStake(f, gain, statement.level));
+    if (item.piece === "material") return stake.length > 0;
+    if (item.piece === "piece") return stake.filter((p) => p !== "pawn" && p !== "king").length >= item.count;
+    return item.piece !== "exchange" && count(stake, item.piece) >= item.count;
+  });
+}
+
+function checkMaterial(text, cited, facts, context) {
+  const statements = materialStatements(text, context);
+  const mixed = statements.some((s) => s.gain === true) && statements.some((s) => s.gain === false);
+  for (const s of statements) {
+    if (s.level === "none") { if (!cited.length) return "unsupported_material"; continue; }
+    const sides = s.gain === null ? [true, false] : [s.gain];
+    if (sides.some((gain) => materialSupported(s, gain, cited, facts, mixed))) continue;
+    return s.gain !== null && materialSupported(s, !s.gain, cited, facts, false) ? "wrong_side_material" : "unsupported_material";
+  }
+  return null;
+}
+
+/** One side's statements against the facts that can back them; `backs(fact, side)` with side null = either one. */
+function checkSide(name, statements, sideOf, cited, backs) {
+  for (const s of statements) {
+    const side = sideOf(s);
+    if (cited.some((f) => backs(f, side, s))) continue;
+    return side && cited.some((f) => backs(f, null, s)) ? `wrong_side_${name}` : `unsupported_${name}`;
+  }
+  return null;
+}
+const isSide = (wanted, actual) => !wanted || !actual || wanted === actual;
+const mateBy = (f) => (f.kind === "refutation" ? "opponent" : typeof f.data?.against === "boolean" ? (f.data.against ? "opponent" : "player") : null);
+const isMate = (f) => f.kind === "mate" || (f.kind === "refutation" && Boolean(f.data?.mate));
+const threatBy = (f) => (["refutation", "hanging"].includes(f.kind) || f.data?.phase === "before" ? "opponent" : f.data?.phase ? "player" : null);
+const names = (list, pieces) => pieces.every((p) => (list ?? []).includes(p));
+
+/** The first thing a claim asserts that its cited facts do not show, or null. */
+function unsupported(text, cited, facts, context) {
+  return checkMaterial(text, cited, facts, context)
+    ?? checkSide("king", kingStatements(text, context), (s) => s.side, cited, (f, side) => {
+      const own = f.kind === "king" || (f.kind === "refutation" && (f.data?.check || f.data?.mate));
+      return (own && isSide(side, "player")) || (f.kind === "mate" && isSide(side, mateBy(f) === "player" ? "opponent" : "player"))
+        || (side === "opponent" && f.kind === "threat" && threatBy(f) === "player" && (f.data?.pieces ?? []).includes("king"));
+    })
+    ?? checkSide("mate", mateStatements(text, context), (s) => s.by, cited, (f, side) => isMate(f) && isSide(side, mateBy(f)))
+    ?? checkSide("threat", threatStatements(text, context), (s) => s.by, cited, (f, side, s) => ["threat", "refutation", "hanging"].includes(f.kind)
+      && isSide(side, threatBy(f)) && names(f.data?.pieces, s.items.map((i) => i.piece).filter((p) => !["piece", "material", "exchange"].includes(p))))
+    ?? checkSide("fork", forkStatements(text, context), (s) => s.by, cited, (f, side, s) => {
+      const d = f.data ?? {};
+      const double = (f.kind === "threat" && d.double) || (f.kind === "refutation" && (d.attacked?.length ?? 0) >= 2);
+      return Boolean(double) && isSide(side, threatBy(f)) && names([...(d.pieces ?? []), ...(d.attacked ?? []), ...(d.by ?? []), ...(d.targets ?? []).map((t) => t.by.piece)], s.pieces);
+    })
+    ?? checkSide("pin", pinStatements(text, context), () => null, cited, (f, _side, s) => f.kind === "pin" && names(f.data?.pieces, s.pieces));
 }
 
 /**
  * Checks Claude's claims against the facts.
  * @param {Array<{ text: string, fact_ids?: string[] }>} claims
  * @param {Array<{ id: string, kind: string, data: object }>} facts
+ * @param {object} [options]
+ * @param {boolean} [options.youArePlayer] false when "you" is not the side the facts call "the player": in a refutation
+ *   drill the solver plays the reply, so "you win a knight" is the player's loss. Only the moves tell the side then.
  * @returns {{ ok: true, text: string } | { ok: false, reason: string, claim?: string }}
  */
-export function verifyClaims(claims, facts, { maxClaims = 6 } = {}) {
+export function verifyClaims(claims, facts, { maxClaims = 6, youArePlayer = true } = {}) {
   if (!Array.isArray(claims) || !claims.length) return { ok: false, reason: "no_claims" };
   if (claims.length > maxClaims) return { ok: false, reason: "too_many_claims" };
   const byId = new Map((facts ?? []).map((f) => [f.id, f]));
+  const context = { you: youArePlayer, moverOf: moversIn(facts ?? []) };
   for (const claim of claims) {
     const text = String(claim?.text ?? "").trim();
     if (!text) return { ok: false, reason: "empty_claim" };
@@ -313,9 +416,8 @@ export function verifyClaims(claims, facts, { maxClaims = 6 } = {}) {
     const unknown = ids.filter((id) => !byId.has(id));
     if (unknown.length) return { ok: false, reason: "unknown_fact", claim: text };
     const cited = ids.map((id) => byId.get(id));
-    for (const assertion of claimAssertions(text)) {
-      if (!cited.some((f) => supports(assertion, f, text))) return { ok: false, reason: `unsupported_${assertion}`, claim: text };
-    }
+    const reason = unsupported(text, cited, facts ?? [], context);
+    if (reason) return { ok: false, reason, claim: text };
   }
   return { ok: true, text: claims.map((c) => String(c.text).trim()).join(" ") };
 }
@@ -342,7 +444,8 @@ export const CLAIMS_RULES = `Facts and claims:
   must cite in "fact_ids" the facts it rests on. Advice and questions to the player cite none and must not assert
   anything about the position.
 - Never say that a side wins or loses material, that a king is exposed, that there is mate or a threat, unless a
-  cited fact says so. If the facts do not explain why, say only what they show.
+  cited fact says so, and keep who wins and who loses, which pieces and how many exactly as the fact says. A pin or a
+  fork (double attack) may be named only when a cited fact shows it. If the facts do not explain why, say only what they show.
 - Start from the engine's concrete line (the "line" fact): explain what happens in it, not what usually happens in
   such positions.`;
 

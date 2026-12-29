@@ -5,7 +5,7 @@ export interface CalcRules { id: string; positionsPerSession: number; minutesPer
 export interface CalcWeek { week: string; done: number; target: number; today: boolean }
 export interface CalcChecks {
   candidates: { ok: boolean; found: string[]; count: number };
-  defence: { ok: boolean | null; replyUci: string | null; replySan: string | null; depth: number };
+  defence: { ok: boolean | null; replyUci: string | null; replySan: string | null; depth: number; seenSan?: string[]; equalSan?: string[] };
   evaluation: { ok: boolean | null; exact: boolean; main: number | null; optimistic: number[] };
   decision: { ok: boolean; verdict: CalcVerdict };
 }

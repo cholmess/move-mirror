@@ -225,6 +225,12 @@ function CalcResult({ session, pos, onSession, onNext, allDone }: { session: Cal
   const main = c.evaluation.main;
   const mainEval = main !== null ? r.grade.evals[main] : null;
   const chosen = pos.chosenSan ?? "";
+  // Replies as good as the engine's first one count too (absent in trees corrected before serious-calc-v2).
+  const defence = c.defence; const seen = defence.seenSan ?? []; const equal = defence.equalSan ?? [];
+  const defenceText = defence.ok === null ? t("calc.check.defence.none", { move: chosen })
+    : !defence.ok ? `${t("calc.check.defence.no", { move: chosen, reply: defence.replySan })}${equal.length ? ` ${t("calc.check.defence.equal", { list: equal.join(", ") })}` : ""}`
+    : seen.length && !seen.includes(defence.replySan ?? "") ? t("calc.check.defence.alternative", { move: chosen, reply: defence.replySan, seen: seen.join(", ") })
+    : t("calc.check.defence.ok", { move: chosen, reply: defence.replySan, count: defence.depth });
   return <div className="daily-grid">
     <div className="daily-board">
       <PlayBoard fen={board.boardFen} orientation={pos.orientation} readOnly disabled onMove={() => false} />
@@ -241,7 +247,7 @@ function CalcResult({ session, pos, onSession, onNext, allDone }: { session: Cal
         <li data-testid="calc-check-candidates"><Mark ok={c.candidates.ok} /> <strong>{t("calc.check.candidates.title")}.</strong>{" "}
           {c.candidates.ok ? t("calc.check.candidates.ok", { list: c.candidates.found.join(", ") }) : t("calc.check.candidates.no", { list: r.grade.workingMoves.join(", ") })}</li>
         <li data-testid="calc-check-defence"><Mark ok={c.defence.ok} /> <strong>{t("calc.check.defence.title")}.</strong>{" "}
-          {c.defence.ok === null ? t("calc.check.defence.none", { move: chosen }) : c.defence.ok ? t("calc.check.defence.ok", { move: chosen, reply: c.defence.replySan, count: c.defence.depth }) : t("calc.check.defence.no", { move: chosen, reply: c.defence.replySan })}</li>
+          {defenceText}</li>
         <li data-testid="calc-check-evaluation"><Mark ok={c.evaluation.ok} /> <strong>{t("calc.check.evaluation.title")}.</strong>{" "}
           {c.evaluation.ok === null ? t("calc.check.evaluation.none")
             : c.evaluation.ok ? t(c.evaluation.exact ? "calc.check.evaluation.exact" : "calc.check.evaluation.close", { given: evalName(mainEval?.given ?? null), engine: evalName(mainEval?.engine ?? null) })

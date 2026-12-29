@@ -21,6 +21,10 @@ async function analyse(fen, { multiPv }) {
     ];
     return { lines: lines.slice(0, multiPv) };
   }
+  // After Nxe5: Qg5 best, Qe7 just as good, d6 clearly worse.
+  if (fen.startsWith("r1bqkbnr/pppp1ppp/8/4N3/2BnP3")) {
+    return { lines: [["d8g5", 0], ["d8e7", -20], ["d7d6", -90]].slice(0, multiPv).map(([uci, cp]) => ({ firstMoveUci: uci, pvUci: [uci], score: { cp } })) };
+  }
   const m = new Chess(fen).moves({ verbose: true })[0];
   return { lines: [{ firstMoveUci: m.lan, pvUci: [m.lan], score: { cp: 0 } }] };
 }
@@ -70,6 +74,20 @@ describe("calc service", () => {
 
     // Used positions are not offered again.
     expect(() => svc.start()).toThrow("no_positions");
+  });
+
+  it("accepts a reply as good as the engine's, also one outside its list, and rejects a worse one", async () => {
+    const grade = async (text, engine = analyse) => {
+      const svc = createCalcService({ store: memoryStore(), patterns: { decisionRows: () => rows }, analyse: engine });
+      const s = svc.start();
+      const out = await svc.submit(s.id, 0, { lines: [{ text, eval: "equal" }], chosenUci: "f3e5" });
+      return out.positions[0].result.grade.checks.defence;
+    };
+    expect(await grade("Nxe5 Qe7")).toMatchObject({ ok: true, replySan: "Qg5", seenSan: ["Qe7"], equalSan: ["Qe7"] });
+    expect(await grade("Nxe5 d6")).toMatchObject({ ok: false, replySan: "Qg5", seenSan: [], equalSan: ["Qe7"] });
+    // The listed replies are all equal, so there may be more: the player's own is then scored by itself.
+    const flat = (fen, o) => analyse(fen, { ...o, multiPv: Math.min(o.multiPv, 2) });
+    expect(await grade("Nxe5 Nc6", flat)).toMatchObject({ ok: true, seenSan: ["Nc6"] });
   });
 
   it("needs the engine", () => {

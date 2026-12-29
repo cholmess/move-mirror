@@ -3,15 +3,15 @@
  * positions, plenty of time, no moving the pieces, and the whole tree of variations written down before the move.
  * What gets corrected is the tree, not only the move:
  *  - candidates: did your candidate moves include one that works?
- *  - defence: for the move you chose, did you look at the opponent's strongest reply?
+ *  - defence: for the move you chose, did you look at the opponent's strongest reply, or at one just as good?
  *  - evaluation: at the end of your main line, did you judge the position right?
  *  - decision: is the move you chose good?
- * Everything here is deterministic (chess.js plus engine numbers passed in). Version: serious-calc-v1.
+ * Everything here is deterministic (chess.js plus engine numbers passed in). Version: serious-calc-v2.
  */
 import { Chess } from "chess.js";
 
 export const CALC_RULES = Object.freeze({
-  id: "serious-calc-v1",
+  id: "serious-calc-v2",
   positionsPerSession: 3,
   minutesPerPosition: 15,
   weeklyTarget: 2,
@@ -22,6 +22,8 @@ export const CALC_RULES = Object.freeze({
   bestMarginCp: 30,
   goodMarginCp: 80,
   dubiousMarginCp: 200,
+  // An opponent's reply this close to the strongest one is just as good a defence.
+  replyMarginCp: 30,
   // A session counts for the week once this many positions are corrected.
   minGradedForWeek: 2,
   // Own positions: the engine's best line must be at least this long, and the mistake at least this costly.
@@ -131,6 +133,14 @@ function verdictFor(loss, rules) {
   return "bad";
 }
 
+/** The opponent's replies that defend as well as the strongest one, the strongest first. */
+export function equalReplies(replies, strongest, rules = CALC_RULES) {
+  const scored = (replies ?? []).filter((r) => Number.isFinite(r.score)).sort((a, b) => (b.uci === strongest) - (a.uci === strongest) || b.score - a.score);
+  const top = Math.max(...scored.map((r) => r.score));
+  const good = scored.filter((r) => r.uci === strongest || top - r.score <= rules.replyMarginCp);
+  return strongest && !good.some((r) => r.uci === strongest) ? [{ uci: strongest }, ...good] : good;
+}
+
 /**
  * Grades the tree against the engine.
  * @param {object} input
@@ -140,6 +150,8 @@ function verdictFor(loss, rules) {
  * @param {object} input.engine
  *   root: [{ uci (first move), pv: string[], score: number (solver's view) }], best first;
  *   after: { [candidateUci]: { replyPv: string[], score: number (solver's view, after the candidate) } };
+ *   replies: [{ uci, pv?: string[], score: number (opponent's view) }] opponent's replies to the chosen move, any
+ *     order; without them only the first move of the chosen move's replyPv counts;
  *   lineEnds: (number|null)[] engine score at the end of each line, solver's view.
  */
 export function gradeTree({ fen, lines, chosenUci, engine, rules = CALC_RULES }) {
@@ -163,14 +175,19 @@ export function gradeTree({ fen, lines, chosenUci, engine, rules = CALC_RULES })
   const reply = engine.after?.[chosenUci]?.replyPv?.[0] ?? null;
   const chosenLines = chosen ? chosen.lines.map((i) => lines[i]) : [];
   const repliesSeen = [...new Set(chosenLines.map((l) => l.uci[1]).filter(Boolean))];
-  const sawDefence = reply ? repliesSeen.includes(reply) : null;
-  // How far the player's line follows the engine's line after the chosen move (plies, the chosen move included).
-  const engineLine = chosenUci ? [chosenUci, ...(engine.after?.[chosenUci]?.replyPv ?? [])] : [];
+  const goodReplies = equalReplies(engine.replies, reply, rules);
+  const seenReplies = goodReplies.filter((r) => repliesSeen.includes(r.uci));
+  const sawDefence = reply ? seenReplies.length > 0 : null;
+  // How far the player's line follows an engine line after the chosen move (plies, the chosen move included), through
+  // the strongest reply or one just as good.
+  const engineLines = [[chosenUci, ...(engine.after?.[chosenUci]?.replyPv ?? [])], ...goodReplies.map((r) => [chosenUci, r.uci, ...(r.pv ?? []).slice(1)])];
   let depth = 0;
-  for (const l of chosenLines) {
+  for (const l of chosenLines) for (const engineLine of engineLines) {
     let n = 0; while (n < l.uci.length && n < engineLine.length && l.uci[n] === engineLine[n]) n++;
     depth = Math.max(depth, n);
   }
+  const afterChosen = reply ? fenAfter(fen, [chosenUci]) ?? fen : fen;
+  const replySanOf = (uci) => lineToSan(afterChosen, [uci])[0] ?? uci;
   // Evaluation: every line with a verdict, compared with the engine at the end of that line.
   const evals = lines.map((l, i) => {
     const engineBucket = evalBucket(engine.lineEnds?.[i]);
@@ -185,7 +202,8 @@ export function gradeTree({ fen, lines, chosenUci, engine, rules = CALC_RULES })
 
   const checks = {
     candidates: { ok: foundWorking, found: candidates.filter((c) => c.verdict === "best" || c.verdict === "good").map((c) => c.san), count: candidates.length },
-    defence: { ok: sawDefence, replyUci: reply, replySan: reply ? lineToSan(fenAfter(fen, [chosenUci]) ?? fen, [reply])[0] ?? null : null, depth },
+    defence: { ok: sawDefence, replyUci: reply, replySan: reply ? replySanOf(reply) : null, depth,
+      seenSan: seenReplies.map((r) => replySanOf(r.uci)), equalSan: goodReplies.filter((r) => r.uci !== reply).map((r) => replySanOf(r.uci)) },
     evaluation: { ok: mainEval?.gap === null || mainEval === null ? null : mainEval.gap <= 1, exact: mainEval?.gap === 0, main, optimistic },
     decision: { ok: chosen ? chosen.verdict === "best" || chosen.verdict === "good" : false, verdict: chosen?.verdict ?? "unknown" },
   };
@@ -245,7 +263,7 @@ export function calcTokens(facts) {
   for (const side of ["white", "black"]) for (const p of facts.position?.pieces?.[side] ?? []) tokens.add(p.slice(1));
   for (const l of facts.engine_lines ?? []) for (const s of l.moves ?? []) add(s);
   for (const l of facts.player_lines ?? []) for (const s of l.moves ?? []) add(s);
-  add(facts.chosen); add(facts.strongest_reply);
+  add(facts.chosen); add(facts.strongest_reply); for (const s of facts.equally_good_replies ?? []) add(s);
   return tokens;
 }
 

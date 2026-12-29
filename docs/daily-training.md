@@ -56,7 +56,7 @@ This view is descriptive only. It does not claim causation.
 - Accepted texts are cached in `data/explain/cache.json`.
 - `MOVE_MIRROR_LLM=off` disables the AI wording.
 - `MOVE_MIRROR_LLM_MODEL` overrides the model.
-- Prompt version `grounded-explain-v3`: the player's rating range (from the approximate rating in the player identity, default 1200–1500) travels in the user message, so the system prompt stays cacheable.
+- Prompt version `grounded-explain-v5`: the player's rating range (from the approximate rating in the player identity, default 1200–1500) travels in the user message, so the system prompt stays cacheable.
 
 Explanations send only the FEN-derived facts (moves in SAN and piece names). Your username and game metadata are never sent.
 
@@ -97,7 +97,7 @@ The daily domain stores its own state in `data/daily/` (`DAILY_DATA_DIR`). It ne
 
 - Before the engine is shown, you can type or dictate what you were thinking. Dictation uses the browser's Web Speech API (Chrome, Edge, Safari; the mic button is hidden where it isn't available). Only the text is stored, never audio.
 - A deterministic reading runs with no AI: did you look at the opponent (checks, captures, threats, in es/en/de), did you name the actual punishing reply (SAN in English, Spanish or German piece letters, or its square, including spoken squares like "efe tres"), and which legal candidate moves you named.
-- "What does the coach think?" asks Claude (`think-aloud-coach-v2`, structured output, low effort, server-side fallback) for 2-4 sentences on the thinking process. The text is accepted only if every move and square it names is in the verified lines or among your own legal candidates. It counts toward `MOVE_MIRROR_LLM_DAILY_LIMIT` and is cached.
+- "What does the coach think?" asks Claude (`think-aloud-coach-v3`, structured output, low effort, server-side fallback) for 2-4 sentences on the thinking process. The text is accepted only if every move and square it names is in the verified lines or among your own legal candidates. It counts toward `MOVE_MIRROR_LLM_DAILY_LIMIT` and is cached.
 - The weekly plan shows how you think over the week: share of analyses where you considered the opponent, share where you named the punishing reply, average candidates.
 
 ## Strategic play (`/strategy`)
@@ -108,7 +108,7 @@ Rules `strategy-themes-v1` in `shared/strategy/themes.js`; pure read of the patt
 - **Theme**, from board facts after your move vs after the engine's move: `development` (opening, engine develops a minor piece or castles), `king-safety` (engine castles, or you pushed a pawn from your own side and lost shelter in front of your castled king), `endgame-king` (≤ 26 points of material, engine centralises the king), `pawn-structure` (your pawn move created isolated/doubled pawns or holes on your 3rd-4th ranks), `piece-activity` (≥ 4 fewer piece moves, or a piece to the back rank or a knight to the rim), otherwise `plan`.
 - **Main theme:** the theme with most cases (≥ 3) once 60 quiet moves are analysed; `plan`, the catch-all, only when no concrete theme qualifies.
 - **Lesson:** idea, three principles and two questions per theme (i18n `strategy.json`), up to 6 examples from your games with the engine line and checked facts (shelter pawns, new holes, new isolated pawns, piece moves).
-- **Explain the plan:** Claude (`strategy-plan-v1`, low effort, server-side fallback) words the strategic idea. Accepted only if every move and square comes from your move, the engine line or the listed pawn squares. Cached and counted in the daily LLM cap.
+- **Explain the plan:** Claude (`strategy-plan-v4`, low effort, server-side fallback) words the strategic idea. Accepted only if every move and square comes from your move, the engine line or the listed pawn squares. Cached and counted in the daily LLM cap.
 - **Practice:** up to 10 positions per qualifying theme become "find the plan" cards (any engine-verified good move counts), 2 new per daily session, the week's strategic theme first. The weekly plan shows the strategic theme of the week and its drills.
 - Shallow engine budgets make small evaluation gaps noisy, which is why the lower bound is 0.6 pawns. Checked on the 800 critical positions from the Fase 2 data: of 276 positions in the 0.6-3 pawn band, 169 were strategic (57 piece activity, 19 pawn structure, 86 plan, a few of the rest).
 
@@ -118,7 +118,7 @@ Strategic cards are their own kind, `find-plan` (5 minutes, not 45 seconds). Bef
 - **Two board questions at most**, chosen from the theme and the board (`shared/strategy/socratic.js`): your worst-placed piece (the three least mobile pieces or any minor still at home all count), a weak square in the enemy camp (holes no enemy pawn can attack), is your king safe (enemy pieces hitting the king zone, pawn shelter), where your king should go in an endgame (any square towards the centre), which minor piece is undeveloped. Answers are checked with chess.js; several can be right.
 - **In your own words:** what your opponent wants and your plan, plus how sure you are (1-3).
 - **Decision and reasoning are graded apart.** The move is checked as before (engine-verified alternatives count). A right move with a wrong board reading is graded "hard", so the card comes back sooner. The log keeps `reasoningCorrect` and `confidence`; the weekly plan shows how often your board reading was right.
-- **Coach comment** (`find-plan-coach-v1`, structured output): Claude says whether your plan is the engine's idea, a sound alternative or misses the point, with one question to reuse. It gets the full position, the checked answers and the engine line; the text is kept only if every move and square it names is in those facts or among legal moves you wrote. Cached, counted in the daily LLM cap.
+- **Coach comment** (`find-plan-coach-v4`, structured output): Claude says whether your plan is the engine's idea, a sound alternative or misses the point, with one question to reuse. It gets the full position, the checked answers and the engine line; the text is kept only if every move and square it names is in those facts or among legal moves you wrote. Cached, counted in the daily LLM cap.
 - Strategic cards stored before this change are turned into `find-plan` cards on the next sync.
 
 ## One coach brain (`coach-brain-v1`)
@@ -151,23 +151,24 @@ Games of players below 1800 keep their existing analysis. A stronger player's ga
 
 ## Claims rest on facts
 
-Every coach explanation from Claude (move explanations, feedback on your own analysis, strategic explanations and "find the plan" feedback) follows `coach-claims-v1` (`shared/coach/claims.js`):
+Every coach explanation from Claude (move explanations, feedback on your own analysis, strategic explanations and "find the plan" feedback) follows `coach-claims-v3` (`shared/coach/claims.js`):
 
 - **Facts first.** Before asking Claude, the app replays the engine lines with chess.js and lists numbered facts: the opponent's threats before the move, what the engine's reply does (capture, check, mate, new attacks), the material each line wins or loses, what the move leaves undefended, and what happens to the king (lost pawn cover, checks, mate). A line that stops on a capture the other side can take back does not count as a material loss.
 - **Claims cite facts.** Claude answers as a list of sentences, each with the ids of the facts it rests on. Advice and questions cite none.
 - **Checked beyond moves.** A sentence that says a side wins or loses material (or a named piece), that a king is exposed, that there is mate, or that something is threatened is rejected unless one of its cited facts says so. The check reads Spanish, English and German.
+- **Sides, amounts, pins and forks (`coach-claims-v3`).** Who wins or loses, whose king is exposed, who gives mate and how many pieces must match the cited facts, when the sentence says so. "Loses the rook" needs a line that loses it; a piece that is only attacked supports "hangs" or "could lose". A pin or a fork needs its own fact. The reading rules are in `shared/coach/claim-language.js`. In a refutation drill "you" plays the reply, so only the moves tell the side. Positional remarks (weak pawns, control of the centre) are not checked.
 - **One retry.** A rejected answer is asked for once more with the reason. If the second answer also fails, only the checked summary is shown. Both calls count in the token usage.
 
-## Serious calculation (`/calc`, `serious-calc-v1`)
+## Serious calculation (`/calc`, `serious-calc-v2`)
 
 Long calculation the way strong coaches train it (Kotov, Dvoretsky, Aagaard): few hard positions, plenty of time, no moving the pieces, the whole tree written down before the move. Rules in `shared/calculation/tree.js`, service in `server/calculation/`.
 
 - **Positions.** 3 per session: the player's own clear, costly mistakes (≥ 1.5 pawns or a missed mate) whose engine line has at least 3 plies, one per game, the week's focus pattern first; long Lichess puzzles (≥ 3 solver moves, a little above the puzzle level) fill the gaps. A position is never offered twice.
 - **Time.** About 15 minutes per position. The clock only counts up; there is no penalty.
 - **The tree.** Up to 8 lines in SAN (English, Spanish or German piece letters, `R` read as rook or king, whichever is legal), each with a verdict at the end (winning / better / equal / worse / losing), then the chosen move. Lines are checked with chess.js as they are typed.
-- **Engine tree.** Root MultiPV 3 at 500k nodes, the best reply to each of the player's candidates (up to 4) at 300k, the end of each line at 150k. About 3 s per tree with Stockfish 16.
-- **Four checks, graded apart.** Candidates (one of them within 0.8 pawns of the best move), defence (the player's lines after the chosen move include the engine's best reply), evaluation (the verdict at the end of the main line, the longest line of the chosen move, is within one step of the engine's; optimistic misjudgements of two steps or more are listed), decision (the chosen move is within 0.8 pawns of the best).
-- **Coach comment.** Claude (`serious-calc-coach-v1`, claims rest on numbered facts, moves only from the two trees) comments on the process: what the tree did well, the main gap, one habit. Cached and counted in the daily LLM cap.
+- **Engine tree.** Root MultiPV 3 at 500k nodes, the best reply to each of the player's candidates (up to 4) at 300k, five replies to the chosen move at 500k, the end of each line at 150k. About 3 s per tree with Stockfish 16.
+- **Four checks, graded apart.** Candidates (one of them within 0.8 pawns of the best move), defence (the player's lines after the chosen move include the engine's best reply or one within 0.3 pawns of it; trees corrected before v2 keep their old result), evaluation (the verdict at the end of the main line, the longest line of the chosen move, is within one step of the engine's; optimistic misjudgements of two steps or more are listed), decision (the chosen move is within 0.8 pawns of the best).
+- **Coach comment.** Claude (`serious-calc-coach-v2`, claims rest on numbered facts, moves only from the two trees) comments on the process: what the tree did well, the main gap, one habit. Cached and counted in the daily LLM cap.
 - **Week.** Two sessions a week (a session counts with at least 2 positions corrected). It is a commitment in the weekly plan, and "Hoy" recommends it after the daily session while the week needs one, at most once a day.
 - Stored in the daily state under `calc`. Descriptive only: it does not claim that calculation in real games improves.
 
@@ -206,7 +207,7 @@ The Dvoretsky / Yusupov / Botvinnik method: the player annotates the whole game 
 - **Checks** (engine at 300k nodes per position): critical moments found (the player's ≤ 5 costliest clear mistakes; a mark on the move or the two plies before counts), sign vs move cost (good ≤ 30 cp, inaccuracy ≤ 80, mistake ≤ 200, blunder above; inaccuracies accept any sign but !! and ??), evaluation within one step (else optimistic / pessimistic), better move within 80 cp of the best.
 - **Habit** from the weakest part, in fixed order: missed turning points, optimistic evaluations, better moves that don't work, wrong signs, pessimistic evaluations, only the opponent's moves annotated.
 - **Spaced repetition.** Critical moments missed, and found without a working better move, become own cards (both framings) due tomorrow; an earlier due date is kept.
-- **Coach** (`game-annotation-coach-v1`): optional Claude comment on the reasoning, with numbered claim facts for the (≤ 3) most costly moments, and only moves from the facts. Same cache and daily cap as the other coach comments.
+- **Coach** (`game-annotation-coach-v2`): optional Claude comment on the reasoning, with numbered claim facts for the (≤ 3) most costly moments, and only moves from the facts. Same cache and daily cap as the other coach comments.
 - A submitted annotation counts the game as reviewed in the weekly plan and in "Hoy".
 
 ## Level exam (`/exam`, `level-exam-v1`)
