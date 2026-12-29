@@ -26,7 +26,7 @@ describe("explain service", () => {
     const svc = createExplainService({ cacheFile: path.join(mkdtempSync(path.join(tmpdir(), "mm-ex-")), "c.json"), enabled: true, clientFactory: fake.factory });
     const out = await svc.explain({ facts, locale: "en", kind: "refutation", ratingRange: [1600, 1900] });
     const req = fake.calls[0];
-    expect(EXPLAIN_PROMPT_VERSION).toBe("grounded-explain-v4");
+    expect(EXPLAIN_PROMPT_VERSION).toBe("grounded-explain-v5");
     expect(req.model).toBe(process.env.MOVE_MIRROR_LLM_MODEL ?? "claude-sonnet-5-5");
     expect(req.betas).toEqual(["server-side-fallback-2026-07-01"]);
     expect(req.fallbacks).toBe("default");

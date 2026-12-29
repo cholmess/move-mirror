@@ -63,6 +63,8 @@ export function allowedTokens(facts) {
     for (const sq of san.match(/[a-h][1-8]/g) ?? []) tokens.add(sq);
   }
   for (const a of facts.punish?.attackedAfter ?? []) tokens.add(a.square);
+  // Squares the numbered facts name (a loose piece, a pin): the coach may repeat them.
+  for (const c of facts.claims ?? []) for (const sq of [c.data?.square, ...(c.data?.squares ?? [])]) if (sq) tokens.add(sq);
   if (facts.punish?.firstCaptureSquare) tokens.add(facts.punish.firstCaptureSquare);
   return tokens;
 }

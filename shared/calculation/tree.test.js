@@ -78,6 +78,14 @@ describe("gradeTree", () => {
     expect(g.checks.evaluation.ok).toBe(true);
   });
 
+  it("accepts any reply as good as the strongest one and follows its line", () => {
+    const lines = [{ uci: ["f3e5", "d8e7", "e5f3"], san: ["Nxe5", "Qe7", "Nf3"], eval: "equal" }];
+    const replies = [{ uci: "d8g5", pv: ["d8g5"], score: 0 }, { uci: "d8e7", pv: ["d8e7", "e5f3"], score: -30 }, { uci: "d7d6", pv: ["d7d6"], score: -31 }];
+    const grade = (r) => gradeTree({ fen: ITALIAN, lines, chosenUci: "f3e5", engine: { ...engine, replies: r, lineEnds: [0] } }).checks.defence;
+    expect(grade(replies)).toMatchObject({ ok: true, replySan: "Qg5", seenSan: ["Qe7"], equalSan: ["Qe7"], depth: 3 });
+    expect(grade([replies[0], { ...replies[1], score: -31 }])).toMatchObject({ ok: false, equalSan: [] });
+  });
+
   it("groups lines by first move", () => {
     expect(treeShape([nxe5, nxe5b, castle]).byCandidate).toEqual({ f3e5: [0, 1], e1g1: [2] });
   });

@@ -478,6 +478,8 @@
         "short": "Defensa",
         "ok_one": "Miraste la mejor respuesta del rival a {{move}}: {{reply}}. Tu línea sigue al motor {{count}} jugada.",
         "ok_other": "Miraste la mejor respuesta del rival a {{move}}: {{reply}}. Tu línea sigue al motor {{count}} jugadas.",
+        "alternative": "Miraste {{seen}}, una respuesta del rival a {{move}} tan buena como {{reply}}, la primera del motor.",
+        "equal": "Igual de buenas: {{list}}.",
         "no": "No miraste la mejor respuesta del rival a {{move}}: {{reply}}.",
         "none": "Después de {{move}} no hay respuesta que mirar."
       },
