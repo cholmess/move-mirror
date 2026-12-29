@@ -45,6 +45,22 @@ describe("daily training service", () => {
     expect(strong.plan().format).toMatchObject({ band: "expert", levelSource: "typed" });
   });
 
+  it("a lesson part takes its minutes from the day's cards, and a day without one keeps them all", () => {
+    const fresh = () => { fs.rmSync(root, { recursive: true, force: true }); root = fs.mkdtempSync(path.join(os.tmpdir(), "daily-")); };
+    const lesson = (over) => ({ id: "opposition", phase: "learn", testReady: false, minutesLeft: 20, workedToday: 0, doneToday: false, ideas: [], ...over });
+    const full = makeService().startSession(); fresh();
+    // Offered but not begun: choosing the cards gives the whole session.
+    const offered = makeService({ lessons: () => [lesson()] });
+    expect(offered.overview().lessonToday).toMatchObject({ id: "opposition", kind: "continue", minutes: 10, started: false });
+    expect(offered.startSession()).toMatchObject({ minutes: full.minutes, lesson: null }); fresh();
+    const worked = makeService({ lessons: () => [lesson({ workedToday: 11, doneToday: true })] });
+    expect(worked.overview().format.minutes).toBeLessThanOrEqual(full.minutes - 10);
+    const short = worked.startSession();
+    expect(short).toMatchObject({ lesson: { id: "opposition" } });
+    expect(short.minutes).toBeLessThanOrEqual(full.minutes - 10); expect(short.total).toBeLessThanOrEqual(full.total);
+    expect(worked.plan().lessons.today).toMatchObject({ done: true });
+  });
+
   it("builds today's session from own mistakes and the puzzle bank, and resumes it", () => {
     const service = makeService();
     const overview = service.overview();

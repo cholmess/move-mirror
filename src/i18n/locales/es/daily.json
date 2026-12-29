@@ -288,6 +288,15 @@
       "calc_other": "Cálculo serio: {{minutes}} min ({{pct}} %), {{count}} sesiones a la semana",
       "endgames": "Finales: {{pct}} % de los puzzles nuevos",
       "note": "Es el plan, no una medición. Si no tienes posiciones de planes propias, esos minutos no se rellenan con más táctica rápida."
+    },
+    "lessons": {
+      "title": "Lecciones",
+      "start": "{{name}}: en curso.",
+      "wait": "{{name}}: prueba el {{date}}.",
+      "ready": "{{name}}: ya puedes hacer la prueba.",
+      "done": "{{name}}: aprobada el {{date}}.",
+      "ideas": "Aprobado en la prueba: {{ideas}}.",
+      "note": "Esto sale de las pruebas de las lecciones. Las cifras de arriba salen solo de tus partidas."
     }
   },
   "socratic": {

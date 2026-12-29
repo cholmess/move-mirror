@@ -1,28 +1,28 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Chess } from "chess.js";
-import { LEARN_STEPS } from "@shared/lessons/opposition-content.js";
-import { localizeSan } from "../domain/scoresheet";
-import {
-  answerLesson, fetchLesson, giveUpLesson, hintLesson, moveLesson, nextLessonItem, saveLessonStep, startLesson, startLessonTest,
-  type LessonItem, type LessonMistake, type LessonResult, type LessonState,
-} from "../api/lessonClient";
+import { LEARN_STEPS as MATERIAL_STEPS } from "@shared/lessons/material-content.js";
+import { LEARN_STEPS as OPPOSITION_STEPS } from "@shared/lessons/opposition-content.js";
+import { fetchLesson, saveLessonStep, startLesson, startLessonTest, type LessonItem, type LessonResult, type LessonState } from "../api/lessonClient";
+import { MaterialExercise, MaterialReview } from "./lessons/MaterialExercise";
+import { OppositionExercise, OppositionReview } from "./lessons/OppositionExercise";
+import { WRONG, paint, useSan, type ExerciseProps } from "./lessons/shared";
 import { PlayBoard } from "./PlayBoard";
 
 type LearnStep = {
   id: string; kind: "squares" | "question" | "line" | "contrast" | "summary"; fen?: string; squares?: string[]; options?: string[]; answer?: string;
-  result?: LessonResult; moves?: string[]; asks?: Record<number, { also: string[] }>; notes?: number[];
+  result?: LessonResult; moves?: string[]; asks?: Record<number, { also: string[] }>; notes?: number[]; last?: string; idea?: string;
 };
-const STEPS = LEARN_STEPS as unknown as LearnStep[];
-const KEY = "rgba(110,231,183,.5)";
-const WRONG = "rgba(248,113,113,.5)";
-const paint = (squares: string[] | undefined, color = KEY) => Object.fromEntries((squares ?? []).map((s) => [s, color]));
+/** What each lesson brings to the shared page: its teaching steps, its exercise and how a tested position is reviewed. */
+const LESSONS: Record<string, { steps: LearnStep[]; Exercise: ComponentType<ExerciseProps<any>>; Review: ComponentType<{ item: any }> }> = {
+  opposition: { steps: OPPOSITION_STEPS as unknown as LearnStep[], Exercise: OppositionExercise, Review: OppositionReview },
+  material: { steps: MATERIAL_STEPS as unknown as LearnStep[], Exercise: MaterialExercise, Review: MaterialReview },
+};
+const arrowOf = (uci?: string | null) => (uci ? { from: uci.slice(0, 2), to: uci.slice(2, 4) } : undefined);
+const IN_PROGRESS = ["learn", "practice"];
 const PARTS = ["baseline", "learn", "practice", "test"] as const;
 const partOf = (l: LessonState) => (l.phase === "start" ? 0 : l.phase === "waiting" || l.phase === "test" ? 3 : l.phase === "passed" ? 4 : PARTS.indexOf(l.phase as "learn"));
-
-/** Moves as the player writes them in their language. */
-function useSan() { const { i18n } = useTranslation(); return (san: string) => localizeSan(san, i18n.language); }
 
 /** One complete lesson: starting point, teaching, practice with less and less help, and a test days later. */
 export function LessonView() {
@@ -40,26 +40,27 @@ export function LessonView() {
   const message = error && <p className="error" role="alert">{t(`errors.${error}`, { defaultValue: t("errors.request_failed") })}</p>;
   if (!lesson) return <div className="page">{message ?? <p className="muted">{t("loading")}</p>}</div>;
 
-  const now = partOf(lesson);
+  const now = partOf(lesson); const { Exercise } = LESSONS[lesson.id];
   return <div className="page lesson-page" data-testid="lesson" data-phase={lesson.phase}>
     <header className="lesson-head">
-      <h1>{t("opposition.title")}</h1>
+      <h1>{t(`${lesson.id}.title`)}</h1>
       <ol className="lesson-parts" aria-label={t("parts.label")}>{PARTS.map((p, i) => <li key={p} className={i < now ? "is-done" : i === now ? "is-now" : ""} aria-current={i === now ? "step" : undefined}>{t(`parts.${p}`)}</li>)}</ol>
     </header>
     {message}
     {lesson.phase === "start" && <section className="card" data-testid="lesson-start">
-      <p className="lede">{t("opposition.lede")}</p>
-      <ol className="lesson-plan">{(t("opposition.plan", { returnObjects: true, days: lesson.rules.testAfterDays }) as string[]).map((s) => <li key={s}>{s}</li>)}</ol>
-      <p className="muted small">{t("opposition.time")}</p>
+      <p className="lede">{t(`${lesson.id}.lede`)}</p>
+      <ol className="lesson-plan">{(t(`${lesson.id}.plan`, { returnObjects: true, days: lesson.rules.testAfterDays }) as string[]).map((s) => <li key={s}>{s}</li>)}</ol>
+      <p className="muted small">{t(`${lesson.id}.time`)}</p>
       <button type="button" className="btn primary" disabled={busy} onClick={() => void load(() => startLesson(lessonId))} data-testid="lesson-begin">{t("begin")}</button>
     </section>}
+    {lesson.doneToday && IN_PROGRESS.includes(lesson.phase) && <p className="lesson-today" data-testid="lesson-part-done">{t("partDone")} <Link to="/daily">{t("backToday")}</Link></p>}
     {lesson.phase === "learn" && <Learn lesson={lesson} busy={busy} onStep={(n) => load(() => saveLessonStep(lessonId, n))} />}
     {lesson.phase === "practice" && lesson.test && !lesson.test.passed && lesson.item && !lesson.item.movesSan.length && <TestResult lesson={lesson} />}
     {lesson.item && <Exercise key={lesson.item.id} lesson={lesson} item={lesson.item} busy={busy} setLesson={setLesson} run={run} />}
     {(lesson.phase === "waiting" || lesson.phase === "passed") && <>
       {lesson.phase === "waiting" && <Waiting lesson={lesson} busy={busy} onStart={() => void load(() => startLessonTest(lessonId))} />}
       {lesson.test && lesson.phase === "passed" && <TestResult lesson={lesson} />}
-      {!lesson.testReady && <section className="card"><Summary /></section>}
+      {!lesson.testReady && <section className="card"><Summary lessonId={lesson.id} steps={LESSONS[lesson.id].steps} /></section>}
       <Link className="btn ghost" to="/daily">{t("backToday")}</Link>
     </>}
   </div>;
@@ -69,20 +70,21 @@ export function LessonView() {
 
 function Learn({ lesson, busy, onStep }: { lesson: LessonState; busy: boolean; onStep: (n: number) => Promise<void> }) {
   const { t } = useTranslation("lessons");
-  const [index, setIndex] = useState(Math.min(lesson.learnStep, STEPS.length - 1));
+  const steps = LESSONS[lesson.id].steps; const text = `${lesson.id}.steps`;
+  const [index, setIndex] = useState(Math.min(lesson.learnStep, steps.length - 1));
   const [done, setDone] = useState(false);
-  const step = STEPS[index];
+  const step = steps[index];
   // A step already completed can be left without answering it again.
   const ready = done || index < lesson.learnStep || step.kind === "summary";
-  function go(to: number) { setDone(false); setIndex(Math.min(to, STEPS.length - 1)); window.scrollTo?.(0, 0); }
+  function go(to: number) { setDone(false); setIndex(Math.min(to, steps.length - 1)); window.scrollTo?.(0, 0); }
   return <section data-testid="lesson-learn" data-step={step.id}>
-    <p className="muted small">{t("learn.count", { n: index + 1, total: STEPS.length })}</p>
-    <h2>{t(`steps.${step.id}.title`)}</h2>
-    {step.kind === "squares" && <SquaresStep key={step.id} step={step} onDone={() => setDone(true)} />}
-    {step.kind === "question" && <QuestionStep key={step.id} step={step} onDone={() => setDone(true)} />}
-    {step.kind === "line" && <LineStep key={step.id} step={step} onDone={() => setDone(true)} />}
-    {step.kind === "contrast" && <ContrastStep key={step.id} step={step} onDone={() => setDone(true)} />}
-    {step.kind === "summary" && <div className="card"><Summary /></div>}
+    <p className="muted small">{t("learn.count", { n: index + 1, total: steps.length })}</p>
+    <h2>{t(`${text}.${step.id}.title`)}</h2>
+    {step.kind === "squares" && <SquaresStep key={step.id} step={step} text={`${text}.${step.id}`} onDone={() => setDone(true)} />}
+    {step.kind === "question" && <QuestionStep key={step.id} step={step} text={`${text}.${step.id}`} onDone={() => setDone(true)} />}
+    {step.kind === "line" && <LineStep key={step.id} step={step} text={`${text}.${step.id}`} lessonId={lesson.id} onDone={() => setDone(true)} />}
+    {step.kind === "contrast" && <ContrastStep key={step.id} step={step} text={`${text}.${step.id}`} lessonId={lesson.id} onDone={() => setDone(true)} />}
+    {step.kind === "summary" && <div className="card"><Summary lessonId={lesson.id} steps={steps} /></div>}
     <div className="btn-row lesson-nav">
       {index > 0 && <button type="button" className="btn ghost" onClick={() => go(index - 1)}>{t("learn.back")}</button>}
       <button type="button" className="btn primary" disabled={!ready || busy} data-testid="lesson-next-step"
@@ -92,13 +94,15 @@ function Learn({ lesson, busy, onStep }: { lesson: LessonState; busy: boolean; o
   </section>;
 }
 
-function StepText({ id }: { id: string }) {
+type StepProps = { step: LearnStep; text: string; onDone: () => void };
+
+function StepText({ text }: { text: string }) {
   const { t } = useTranslation("lessons");
-  return <>{(t(`steps.${id}.body`, { returnObjects: true }) as string[]).map((p) => <p key={p}>{p}</p>)}</>;
+  return <>{(t(`${text}.body`, { returnObjects: true }) as string[]).map((p) => <p key={p}>{p}</p>)}</>;
 }
 
 /** The player finds the key squares on the board. */
-function SquaresStep({ step, onDone }: { step: LearnStep; onDone: () => void }) {
+function SquaresStep({ step, text, onDone }: StepProps) {
   const { t } = useTranslation("lessons");
   const [found, setFound] = useState<string[]>([]);
   const [wrong, setWrong] = useState<string | null>(null);
@@ -112,27 +116,27 @@ function SquaresStep({ step, onDone }: { step: LearnStep; onDone: () => void }) 
     if (next.length === step.squares!.length) onDone();
   }
   return <div className="daily-grid">
-    <div className="daily-board"><PlayBoard fen={step.fen!} orientation="white" disabled readOnly onMove={() => false} pickSquare={pick} marks={{ ...paint(found), ...(wrong ? paint([wrong], WRONG) : {}) }} /></div>
+    <div className="daily-board"><PlayBoard fen={step.fen!} orientation="white" disabled readOnly onMove={() => false} pickSquare={pick} highlight={arrowOf(step.idea)} marks={{ ...paint(found), ...(wrong ? paint([wrong], WRONG) : {}) }} /></div>
     <div className="daily-panel">
-      <StepText id={step.id} />
-      <p className="daily-prompt">{t(`steps.${step.id}.ask`)}</p>
+      <StepText text={text} />
+      <p className="daily-prompt">{t(`${text}.ask`)}</p>
       <p aria-live="polite" className={all ? "status status-completed" : wrong ? "status status-failed" : "muted"} data-testid="lesson-squares">
-        {all ? t(`steps.${step.id}.found`) : wrong ? t(`steps.${step.id}.wrong`, { square: wrong }) : t("learn.squaresLeft", { n: found.length, total: step.squares!.length })}</p>
+        {all ? t(`${text}.found`) : wrong ? t(`${text}.wrong`, { square: wrong }) : t("learn.squaresLeft", { n: found.length, total: step.squares!.length })}</p>
     </div>
   </div>;
 }
 
-function QuestionStep({ step, onDone }: { step: LearnStep; onDone: () => void }) {
+function QuestionStep({ step, text, onDone }: StepProps) {
   const { t } = useTranslation("lessons");
   const [picked, setPicked] = useState<string | null>(null);
   const right = picked === step.answer;
   return <div className="daily-grid">
     <div className="daily-board"><PlayBoard fen={step.fen!} orientation="white" disabled readOnly onMove={() => false} marks={paint(step.squares)} /></div>
     <div className="daily-panel">
-      <StepText id={step.id} />
-      <p className="daily-prompt">{t(`steps.${step.id}.ask`)}</p>
-      <div className="btn-row">{step.options!.map((o) => <button type="button" key={o} className="btn" disabled={picked !== null} onClick={() => { setPicked(o); onDone(); }} data-testid={`lesson-option-${o}`}>{t(`steps.${step.id}.options.${o}`)}</button>)}</div>
-      {picked && <div aria-live="polite"><p className={right ? "status status-completed" : "status status-failed"}>{t(right ? "learn.right" : "learn.notQuite")}</p><p>{t(`steps.${step.id}.explain`)}</p></div>}
+      <StepText text={text} />
+      <p className="daily-prompt">{t(`${text}.ask`)}</p>
+      <div className="btn-row">{step.options!.map((o) => <button type="button" key={o} className="btn" disabled={picked !== null} onClick={() => { setPicked(o); onDone(); }} data-testid={`lesson-option-${o}`}>{t(`${text}.options.${o}`)}</button>)}</div>
+      {picked && <div aria-live="polite"><p className={right ? "status status-completed" : "status status-failed"}>{t(right ? "learn.right" : "learn.notQuite")}</p><p>{t(`${text}.explain`)}</p></div>}
     </div>
   </div>;
 }
@@ -153,7 +157,7 @@ function MoveText({ sans, first, upTo }: { sans: string[]; first: "w" | "b"; upT
 }
 
 /** A model line: the player predicts the moments that matter and steps through the rest. */
-function LineStep({ step, onDone }: { step: LearnStep; onDone: () => void }) {
+function LineStep({ step, text, onDone, lessonId }: StepProps & { lessonId: string }) {
   const { t } = useTranslation("lessons");
   const { fens, sans, first } = useLine(step);
   const [ply, setPly] = useState(0);
@@ -169,16 +173,16 @@ function LineStep({ step, onDone }: { step: LearnStep; onDone: () => void }) {
     setFeedback("wrong"); return false;
   }
   const note = step.notes!.filter((n) => n <= ply).length - 1;
-  const last = ply > 0 ? step.moves![ply - 1] : null;
+  const last = ply > 0 ? step.moves![ply - 1] : step.last ?? null;
   return <div className="daily-grid">
     <div className="daily-board"><PlayBoard fen={fens[ply]} orientation={step.result === "draw" ? "black" : "white"} disabled={!ask} readOnly={!ask} onMove={play}
       highlight={last ? { from: last.slice(0, 2), to: last.slice(2, 4) } : undefined} marks={step.id === "attack" && ply < 8 ? paint(["c6", "d6", "e6"]) : undefined} /></div>
     <div className="daily-panel">
-      {ply === 0 && <StepText id={step.id} />}
+      {ply === 0 && <StepText text={text} />}
       <MoveText sans={sans} first={first} upTo={ply} />
-      <p className={ask ? "daily-prompt" : ""} aria-live="polite" data-testid="lesson-note">{t(`steps.${step.id}.notes.${note}`)}</p>
-      {feedback === "wrong" && <p className="status status-failed" data-testid="lesson-line-wrong">{t(`steps.${step.id}.wrong.${ply}`)}</p>}
-      {feedback === "also" && <p className="status status-completed">{t("learn.also")}</p>}
+      <p className={ask ? "daily-prompt" : ""} aria-live="polite" data-testid="lesson-note">{t(`${text}.notes.${note}`)}</p>
+      {feedback === "wrong" && <p className="status status-failed" data-testid="lesson-line-wrong">{t(`${text}.wrong.${ply}`)}</p>}
+      {feedback === "also" && <p className="status status-completed">{t(`${lessonId}.also`)}</p>}
       <div className="btn-row">
         <button type="button" className="btn ghost" disabled={ply === 0} onClick={() => { setFeedback(null); to(ply - 1); }}>{t("learn.prevMove")}</button>
         {!ask && !end && <button type="button" className="btn" onClick={() => { setFeedback(null); to(ply + 1); }} data-testid="lesson-next-move">{t("learn.nextMove")}</button>}
@@ -189,21 +193,23 @@ function LineStep({ step, onDone }: { step: LearnStep; onDone: () => void }) {
 }
 
 /** Almost the same position, with one difference: the player says what changes before seeing it. */
-function ContrastStep({ step, onDone }: { step: LearnStep; onDone: () => void }) {
+function ContrastStep({ step, text, onDone, lessonId }: StepProps & { lessonId: string }) {
   const { t } = useTranslation("lessons");
   const { fens, sans, first } = useLine(step);
-  const [picked, setPicked] = useState<LessonResult | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const right = step.answer ?? step.result;
   const [ply, setPly] = useState(0);
   const last = ply > 0 ? step.moves![ply - 1] : null;
   return <div className="daily-grid">
     <div className="daily-board"><PlayBoard fen={fens[ply]} orientation="white" disabled readOnly onMove={() => false} highlight={last ? { from: last.slice(0, 2), to: last.slice(2, 4) } : undefined} /></div>
     <div className="daily-panel">
-      <StepText id={step.id} />
-      <p className="daily-prompt">{t("answer.ask", { color: t("color.white") })}</p>
-      <AnswerButtons strong="white" disabled={picked !== null} onPick={(v) => { setPicked(v); onDone(); }} />
+      <StepText text={text} />
+      <p className="daily-prompt">{step.options ? t(`${lessonId}.steps.contrastAsk`) : t("opposition.answer.ask", { color: t("color.white") })}</p>
+      <div className="btn-row">{(step.options ?? ["win", "draw"]).map((o) => <button type="button" key={o} className="btn" disabled={picked !== null} onClick={() => { setPicked(o); onDone(); }} data-testid={`lesson-answer-${o}`}>
+        {step.options ? t(`${lessonId}.steps.contrastOptions.${o}`) : t(`opposition.answer.${o}`, { color: t("color.white") })}</button>)}</div>
       {picked && <div aria-live="polite" data-testid="lesson-contrast-explain">
-        <p className={picked === step.result ? "status status-completed" : "status status-failed"}>{t(picked === step.result ? "learn.right" : "learn.notQuite")}</p>
-        <p>{t(`steps.${step.id}.explain`)}</p>
+        <p className={picked === right ? "status status-completed" : "status status-failed"}>{t(picked === right ? "learn.right" : "learn.notQuite")}</p>
+        <p>{t(`${text}.explain`)}</p>
         <MoveText sans={sans} first={first} upTo={ply} />
         <div className="btn-row">
           <button type="button" className="btn ghost" disabled={ply === 0} onClick={() => setPly(ply - 1)}>{t("learn.prevMove")}</button>
@@ -214,105 +220,13 @@ function ContrastStep({ step, onDone }: { step: LearnStep; onDone: () => void })
   </div>;
 }
 
-function Summary() {
+function Summary({ lessonId, steps }: { lessonId: string; steps: LearnStep[] }) {
   const { t } = useTranslation("lessons");
+  const text = `${lessonId}.steps.${steps.at(-1)!.id}`;
   return <div data-testid="lesson-summary">
-    <h3>{t("steps.summary.lead")}</h3>
-    <ol className="lesson-plan">{(t("steps.summary.questions", { returnObjects: true }) as string[]).map((q) => <li key={q}>{q}</li>)}</ol>
-    <p>{t("steps.summary.defend")}</p>
-  </div>;
-}
-
-/* ---------- Exercises: starting point, practice and test ---------- */
-
-function AnswerButtons({ strong, disabled, onPick }: { strong: "white" | "black"; disabled: boolean; onPick: (v: LessonResult) => void }) {
-  const { t } = useTranslation("lessons");
-  return <div className="btn-row">
-    <button type="button" className="btn" disabled={disabled} onClick={() => onPick("win")} data-testid="lesson-answer-win">{t("answer.win", { color: t(`color.${strong}`) })}</button>
-    <button type="button" className="btn" disabled={disabled} onClick={() => onPick("draw")} data-testid="lesson-answer-draw">{t("answer.draw")}</button>
-  </div>;
-}
-
-function Exercise({ lesson, item, busy, setLesson, run }: {
-  lesson: LessonState; item: LessonItem; busy: boolean; setLesson: (l: LessonState) => void; run: <T>(fn: () => Promise<T>) => Promise<T | null>;
-}) {
-  const { t } = useTranslation("lessons");
-  const san = useSan();
-  const [mistake, setMistake] = useState<LessonMistake | null>(null);
-  const [answered, setAnswered] = useState<boolean | null>(null);
-  const measuring = lesson.phase !== "practice";
-  const progress = lesson.progress!;
-  const names = { strong: t(`color.${item.strong}`), weak: t(`color.${item.strong === "white" ? "black" : "white"}`), learner: item.learner ? t(`color.${item.learner}`) : "" };
-  const failed = item.finished && item.result === "failed";
-  // A failed exercise shows the position where it went wrong, with the move that kept the result.
-  const lost = failed ? item.mistake : null;
-  const marks = item.finished ? (measuring ? undefined : paint(lost ? undefined : item.startKeySquares)) : paint(item.keySquares ?? item.hintSquares);
-  const arrow = lost?.right ? { from: lost.right.uci.slice(0, 2), to: lost.right.uci.slice(2, 4) } : item.arrow ?? (item.finished ? undefined : item.lastMove ?? undefined);
-
-  async function answer(value: LessonResult) {
-    const r = await run(() => answerLesson(lesson.id, item.id, value));
-    if (r) { setAnswered(r.right ?? null); setLesson(r.lesson); }
-  }
-  async function play(uci: string) {
-    setMistake(null);
-    const r = await run(() => moveLesson(lesson.id, item.id, uci));
-    if (r) { if (r.mistake && !r.lesson.item?.finished) setMistake(r.mistake); setLesson(r.lesson); }
-  }
-  const act = async (fn: () => Promise<LessonState>) => { const l = await run(fn); if (l) setLesson(l); };
-
-  return <section data-testid="lesson-item" data-help={item.help}>
-    <div className="exam-head">
-      <p className="muted small">{t(`part.${lesson.phase}`, { n: progress.index + 1, total: progress.total })}</p>
-      <ol className="exam-strip" aria-hidden="true">{progress.marks.map((m, i) => <li key={i} className={`exam-dot exam-dot-${m === "solved" ? "passed" : m === "failed" ? "failed" : i === progress.index ? "now" : "todo"}`}>{i + 1}</li>)}</ol>
-    </div>
-    {lesson.phase !== "practice" && progress.index === 0 && item.needsAnswer && <p>{t(`intro.${lesson.phase}`)}</p>}
-    {lesson.phase === "practice" && !item.finished && <p className="muted small" data-testid="lesson-help-level">{t(`help.${item.help}`)}</p>}
-    <div className="daily-grid">
-      <div className="daily-board">
-        <PlayBoard fen={lost?.fen ?? item.fen} orientation={item.orientation} disabled={busy || item.needsAnswer || item.finished} readOnly={item.needsAnswer || item.finished} marks={marks} highlight={arrow}
-          onMove={(from, to, promotion) => { void play(`${from}${to}${promotion ?? ""}`); return true; }} />
-      </div>
-      <div className="daily-panel">
-        {item.needsAnswer && <>
-          <p className="daily-prompt">{t("answer.turn", { color: t(`color.${item.turn}`) })} {t("answer.ask", { color: names.strong })}</p>
-          <AnswerButtons strong={item.strong} disabled={busy} onPick={(v) => void answer(v)} />
-        </>}
-        {!item.needsAnswer && !item.finished && <>
-          {answered === true && !item.movesSan.length && <p className="status status-completed">{t("learn.right")}</p>}
-          {answered === false && (item.ownMoves ?? 0) === 0 && <p className="status status-failed" data-testid="lesson-wrong-answer">{t(item.target === "win" ? "answer.wrongWin" : "answer.wrongDraw", names)} {t(`why.${item.why}`, names)}</p>}
-          <p className="daily-prompt" data-testid="lesson-prompt">{t(item.target === "win" ? "prompt.win" : "prompt.draw", { ...names, n: item.holdMoves })}</p>
-          {item.target === "draw" && <p className="muted small">{t("prompt.held", { done: item.ownMoves, n: item.holdMoves })}</p>}
-          {item.idea && <p className="lesson-hint" data-testid="lesson-idea">{t(`idea.${item.target}.${item.idea}`)}</p>}
-          {item.help === "ask" && item.hint === 1 && <p className="lesson-hint">{t(`hint.look.${item.target}`)}</p>}
-          {item.help === "ask" && item.hint === 2 && <p className="lesson-hint">{t("hint.squares")}</p>}
-          {mistake && <MistakeText mistake={mistake} retry />}
-        </>}
-        {item.finished && measuring && <p data-testid="lesson-saved">{t("saved")}</p>}
-        {item.finished && !measuring && <div aria-live="polite" data-testid="lesson-feedback" data-result={item.result ?? undefined}>
-          <p className={failed ? "status status-failed" : "status status-completed"}>{failed ? t("failed") : t(`solved.${item.reason}`, names)}</p>
-          {lost ? <MistakeText mistake={lost} /> : failed && <p>{t(`failedBy.${item.reason}`)} {t(item.target === "win" ? "answer.isWin" : "answer.isDraw", names)} {t(`why.${item.why}`, names)}</p>}
-          {!failed && <p>{t(`why.${item.why}`, names)}</p>}
-          {failed && <p className="muted small">{t("comesBack")}</p>}
-          {!failed && item.help === "ask" && <p className="muted small">{item.hintsUsed ? t("hintsUsed", { count: item.hintsUsed }) : t("noHints")}</p>}
-        </div>}
-        {item.movesSan.length > 0 && <p className="mono small lesson-moves">{item.movesSan.map(san).join(" ")}</p>}
-        <div className="btn-row">
-          {item.finished && <button type="button" className="btn primary" disabled={busy} onClick={() => void act(() => nextLessonItem(lesson.id, item.id))} data-testid="lesson-next">{t("next")}</button>}
-          {!item.finished && !item.needsAnswer && item.help === "ask" && item.hint < lesson.rules.maxHint && <button type="button" className="btn" disabled={busy} onClick={() => void act(() => hintLesson(lesson.id, item.id))} data-testid="lesson-hint">{t(item.hint ? "hint.more" : "hint.first")}</button>}
-          {!item.finished && item.help === "none" && <button type="button" className="btn ghost" disabled={busy} onClick={() => void act(() => giveUpLesson(lesson.id, item.id))} data-testid="lesson-give-up">{t("giveUp")}</button>}
-        </div>
-      </div>
-    </div>
-  </section>;
-}
-
-/** What the move allowed, with the reply that proves it. When the player can try again, the right move stays hidden. */
-function MistakeText({ mistake, retry = false }: { mistake: LessonMistake; retry?: boolean }) {
-  const { t } = useTranslation("lessons");
-  const san = useSan();
-  return <div className="lesson-mistake" data-testid="lesson-mistake" aria-live="polite">
-    <p>{t(`mistake.${mistake.reason}`, { move: san(mistake.san), reply: mistake.reply ? san(mistake.reply.san) : "" })}</p>
-    <p>{retry || !mistake.right ? t("tryAgain") : t("rightWas", { move: san(mistake.right.san), idea: t(`did.${mistake.right.idea}`) })}</p>
+    <h3>{t(`${text}.lead`)}</h3>
+    <ol className="lesson-plan">{(t(`${text}.questions`, { returnObjects: true }) as string[]).map((q) => <li key={q}>{q}</li>)}</ol>
+    <p>{t(`${text}.defend`)}</p>
   </div>;
 }
 
@@ -323,40 +237,30 @@ function Waiting({ lesson, busy, onStart }: { lesson: LessonState; busy: boolean
   const date = new Date(lesson.testDueAt!).toLocaleDateString(i18n.language, { weekday: "long", day: "numeric", month: "long" });
   return <section className="card" data-testid="lesson-waiting">
     <h2>{lesson.testReady ? t("test.readyTitle") : t("test.waitTitle", { date })}</h2>
-    <p>{t(lesson.testReady ? "test.readyBody" : "test.waitBody", { pass: lesson.rules.testPass, days: lesson.rules.testAfterDays })}</p>
+    <p>{t(lesson.testReady ? "test.readyBody" : "test.waitBody", { total: lesson.rules.testTotal, pass: lesson.rules.passPerIdea, per: lesson.rules.perIdea })}</p>
     {lesson.testReady && <button type="button" className="btn primary" disabled={busy} onClick={onStart} data-testid="lesson-start-test">{t("test.start")}</button>}
   </section>;
 }
 
+/** The result idea by idea: one that failed is not hidden by the others. */
 function TestResult({ lesson }: { lesson: LessonState }) {
   const { t } = useTranslation("lessons");
-  const test = lesson.test!;
+  const test = lesson.test!; const { Review } = LESSONS[lesson.id];
+  const score = (x?: { solved: number; total: number }) => (x ? t("test.table.score", x) : "—");
   return <section className="card" data-testid="lesson-test-result">
-    <h2>{t(test.passed ? "test.passedTitle" : "test.failedTitle", { solved: test.solved, total: test.total })}</h2>
-    <p>{t(test.passed ? "test.passedBody" : "test.failedBody", { count: test.days, solved: test.solved, total: test.total, days: lesson.rules.testAfterDays })}</p>
-    {lesson.baseline && <p>{t("test.before", { solved: lesson.baseline.solved, total: lesson.baseline.total })}</p>}
-    <details><summary>{t("test.review")}</summary><ol className="lesson-review">{test.items.map((i) => <ReviewItem key={i.id} item={i} />)}</ol></details>
+    <h2>{t(test.passed ? "test.passedTitle" : "test.failedTitle")}</h2>
+    <p>{test.passed ? t("test.passedBody", { count: test.days }) : t("test.failedBody", { days: lesson.rules.testAfterDays })}</p>
+    <table className="lesson-ideas small" data-testid="lesson-ideas">
+      <thead><tr><th scope="col">{t("test.table.idea")}</th><th scope="col">{t("test.table.before")}</th><th scope="col">{t("test.table.test")}</th><th scope="col">{t("test.table.result")}</th></tr></thead>
+      <tbody>{lesson.ideas.map((idea) => { const now = test.ideas.find((x) => x.id === idea.id); return <tr key={idea.id} data-idea={idea.id} data-passed={Boolean(idea.passedAt)}>
+        <th scope="row">{t(`${lesson.id}.ideas.${idea.id}`)}</th><td>{score(lesson.baseline?.ideas.find((x) => x.id === idea.id))}</td><td>{score(now)}</td>
+        <td>{t(!idea.passedAt ? "test.table.again" : now ? "test.table.passed" : "test.table.earlier")}</td></tr>; })}</tbody>
+    </table>
+    <details><summary>{t("test.review")}</summary><ol className="lesson-review">{test.items.map((i) => <li key={i.id}>
+      <ReviewBoard item={i} /><div><p><strong>{t(i.result === "solved" ? "reviewSolved" : "failed")}</strong></p><Review item={i} /></div></li>)}</ol></details>
   </section>;
 }
 
-function ReviewItem({ item }: { item: LessonItem }) {
-  const { t } = useTranslation("lessons");
-  const names = { strong: t(`color.${item.strong}`), weak: t(`color.${item.strong === "white" ? "black" : "white"}`) };
-  return <li>
-    <div className="lesson-review-board"><PlayBoard fen={item.mistake?.fen ?? item.startFen} orientation={item.orientation} disabled readOnly onMove={() => false}
-      highlight={item.mistake?.right ? { from: item.mistake.right.uci.slice(0, 2), to: item.mistake.right.uci.slice(2, 4) } : undefined} /></div>
-    <div><p><strong>{t(item.result === "solved" ? "reviewSolved" : "failed")}</strong></p>
-      <p>{t(item.target === "win" ? "answer.isWin" : "answer.isDraw", names)} {t(`why.${item.why}`, names)}</p>
-      {item.mistake && <MistakeText mistake={item.mistake} />}</div>
-  </li>;
-}
-
-/** Hoy: the lesson while it is new or half done. The test, once due, is the coach's pick instead. */
-export function LessonBanner({ phase }: { phase: string }) {
-  const { t } = useTranslation("lessons");
-  const isNew = phase === "start";
-  return <section className="card first-banner" data-testid="lesson-banner">
-    <p><strong>{t(isNew ? "banner.newTitle" : "banner.resumeTitle")}</strong> {t(isNew ? "banner.newBody" : "banner.resumeBody")}</p>
-    <Link className="btn" to="/lessons/opposition">{t(isNew ? "banner.newCta" : "banner.resumeCta")}</Link>
-  </section>;
+function ReviewBoard({ item }: { item: LessonItem }) {
+  return <div className="lesson-review-board"><PlayBoard fen={item.mistake?.fen ?? item.startFen} orientation={item.orientation} disabled readOnly onMove={() => false} highlight={arrowOf(item.mistake?.right?.uci)} /></div>;
 }

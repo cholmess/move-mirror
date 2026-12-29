@@ -17,6 +17,8 @@ export function createSeenRegister({ store, patternExposures = () => [], sparrin
       exam: () => (state.exam?.sessions ?? []).flatMap((s) => s.items).map((i) => ({ key: puzzleKey(i.puzzleId), at: i.servedAt })),
       patterns: () => patternExposures().map((e) => ({ key: e.positionKey, at: e.at })),
       sparring: () => sparringSessions().filter((s) => s.mode === "targeted_position").map((s) => ({ key: positionKey(s.startingFen), at: s.createdAt })),
+      // Only positions from the player's games: the rest belong to the lesson.
+      lessons: () => Object.values(state.lessons ?? {}).flatMap((l) => l.practice ?? []).filter((i) => i.own).map((i) => ({ key: positionKey(i.startFen), at: i.finishedAt ?? i.startedAt })),
       other: () => Object.entries(state.seen ?? {}).map(([key, at]) => ({ key, at })),
     };
     return Object.entries(byMode).filter(([mode]) => !except.includes(mode)).flatMap(([, read]) => read());

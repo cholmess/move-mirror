@@ -25,6 +25,7 @@ import { buildCoachBrain } from "../../shared/coach/brain.js";
 import { buildFirstFinding, FIRST_RULES } from "../../shared/coach/first-finding.js";
 import { gameLevel, playerLevel, puzzleTarget } from "../../shared/coach/level.js";
 import { trainingFormat } from "../../shared/coach/format.js";
+import { PART_MINUTES, lessonNeeds, lessonToday, lighterDay } from "../../shared/lessons/plan.js";
 import { positionKey, puzzleKey } from "../../shared/positions/seen.js";
 import { cycleNow, CYCLE_RULES } from "../../shared/coach/cycle.js";
 import { buildClaimFacts } from "../../shared/coach/claims.js";
@@ -68,6 +69,16 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
   }
   /** Clock of a card: the one stored with its session (so a level change mid-session moves nothing), else the default. */
   const limitFor = (session, kind) => session?.format?.limitMs?.[kind] ?? LIMIT_MS[kind] ?? LIMIT_MS["find-move"];
+
+  /** Today's part of a complete lesson, if the coach has one (shared/lessons/plan.js). */
+  function lessonPart() {
+    try { return lessonToday(lessons(), lessonNeeds({ rows: patterns.decisionRows(), games: playerGames(), now: now() })); } catch { return null; }
+  }
+  /** The day's cards: fewer once the player has worked on a lesson today, so that the lesson does not come on top. */
+  function dayShape(part, fmt = format()) {
+    const worked = part?.started ? lessons().reduce((n, l) => n + l.workedToday, 0) : 0;
+    return part?.started ? lighterDay(fmt.daily, Math.max(PART_MINUTES, worked)) : fmt.daily;
+  }
 
   function playerGames() {
     return patterns.personalGames().map(g => {
@@ -145,15 +156,15 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const target = puzzleTarget(levelNow()) ?? 1300;
     const pool = loadBank().rows.filter(p => !introduced.has(p.id) && !recent.has(puzzleKey(p.id)) && Math.abs(p.rating - target) <= 400).slice(0, 4000).map(cardFromPuzzle);
     const strategyFocus = store.read().plans?.[isoWeek(now())]?.strategyTheme ?? null;
-    const fmt = format();
-    const input = { cards, puzzles: pool, patternWeights: patternWeights(), rating: target, now: now(), seed: today(), options: { ...SESSION_DEFAULTS, ...fmt.daily, strategyFocus, ...options } };
+    const fmt = format(); const lesson = lessonPart(); const shape = dayShape(lesson, fmt);
+    const input = { cards, puzzles: pool, patternWeights: patternWeights(), rating: target, now: now(), seed: today(), options: { ...SESSION_DEFAULTS, ...shape, strategyFocus, ...options } };
     let plan = buildDailySession({ ...input, waits: c => recent.has(positionKey(c.fen)) });
     // Nothing else to train today: a position seen elsewhere is better than an empty session.
     if (!plan.cardIds.length) plan = buildDailySession(input);
     const reviewed = new Set(cards.filter(c => c.state?.reps).map(c => c.id));
     const poolById = new Map(pool.map(c => [c.id, c]));
     const session = { id: randomUUID(), date: today(), startedAt: new Date(now()).toISOString(), finishedAt: null, minutes: plan.minutes,
-      index: 0, rating, format: { version: fmt.version, band: fmt.band, level: fmt.level, limitMs: fmt.limitMs }, items: plan.cardIds.map(cardId => ({ cardId, review: reviewed.has(cardId), step: 0, servedAt: null, status: "pending", moves: [] })),
+      index: 0, rating, lesson: lesson?.started ? { id: lesson.id } : null, format: { version: fmt.version, band: fmt.band, level: fmt.level, limitMs: fmt.limitMs }, items: plan.cardIds.map(cardId => ({ cardId, review: reviewed.has(cardId), step: 0, servedAt: null, status: "pending", moves: [] })),
       stats: { due: plan.dueCount, newOwn: plan.newOwn, newOpening: plan.newOpening, newContext: plan.newContext, newStrategy: plan.newStrategy, newPuzzles: plan.newPuzzles, newEndgames: plan.newEndgames } };
     if (session.items[0]) Object.assign(session.items[0], { servedAt: session.startedAt, status: "active" });
     store.mutate(s => { for (const id of plan.cardIds) if (poolById.has(id) && !s.cards[id]) s.cards[id] = poolById.get(id); s.sessions.push(session); s.sessions = s.sessions.slice(-120); });
@@ -245,7 +256,7 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const isUnverified = i => Boolean(i.feedback?.unverified);
     const done = session.items.filter(i => ["correct", "failed"].includes(i.status) && !isUnverified(i));
     const elapsedMs = now() - Date.parse(session.startedAt);
-    return { id: session.id, kind: session.kind ?? "daily", date: session.date, startedAt: session.startedAt, finishedAt: session.finishedAt, minutes: session.minutes,
+    return { id: session.id, kind: session.kind ?? "daily", date: session.date, startedAt: session.startedAt, finishedAt: session.finishedAt, minutes: session.minutes, lesson: session.lesson ?? null,
       total: session.items.length, index: session.index, answered: done.length, correct: done.filter(i => i.status === "correct").length, unverified: session.items.filter(isUnverified).length,
       elapsedMs, overTime: elapsedMs > session.minutes * 60_000, stats: session.stats,
       current: session.finishedAt ? null : itemDto(session, session.index) };
@@ -524,6 +535,8 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     // The mix of the week for the player's level (shared/coach/format.js).
     value.format = format();
     value.cycle = cycle;
+    // What the lessons' own tests show. It is kept apart from the rates above, which come from real games.
+    value.lessons = (() => { try { return { today: lessonPart(), all: lessons() }; } catch { return { today: null, all: [] }; } })();
     return { ...value, drills: { total: cards.length, due: dueCards(cards, now()).length, fresh: cards.filter(c => !c.state).length },
       exampleGameId: recentGame?.id ?? null };
   }
@@ -534,15 +547,19 @@ export function createDailyService({ store, patterns, puzzleBankFile, evaluate, 
     const due = dueCards(Object.values(state.cards), now()).length;
     const todays = state.sessions.filter(s => s.date === today());
     const last = todays.at(-1) ?? null;
+    // One invitation at a time: the first finding goes before a new lesson.
+    const firstPending = !state.first && (patterns.summary().analyzedGames ?? 0) >= FIRST_RULES.minGames;
+    const today_ = lessonPart(); const part = today_?.kind === "new" && firstPending ? null : today_; const fmt = format();
     const pendingReviews = reviewList().filter(g => g.analysed && g.moments > 0 && !g.reviewed && now() - Date.parse(g.startedAt) < 7 * 86_400_000).length;
     return { date: today(), streak: streakDays(state.log, now()), dueCards: due, totalCards: Object.keys(state.cards).length,
       bank: { available: b.available, count: b.rows.length, source: b.source }, explain: explain.status(),
       session: last ? sessionView(last.id) : null, finishedToday: todays.some(s => s.finishedAt && s.kind !== "first"), pendingReviews, first: state.first ?? null,
       analysis: patterns.summary().job, lastSyncAt: lastSyncAt(), autoSync,
       calc: (() => { try { return calcWeek ? calcWeek() : null; } catch { return null; } })(),
-      format: (() => { const f = format(); return { band: f.band, level: f.level, calcFirst: f.calcFirst, minutes: f.daily.minutes }; })(),
+      format: { band: fmt.band, level: fmt.level, calcFirst: fmt.calcFirst, minutes: dayShape(part, fmt).minutes },
       cycle: cycleNowSafe(),
       lessons: (() => { try { return lessons(); } catch { return []; } })(),
+      lessonToday: part && { ...part, cardMinutes: lighterDay(fmt.daily, Math.max(PART_MINUTES, part.minutes)).minutes },
       // Until this many games are analysed the plan is general: puzzles and foundations, never an invented weakness.
       games: { analyzed: patterns.summary().analyzedGames ?? 0, needed: FIRST_RULES.minGames, online: hasOnlineAccount() } };
   }

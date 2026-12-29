@@ -288,6 +288,15 @@
       "calc_other": "Ernsthaftes Rechnen: {{minutes}} Min. ({{pct}} %), {{count}} Einheiten pro Woche",
       "endgames": "Endspiele: {{pct}} % der neuen Puzzles",
       "note": "Das ist der Plan, keine Messung. Hast du keine eigenen Planstellungen, werden diese Minuten nicht mit mehr schneller Taktik aufgefüllt."
+    },
+    "lessons": {
+      "title": "Lektionen",
+      "start": "{{name}}: läuft.",
+      "wait": "{{name}}: Test am {{date}}.",
+      "ready": "{{name}}: Du kannst den Test machen.",
+      "done": "{{name}}: bestanden am {{date}}.",
+      "ideas": "Im Test bestanden: {{ideas}}.",
+      "note": "Das kommt aus den Tests der Lektionen. Die Zahlen oben kommen nur aus deinen Partien."
     }
   },
   "socratic": {

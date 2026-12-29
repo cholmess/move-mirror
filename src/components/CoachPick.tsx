@@ -8,13 +8,13 @@ type Option = { title: string; body: string; to: string; testId: string };
 
 /** The coach's one recommendation for right now, with the reason, the effort and the streak at stake. */
 export function CoachPick({ overview }: { overview: DailyOverview }) {
-  const { t } = useTranslation(["practice", "patterns"]);
+  const { t } = useTranslation(["practice", "patterns", "lessons"]);
   const navigate = useNavigate();
   const [plan, setPlan] = useState<WeeklyPlan | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { fetchWeeklyPlan().then(setPlan).catch(() => setPlan(null)); }, []);
 
-  const kind = chooseCoachPick(overview);
+  const kind = chooseCoachPick(overview); const lesson = overview.lessonToday;
   const focusName = plan?.focus ? t(`patterns:catalog.${plan.focus.patternId}.title`) : null;
   const days = plan?.commitments.trainingDays;
   async function startSession() {
@@ -30,15 +30,17 @@ export function CoachPick({ overview }: { overview: DailyOverview }) {
       ? t("hub.pick.whyCalcFirst", { level: overview.format.level ?? "", done: overview.calc?.done ?? 0, target: overview.calc?.target ?? 3 })
       : t("hub.pick.whyCalc", { done: overview.calc?.done ?? 0, target: overview.calc?.target ?? 2 }))
     : kind === "monthly" ? t("hub.pick.whyMonthly", { n: (overview.cycle?.blockIndex ?? 0) + 1 })
-    : kind === "lesson" ? t("hub.pick.whyLesson")
+    : kind === "lesson" && lesson ? t(`hub.pick.lesson.why.${lesson.reason}`, { count: lesson.count ?? 0 })
     : kind === "review" ? t("hub.pick.whyReview") : t("hub.pick.whyDone");
 
   return <section className={`card coach-pick coach-pick-${kind}`} data-testid="coach-pick" data-kind={kind}>
     <p className="coach-pick-eyebrow">{t("hub.pick.eyebrow")}</p>
-    <h2>{t(`hub.pick.${kind}.title`)}</h2>
+    <h2>{kind === "lesson" && lesson ? t(`hub.pick.lesson.title.${lesson.kind}`, { name: t(`lessons:${lesson.id}.short`) }) : t(`hub.pick.${kind}.title`)}</h2>
     <p className="coach-pick-why">{why}</p>
     <ul className="coach-pick-facts">
-      {kind !== "done" && <li>{t(`hub.pick.${kind}.time`, { minutes: overview.format?.minutes ?? 20 })}</li>}
+      {kind !== "done" && <li>{t(`hub.pick.${kind}.time`, { minutes: kind === "lesson" ? lesson?.minutes : overview.format?.minutes ?? 20 })}</li>}
+      {kind === "lesson" && lesson && !overview.finishedToday && <li data-testid="coach-pick-cards">{t("hub.pick.lesson.cards", { minutes: lesson.cardMinutes })}</li>}
+      {kind === "daily" && lesson?.started && <li data-testid="coach-pick-shorter">{t("hub.pick.lesson.shorter")}</li>}
       {(kind === "daily" || kind === "resume") && <li>{overview.streak ? t("hub.pick.streak", { count: overview.streak }) : t("hub.pick.streakNone")}</li>}
       {days && <li>{t("hub.pick.week", { done: Math.min(days.done, days.target), target: days.target })}</li>}
     </ul>
@@ -48,7 +50,7 @@ export function CoachPick({ overview }: { overview: DailyOverview }) {
       {kind === "calc" && !overview.finishedToday && <button type="button" className="btn ghost" disabled={busy} onClick={() => void startSession()} data-testid="coach-pick-daily-instead">{t("hub.pick.dailyInstead")}</button>}
       {kind === "review" && <Link className="btn primary" to="/review" data-testid="coach-pick-start">{t("hub.pick.review.cta")}</Link>}
       {kind === "monthly" && <Link className="btn primary" to="/plan#review" data-testid="coach-pick-start">{t("hub.pick.monthly.cta")}</Link>}
-      {kind === "lesson" && <Link className="btn primary" to="/lessons/opposition" data-testid="coach-pick-start">{t("hub.pick.lesson.cta")}</Link>}
+      {kind === "lesson" && <Link className="btn primary" to={`/lessons/${lesson?.id}`} data-testid="coach-pick-start">{t(`hub.pick.lesson.cta.${lesson?.kind}`)}</Link>}
       {(kind === "monthly" || kind === "lesson") && !overview.finishedToday && <button type="button" className="btn ghost" disabled={busy} onClick={() => void startSession()} data-testid="coach-pick-daily-instead">{t("hub.pick.dailyInstead")}</button>}
       {kind === "done" && <Link className="btn" to="/sparring" data-testid="coach-pick-start">{t("hub.pick.done.cta")}</Link>}
     </div>
@@ -74,6 +76,7 @@ export function OtherWays() {
       { title: t("closed"), body: t("closedBody"), to: "/sparring?topic=plans", testId: "hub-sparring-plans" },
     ] },
     { key: "general", options: [
+      { title: t("hub.material.title"), body: t("hub.material.body"), to: "/lessons/material", testId: "hub-material" },
       { title: t("hub.kingPawn.title"), body: t("hub.kingPawn.body"), to: "/lessons/opposition", testId: "hub-king-pawn" },
       { title: t("hub.defenseLab.title"), body: t("hub.defenseLab.body"), to: "/defense", testId: "hub-defense" },
       { title: t("hub.lesson.title"), body: t("hub.lesson.body"), to: "/lesson", testId: "hub-lesson" },

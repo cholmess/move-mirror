@@ -288,6 +288,15 @@
       "calc_other": "Serious calculation: {{minutes}} min ({{pct}}%), {{count}} sessions a week",
       "endgames": "Endgames: {{pct}}% of the new puzzles",
       "note": "This is the plan, not a measurement. If you have no plan positions of your own, those minutes are not filled with more quick tactics."
+    },
+    "lessons": {
+      "title": "Lessons",
+      "start": "{{name}}: in progress.",
+      "wait": "{{name}}: test on {{date}}.",
+      "ready": "{{name}}: you can take the test.",
+      "done": "{{name}}: passed on {{date}}.",
+      "ideas": "Passed in the test: {{ideas}}.",
+      "note": "This comes from the lessons' tests. The figures above come only from your games."
     }
   },
   "socratic": {

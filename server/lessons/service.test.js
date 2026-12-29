@@ -3,12 +3,13 @@ import { judgeMoves, readKpk } from "../../shared/lessons/kpk.js";
 import { FAMILIES, lessonKey } from "../../shared/lessons/opposition.js";
 import { LEARN_STEPS } from "../../shared/lessons/opposition-content.js";
 import { createLessonService } from "./service.mjs";
+import { oppositionLesson } from "./opposition.mjs";
 
 const DAY = 86_400_000;
 function setup() {
   let state = { cards: {} }; let t = Date.parse("2027-01-01T10:00:00Z"); let n = 1;
   const store = { read: () => state, mutate: (fn) => { const s = structuredClone(state); const out = fn(s); state = s; return out; } };
-  const svc = createLessonService({ store, now: () => t, seed: () => n++ });
+  const svc = createLessonService({ store, lessons: [oppositionLesson], now: () => t, seed: () => n++ });
   const raw = () => state.lessons.opposition;
   const item = () => { const l = raw(); const list = l.phase === "baseline" ? l.baseline : l.phase === "practice" ? l.practice : l.tests.at(-1).items; return list.find((i) => !i.closed); };
   const ID = "opposition";
@@ -40,7 +41,7 @@ describe("complete lesson", () => {
     const i = x.item(); const r = x.svc.answer(x.ID, i.id, i.target === "win" ? "draw" : "win");
     expect(r).not.toHaveProperty("right"); expect(r.lesson.item).not.toHaveProperty("result"); expect(r.lesson.item.finished).toBe(true);
     x.svc.next(x.ID, i.id); x.fail(); expect(x.fail().phase).toBe("learn");
-    expect(x.svc.view(x.ID).baseline).toEqual({ solved: 0, total: 3 });
+    expect(x.svc.view(x.ID).baseline).toMatchObject({ solved: 0, total: 3, ideas: [{ id: "attack", solved: 0, total: 1 }, { id: "hold" }, { id: "rook" }] });
   });
 
   it("does not skip teaching steps and then opens practice with full help", () => {
@@ -77,31 +78,54 @@ describe("complete lesson", () => {
     expect(x.raw().practice.slice(-2).map((i) => [i.family, i.help])).toEqual([[family, "ask"], [family, "none"]]);
   });
 
-  it("the test waits seven days, uses only new positions and passes with 5 of 6", () => {
+  it("the test waits seven days and uses three new positions per idea", () => {
     const x = setup(); toWaiting(x);
     x.skip(6); expect(() => x.svc.startTest(x.ID)).toThrow("test_too_soon"); expect(x.svc.overview().lessons[0].testReady).toBe(false);
     x.skip(1); expect(x.svc.overview().lessons[0].testReady).toBe(true);
     const old = new Set([...x.raw().baseline, ...x.raw().practice].flatMap((i) => i.history).filter((f) => readKpk(f)).map(lessonKey));
     x.svc.startTest(x.ID);
     const items = x.raw().tests[0].items;
-    expect(items).toHaveLength(6); expect(new Set(items.map((i) => lessonKey(i.startFen))).size).toBe(6);
+    for (const f of Object.keys(FAMILIES)) expect(items.filter((i) => i.family === f)).toHaveLength(3);
+    expect(new Set(items.map((i) => lessonKey(i.startFen))).size).toBe(9);
     for (const i of items) expect(old.has(lessonKey(i.startFen))).toBe(false);
-    expect(x.fail().test).toBe(null);
-    for (let i = 0; i < 5; i++) x.solve();
-    expect(x.svc.view(x.ID)).toMatchObject({ phase: "passed", test: { solved: 5, total: 6, passed: true, days: 7 }, baseline: { solved: 0 } });
+    // One miss per idea still passes: two of three in each.
+    const missed = new Set(); let v = null;
+    for (let i = 0; i < 9; i++) { const f = x.item().family; if (missed.has(f)) v = x.solve(); else { missed.add(f); v = x.fail(); } if (i < 8) expect(v.test).toBe(null); }
+    expect(v).toMatchObject({ phase: "passed", test: { solved: 6, total: 9, passed: true, days: 7 }, baseline: { solved: 0 } });
+    expect(v.ideas.every((i) => i.passedAt)).toBe(true);
   });
 
-  it("a failed test goes back to practice on what failed, and a new test waits again", () => {
+  it("one weak idea fails the test even when the rest is perfect, and only that idea comes back", () => {
     const x = setup(); toWaiting(x); x.skip(8); x.svc.startTest(x.ID);
-    for (let i = 0; i < 6; i++) (x.item().family === "hold" ? x.fail : x.solve)();
-    const v = x.svc.view(x.ID); expect(v).toMatchObject({ phase: "practice", test: { solved: 4, passed: false } });
+    let hold = 0;
+    for (let i = 0; i < 9; i++) (x.item().family === "hold" && hold++ < 2 ? x.fail : x.solve)();
+    const v = x.svc.view(x.ID); expect(v).toMatchObject({ phase: "practice", test: { solved: 7, total: 9, passed: false } });
+    expect(v.test.ideas.map((i) => [i.id, i.passed])).toEqual([["attack", true], ["hold", false], ["rook", true]]);
     expect(x.raw().practice.filter((i) => !i.closed).map((i) => [i.family, i.help])).toEqual([["hold", "ask"], ["hold", "none"]]);
-    x.solve(); expect(x.solve().phase).toBe("waiting");
-    expect(x.svc.view(x.ID).testReady).toBe(false);
+    x.solve(); expect(x.solve()).toMatchObject({ phase: "waiting", testReady: false, rules: { testTotal: 3 } });
+    x.skip(7); x.svc.startTest(x.ID);
+    expect(x.raw().tests[1].items.map((i) => i.family)).toEqual(["hold", "hold", "hold"]);
+    x.solve(); x.solve(); expect(x.fail()).toMatchObject({ phase: "passed" });
   });
 
-  it("covers every family in the test", () => {
+  it("keeps going with a lesson stored before ideas were judged apart", () => {
     const x = setup(); toWaiting(x); x.skip(7); x.svc.startTest(x.ID);
-    expect(new Set(x.raw().tests[0].items.map((i) => i.family))).toEqual(new Set(Object.keys(FAMILIES)));
+    const l = x.raw(); delete l.ideas; delete l.work;
+    // Six positions: three, two and one, as the first version had.
+    const by = (f, n) => l.tests[0].items.filter((i) => i.family === f).slice(0, n);
+    l.tests[0].items = [...by("attack", 3), ...by("hold", 2), ...by("rook", 1)];
+    for (let i = 0; i < 6; i++) x.solve();
+    expect(x.svc.view(x.ID)).toMatchObject({ phase: "passed", test: { solved: 6, total: 6 } });
+  });
+
+  it("counts the day's work and says when today's part is done", () => {
+    const x = setup(); const now = () => x.svc.overview().lessons[0];
+    expect(now()).toMatchObject({ phase: "start", workedToday: 0, doneToday: false });
+    x.svc.start(x.ID); for (let i = 0; i < 3; i++) x.fail();
+    expect(now()).toMatchObject({ workedToday: 6, doneToday: false });
+    for (let s = 1; s <= 4; s++) x.svc.step(x.ID, s);
+    expect(now()).toMatchObject({ workedToday: 10, doneToday: true });
+    x.svc.step(x.ID, 2); expect(now().workedToday).toBe(10);
+    x.skip(1); expect(now()).toMatchObject({ workedToday: 0, doneToday: false });
   });
 });

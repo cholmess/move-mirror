@@ -46,7 +46,7 @@ export interface DrillItem {
   plan?: DrillPlan | null;
 }
 export interface DailySession {
-  id: string; kind?: "daily" | "first"; date: string; startedAt: string; finishedAt: string | null; minutes: number; total: number; index: number;
+  id: string; kind?: "daily" | "first"; date: string; startedAt: string; finishedAt: string | null; minutes: number; total: number; index: number; lesson?: { id: string } | null;
   answered: number; correct: number; unverified?: number; elapsedMs: number; overTime: boolean; stats: { due: number; newOwn: number; newOpening?: number; newContext?: number; newPuzzles: number };
   current: DrillItem | null;
 }
@@ -57,6 +57,7 @@ export interface DailyOverview {
   format?: { band: FormatBand; level: number | null; calcFirst: boolean; minutes: number } | null;
   games?: { analyzed: number; needed: number; online: boolean };
   lessons?: LessonNow[];
+  lessonToday?: (LessonPart & { cardMinutes: number }) | null;
   cycle?: CycleNow | null;
 }
 export type FormatBand = "base" | "club" | "advanced" | "expert";
@@ -79,7 +80,10 @@ export interface ReviewGameRow {
   outcome: "win" | "loss" | "draw"; control: string; analysed: boolean; moments: number; reviewed: boolean; started: boolean;
   annotation?: "draft" | "submitted" | null;
 }
-export interface LessonNow { id: string; phase: "start" | "baseline" | "learn" | "practice" | "waiting" | "test" | "passed"; testDueAt: string | null; testReady: boolean; passedAt: string | null }
+export interface LessonNow { id: string; phase: "start" | "baseline" | "learn" | "practice" | "waiting" | "test" | "passed"; testDueAt: string | null; testReady: boolean; passedAt: string | null;
+  ideas: { id: string; passedAt: string | null }[]; minutesLeft: number; workedToday: number; doneToday: boolean }
+/** Today's part of a lesson (shared/lessons/plan.js). */
+export interface LessonPart { id: string; kind: "test" | "continue" | "new"; reason: "test" | "continue" | "pieces" | "basics" | "endgames"; count?: number; minutes: number; started: boolean; done: boolean }
 export interface ThoughtRead { mentionsOpponent: boolean; sawReply: boolean | null; candidates: string[]; words: number }
 export interface CoachAssessment { consideredOpponent: boolean; sawPunishingReply: boolean; candidatesNamed: number; hadPlan: boolean }
 export interface CoachFeedback { status: string; text: string | null; assessment: CoachAssessment | null; locale: string; explanationId?: string | null }
@@ -104,6 +108,7 @@ export interface WeeklyPlan {
   drills: { total: number; due: number; fresh: number }; exampleGameId: string | null;
   format?: TrainingFormat;
   cycle?: CycleNow | null;
+  lessons?: { today: LessonPart | null; all: LessonNow[] };
   brain?: { version: string; focusSource: "curriculum" | "recent_errors" | null; support: string | null; maintenance: string | null;
     tactical: null | { action: string; reasonKey: string; hypothesis: null | { category: string; statement: string; status: string; confidence: string } };
     strategy: null | { themeId: string; status: "candidate" | "tentative" | "supported" | "contradicted";

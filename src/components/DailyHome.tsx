@@ -5,7 +5,6 @@ import { fetchDailyOverview, startDailySession, syncRecentGames, type DailyOverv
 import { WeeklyProgress } from "./WeeklyProgress";
 import { CoachWeekPlan } from "./CoachWeekPlan";
 import { CoachPick, OtherWays } from "./CoachPick";
-import { LessonBanner } from "./LessonView";
 import { CycleStrip } from "./StudyCycle";
 
 export function DailyHome() {
@@ -27,8 +26,6 @@ export function DailyHome() {
   // Below the first-finding threshold the plan is general; say so and show how to add games without Chess.com or Lichess.
   const general = games.analyzed < games.needed;
   const firstPending = !overview.first && !general;
-  // One invitation at a time: the first finding goes before a new lesson.
-  const lesson = overview.lessons?.find((l) => ["start", "baseline", "learn", "practice", "test"].includes(l.phase));
   return <div className="page" data-testid="daily-home">
     <h1>{t("title")}</h1>
     {!general && <CycleStrip cycle={overview.cycle} />}
@@ -45,7 +42,6 @@ export function DailyHome() {
       <p><strong>{t("first.bannerTitle")}</strong> {t("first.banner")}</p>
       <Link className="btn" to="/first">{t("first.bannerCta")}</Link>
     </section>}
-    {!firstPending && lesson && <LessonBanner phase={lesson.phase} />}
     <OtherWays />
     <h2 className="daily-week-heading">{t("home.weekHeading")}</h2>
     <CoachWeekPlan onStart={() => void start()} busy={busy} />

@@ -172,11 +172,27 @@
         "time": "About 5 minutes",
         "cta": "Do the monthly review"
       },
-      "whyLesson": "At least a week ago you practised king and pawn against king. Today is the day to see what stayed with you: six new positions, without help.",
       "lesson": {
-        "title": "Take your lesson's test",
-        "time": "About 10 minutes",
-        "cta": "Go to the test"
+        "title": {
+          "new": "New lesson: {{name}}",
+          "continue": "Continue your lesson: {{name}}",
+          "test": "Take the test: {{name}}"
+        },
+        "why": {
+          "pieces": "In your games of the last 4 weeks you lost a piece, or missed one, {{count}} times. More exercises do not explain it; this lesson does. It takes the place of part of today's session.",
+          "basics": "We do not know your games well yet, so we start with what decides most games: not giving pieces away. It takes the place of part of today's session.",
+          "endgames": "It is the basis of pawn endgames. It takes the place of part of today's session.",
+          "continue": "We go on where you left off. It takes the place of part of today's session.",
+          "test": "It is at least a week since you practised. Today is the day to see what stayed with you, on new positions and without help."
+        },
+        "cta": {
+          "new": "Start the lesson",
+          "continue": "Continue the lesson",
+          "test": "Go to the test"
+        },
+        "time": "About {{minutes}} minutes",
+        "cards": "Then a shorter set of cards: about {{minutes}} minutes",
+        "shorter": "Shorter today because you already worked on your lesson"
       }
     },
     "otherWays": "Other ways to train",
@@ -195,6 +211,10 @@
     "kingPawn": {
       "title": "Lesson: king and pawn against king",
       "body": "Opposition and key squares, from the explanation to a test days later."
+    },
+    "material": {
+      "title": "Lesson: leaving no loose pieces",
+      "body": "Three questions before you move, from the explanation to a test days later."
     }
   }
 }

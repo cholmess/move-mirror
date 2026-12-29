@@ -172,11 +172,27 @@
         "time": "Unos 5 minutos",
         "cta": "Hacer la revisión del mes"
       },
-      "whyLesson": "Hace al menos una semana practicaste rey y peón contra rey. Hoy toca ver qué se te quedó: seis posiciones nuevas, sin ayuda.",
       "lesson": {
-        "title": "Haz la prueba de tu lección",
-        "time": "Unos 10 minutos",
-        "cta": "Ir a la prueba"
+        "title": {
+          "new": "Lección nueva: {{name}}",
+          "continue": "Sigue tu lección: {{name}}",
+          "test": "Haz la prueba: {{name}}"
+        },
+        "why": {
+          "pieces": "En tus partidas de las últimas 4 semanas perdiste una pieza, o dejaste pasar una, {{count}} veces. Más ejercicios no lo explican: esta lección sí. Ocupa parte de tu sesión de hoy, no se suma.",
+          "basics": "Aún no conocemos bien tus partidas, así que empezamos por lo que más partidas decide: no regalar piezas. Ocupa parte de tu sesión de hoy, no se suma.",
+          "endgames": "Es la base de los finales de peones. Ocupa parte de tu sesión de hoy, no se suma.",
+          "continue": "Seguimos donde lo dejaste. Ocupa parte de tu sesión de hoy, no se suma.",
+          "test": "Hace al menos una semana que practicaste. Hoy toca ver qué se te quedó, con posiciones nuevas y sin ayuda."
+        },
+        "cta": {
+          "new": "Empezar la lección",
+          "continue": "Seguir la lección",
+          "test": "Ir a la prueba"
+        },
+        "time": "Unos {{minutes}} minutos",
+        "cards": "Después, tarjetas más cortas: unos {{minutes}} minutos",
+        "shorter": "Hoy es más corta porque ya trabajaste en tu lección"
       }
     },
     "otherWays": "Otras formas de entrenar",
@@ -195,6 +211,10 @@
     "kingPawn": {
       "title": "Lección: rey y peón contra rey",
       "body": "Oposición y casillas clave, de la explicación a una prueba días después."
+    },
+    "material": {
+      "title": "Lección: no dejar piezas sueltas",
+      "body": "Tres preguntas antes de mover, de la explicación a una prueba días después."
     }
   }
 }
